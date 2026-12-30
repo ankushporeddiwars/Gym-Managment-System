@@ -3,12 +3,12 @@ import {
   DomSanitizer
 } from "./chunk-VP73XQIE.js";
 import {
-  HttpClient
-} from "./chunk-CG2CTUEM.js";
-import {
   MatCommonModule
 } from "./chunk-FWDGLD3K.js";
 import "./chunk-MUUWK3IK.js";
+import {
+  HttpClient
+} from "./chunk-CG2CTUEM.js";
 import {
   DOCUMENT
 } from "./chunk-LFSWL242.js";

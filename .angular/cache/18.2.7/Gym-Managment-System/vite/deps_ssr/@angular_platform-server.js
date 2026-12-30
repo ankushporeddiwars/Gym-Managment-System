@@ -10,11 +10,11 @@ import {
   EVENT_MANAGER_PLUGINS,
   EventManagerPlugin
 } from "./chunk-VP73XQIE.js";
+import "./chunk-IHL2L7V2.js";
 import {
   HTTP_ROOT_INTERCEPTOR_FNS,
   HttpClientModule
 } from "./chunk-CG2CTUEM.js";
-import "./chunk-IHL2L7V2.js";
 import {
   DOCUMENT,
   NullViewportScroller,

@@ -8,8 +8,8 @@ import {
 } from "./chunk-E52OB67S.js";
 import "./chunk-KSW2BFZP.js";
 import "./chunk-VP73XQIE.js";
-import "./chunk-CG2CTUEM.js";
 import "./chunk-IHL2L7V2.js";
+import "./chunk-CG2CTUEM.js";
 import "./chunk-LFSWL242.js";
 import {
   ANIMATION_MODULE_TYPE

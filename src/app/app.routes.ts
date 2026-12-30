@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { NotFoundComponent } from './account/not-found/not-found.component';
 import { MainComponent } from './main/main.component';
-import { PackageComponent } from './main/master/package/package/package.component';
+import { PackageComponent } from './main/master/package/package.component';
 import { LoginComponent } from './account/login/login.component';
 import { DashboardComponent } from './main/dashboard/dashboard.component';
 import { UserRegistrationComponent } from './main/user-registration/user-registration.component';

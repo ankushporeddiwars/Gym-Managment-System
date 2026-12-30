@@ -2,7 +2,6 @@ import { createRequire } from 'module';const require = createRequire(import.meta
 import {
   DomSanitizer
 } from "./chunk-VP73XQIE.js";
-import "./chunk-CG2CTUEM.js";
 import {
   animate,
   state,
@@ -10,6 +9,7 @@ import {
   transition,
   trigger
 } from "./chunk-IHL2L7V2.js";
+import "./chunk-CG2CTUEM.js";
 import {
   DOCUMENT,
   NgIf

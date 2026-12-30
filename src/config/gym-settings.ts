@@ -1,0 +1,24 @@
+/** Everything on the login page that changes from one gym to another. */
+export interface GymSettings {
+    /** Shown at the top of the login page and in the browser tab. */
+    name: string;
+    /** Optional logo, e.g. './assets/images/my-gym-logo.png'. Leave empty to show the name as text. */
+    logoUrl: string;
+    /** Large headline beside the form. */
+    headline: string;
+    /** Smaller line under the headline. */
+    tagline: string;
+    /** Title above the form. */
+    welcomeText: string;
+    /** true: the plate animation keeps repeating. false: it plays once and stays still. */
+    loopAnimation: boolean;
+}
+
+export const gymSettings: GymSettings = {
+    name: 'Explore Gym',
+    logoUrl: '',
+    headline: 'Load the bar.',
+    tagline: 'Sign in and pick up where you left off.',
+    welcomeText: 'Welcome back',
+    loopAnimation: false
+};

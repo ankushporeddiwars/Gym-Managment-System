@@ -1,0 +1,76 @@
+.search {
+    max-width: 22rem;
+    margin-bottom: 0.6rem;
+}
+
+.receipt {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 1.2rem;
+    border: 1px solid #999;
+    color: black;
+    font-size: 0.9rem;
+
+    header,
+    h2 {
+        text-align: center;
+    }
+
+    img {
+        max-height: 4rem;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+        margin: 0;
+    }
+
+    h2 {
+        font-size: 1rem;
+        margin: 0.8rem 0;
+        padding: 0.3rem 0;
+        border-top: 1px solid #999;
+        border-bottom: 1px solid #999;
+    }
+
+    dl {
+        margin: 0;
+
+        div {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.2rem 0;
+        }
+
+        dt {
+            font-weight: normal;
+        }
+
+        dd {
+            margin: 0;
+            text-align: right;
+        }
+    }
+
+    .amount {
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-top: 1px solid #999;
+        margin-top: 0.4rem;
+
+        dt {
+            font-weight: bold;
+        }
+    }
+}
+
+.signature {
+    margin-top: 3rem;
+    text-align: right;
+}
+
+.buttons {
+    margin-top: 1rem;
+    text-align: center;
+}

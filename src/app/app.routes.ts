@@ -16,6 +16,10 @@ import { TrainerdetailsComponent } from './main/trainerdetails/trainerdetails.co
 import { CanActivated } from './account/guards/auth.guard';
 import { DeActivatedGuard } from './account/guards/deActivate.guard';
 import { AuthGuard } from './account/guards/guardWIthInterface';
+import { PaymentsComponent } from './main/payments/payments.component';
+import { PendingFeesComponent } from './main/pending-fees/pending-fees.component';
+import { PlannedComponent } from './main/planned/planned.component';
+import { plannedModules } from '../config/planned-modules';
 
 export const routes: Routes = [
     {
@@ -49,6 +53,9 @@ export const routes: Routes = [
                // canDeactivate : [(comp :UserRegistrationComponent) =>{ return comp.CanExit();}]  //Another way without creating extra file or service(15 and Higher version only).
             },
             {
+                path: 'renewal', component: UserRenewalComponent   //opened from the menu, no member chosen yet
+            },
+            {
                 path: 'renewal/:userId', component: UserRenewalComponent
             },
             {
@@ -67,11 +74,22 @@ export const routes: Routes = [
                 path: 'setting', component: SettingsComponent
             },
             {
-                path: 'printReceipt', component: PrintReceiptComponent
+                path: 'payments', component: PaymentsComponent
+            },
+            {
+                path: 'pendingFees', component: PendingFeesComponent
+            },
+            {
+                path: 'printReceipt', component: PrintReceiptComponent   //opened from the menu, no receipt chosen yet
+            },
+            {
+                path: 'printReceipt/:paymentId', component: PrintReceiptComponent
             },
             {
                 path: 'trainerDetails', component: TrainerdetailsComponent
             },
+            // Menu entries that are not built yet
+            ...Object.entries(plannedModules).map(([path, data]) => ({ path, component: PlannedComponent, data })),
             {
                 path: '**', component: NotFoundComponent
             }

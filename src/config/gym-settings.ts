@@ -12,6 +12,9 @@ export interface GymSettings {
     welcomeText: string;
     /** true: the plate animation keeps repeating. false: it plays once and stays still. */
     loopAnimation: boolean;
+    /** Printed on receipts. Leave empty to leave them out. */
+    address: string;
+    phone: string;
 }
 
 export const gymSettings: GymSettings = {
@@ -20,5 +23,7 @@ export const gymSettings: GymSettings = {
     headline: 'Load the bar.',
     tagline: 'Sign in and pick up where you left off.',
     welcomeText: 'Welcome back',
-    loopAnimation: false
+    loopAnimation: false,
+    address: '',
+    phone: ''
 };

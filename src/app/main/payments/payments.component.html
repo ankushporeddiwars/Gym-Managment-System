@@ -1,0 +1,52 @@
+<div class="headerTitle">Payments</div>
+<hr>
+
+<mat-card class="outer-mat-container">
+    <mat-card-content>
+        @if (list.failed()) {
+        <p class="msg">Payments could not be loaded.
+            <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+        </p>
+        } @else {
+        <form [formGroup]="form">
+            <div class="row filters">
+                <div class="col-12 col-md-4">
+                    <label for="text" class="matHeading">Receipt, Member or ID:</label>
+                    <input id="text" type="search" class="form-control" formControlName="text" />
+                </div>
+                <div class="col-12 col-md-2">
+                    <label for="method" class="matHeading">Paid By:</label>
+                    <select id="method" class="form-control form-select" formControlName="method">
+                        <option value="">Any</option>
+                        @for (method of methods; track method) {
+                        <option [value]="method">{{ method }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="from" class="matHeading">From:</label>
+                    <input id="from" type="date" class="form-control" formControlName="from" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="to" class="matHeading">To:</label>
+                    <input id="to" type="date" class="form-control" formControlName="to" />
+                </div>
+            </div>
+            <div class="tools">
+                <button type="button" class="btn btn-secondary" (click)="showToday()">Today</button>
+                <button type="button" class="btn btn-secondary" (click)="showMonth()">This Month</button>
+                <button type="button" class="btn btn-danger" (click)="form.reset()">Clear</button>
+                <a class="btn btn-success" routerLink="/main/pendingFees">Collect Pending Fees</a>
+            </div>
+        </form>
+        <p class="totals">
+            Total received: {{ total() | currency:'INR':'symbol':'1.0-2' }}
+            @for (item of byMethod(); track item.method) {
+            <span>{{ item.method }}: {{ item.amount | currency:'INR':'symbol':'1.0-2' }}</span>
+            }
+        </p>
+        <app-payment-table [payments]="shown()"
+            [emptyText]="list.loading() ? 'Loading…' : list.payments().length ? 'No payment matches these filters.' : 'No payments yet.'" />
+        }
+    </mat-card-content>
+</mat-card>

@@ -1,14 +1,133 @@
-<div class="headerTitle">
-    User Renewal
-</div>
+<div class="headerTitle">User Renewal</div>
 <hr>
 
 <mat-card class="outer-mat-container">
     <mat-card-content>
-        <form [formGroup]="renewalForm">
-            <div class="col-8 mt-3">
+        @if (list.failed()) {
+        <p class="msg">Members could not be loaded.
+            <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+        </p>
+        } @else if (!userId()) {
+        <div class="tools">
+            <input #box type="search" class="form-control" placeholder="Search all members"
+                aria-label="Search all members" [value]="search()" (input)="search.set(box.value)" />
+            <span class="msg">{{ search().trim() ? 'Search results' : 'Expired or expiring soon' }}: {{ toRenew().length }}</span>
+        </div>
+        <app-member-table [members]="toRenew()" [packages]="list.packages()"
+            [emptyText]="list.loading() ? 'Loading…' : search().trim() ? 'No member matches your search.' : 'Nobody needs a renewal right now.'" />
+        } @else if (list.loading()) {
+        <p class="msg">Loading…</p>
+        } @else {
+        @if (member(); as m) {
+        <div class="card-header section">Current Membership</div>
+        <dl class="current">
+            <div><dt>Member</dt><dd>{{ m.firstName }} {{ m.lastName }} (ID {{ m.userId }})</dd></div>
+            <div><dt>Phone</dt><dd>{{ m.contactNumber }}</dd></div>
+            <div><dt>Package</dt><dd>{{ currentPackage()?.package ?? '–' }}</dd></div>
+            <div><dt>Ends On</dt><dd>{{ dayOf(m.endDate) | date:'dd/MM/yyyy' }}</dd></div>
+            <div><dt>Status</dt><dd><span class="badge {{ statusBadge[memberStatus(m)] }}">{{ memberStatus(m) }}</span></dd></div>
+            <div><dt>Pending Fees</dt><dd>{{ oldPending() | currency:'INR':'symbol':'1.0-2' }}</dd></div>
+        </dl>
 
+        <form [formGroup]="form" (ngSubmit)="renew()" novalidate>
+            <div class="card-header section">New Membership</div>
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <label for="packageId" class="matHeading">Package: <strong class="required">*</strong></label>
+                    <select id="packageId" class="form-control form-select" formControlName="packageId">
+                        <option [ngValue]="null" disabled>Choose a package</option>
+                        @for (item of activePackages(); track item.id) {
+                        <option [ngValue]="item.id">{{ item.package }} – {{ item.months }} – {{ item.fee | currency:'INR':'symbol':'1.0-2' }}</option>
+                        }
+                    </select>
+                    @if (!activePackages().length) {
+                    <div class="field-error">There are no active packages. <a routerLink="/main/masters/package">Add one first.</a></div>
+                    } @else if (isWrong('packageId')) {
+                    <div class="field-error">Choose a package.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="start" class="matHeading">From Date: <strong class="required">*</strong></label>
+                    <mat-form-field class="d-flex" appearance="outline">
+                        <input id="start" matInput formControlName="start" [matDatepicker]="startPicker" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #startPicker></mat-datepicker>
+                    </mat-form-field>
+                    @if (isWrong('start')) {
+                    <div class="field-error">Choose a start date.</div>
+                    } @else if (form.hasError('overlap')) {
+                    <div class="field-error">Start after the current membership ends.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="end" class="matHeading">To Date: <strong class="required">*</strong></label>
+                    <mat-form-field class="d-flex" appearance="outline">
+                        <input id="end" matInput formControlName="end" [matDatepicker]="endPicker" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #endPicker></mat-datepicker>
+                    </mat-form-field>
+                    @if (isWrong('end')) {
+                    <div class="field-error">Choose an end date.</div>
+                    } @else if (form.hasError('endBeforeStart')) {
+                    <div class="field-error">The end date is before the start date.</div>
+                    }
+                </div>
             </div>
+
+            <div class="card-header section mt-2">Payment</div>
+            <div class="row">
+                <div class="col-6 col-md-3">
+                    <label for="fees" class="matHeading">Fees (₹): <strong class="required">*</strong></label>
+                    <input id="fees" type="number" min="0" class="form-control" formControlName="fees" />
+                    @if (isWrong('fees')) {
+                    <div class="field-error">Enter the fee, 0 or more.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="paid" class="matHeading">Paid Now (₹): <strong class="required">*</strong></label>
+                    <input id="paid" type="number" min="0" class="form-control" formControlName="paid" />
+                    @if (isWrong('paid')) {
+                    <div class="field-error">Enter the amount paid, 0 or more.</div>
+                    } @else if (form.hasError('paidTooMuch')) {
+                    <div class="field-error">This is more than the total.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="paymentMethod" class="matHeading">Paid By:</label>
+                    <select id="paymentMethod" class="form-control form-select" formControlName="paymentMethod">
+                        @for (method of methods; track method) {
+                        <option [value]="method">{{ method }}</option>
+                        }
+                    </select>
+                </div>
+                @if (pending() > 0) {
+                <div class="col-12 col-md-3">
+                    <label for="payDate" class="matHeading">Rest Paid By: <strong class="required">*</strong></label>
+                    <mat-form-field class="d-flex" appearance="outline">
+                        <input id="payDate" matInput formControlName="payDate" [matDatepicker]="payPicker" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="payPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #payPicker></mat-datepicker>
+                    </mat-form-field>
+                    @if (form.hasError('payDateMissing')) {
+                    <div class="field-error">Choose when the rest will be paid.</div>
+                    }
+                </div>
+                }
+            </div>
+            <p class="msg totals">
+                Total: {{ total() | currency:'INR':'symbol':'1.0-2' }}
+                @if (oldPending() > 0) {
+                (includes {{ oldPending() | currency:'INR':'symbol':'1.0-2' }} pending from before)
+                }
+                · Pending after this: {{ pending() | currency:'INR':'symbol':'1.0-2' }}
+            </p>
+
+            <button type="submit" class="btn btn-success mx-1" [disabled]="busy()">Renew</button>
+            <a class="btn btn-danger mx-1" routerLink="/main/renewal">Cancel</a>
         </form>
+        } @else {
+        <p class="msg">There is no member with ID {{ userId() }}. <a routerLink="/main/renewal">Choose a member</a></p>
+        }
+        }
     </mat-card-content>
 </mat-card>

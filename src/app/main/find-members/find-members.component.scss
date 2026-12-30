@@ -1,0 +1,22 @@
+.filters {
+    row-gap: 0.5rem;
+}
+
+.pending,
+.tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pending {
+    padding-top: 1.4rem;
+
+    input {
+        margin: 0;
+    }
+}
+
+.tools {
+    margin: 0.8rem 0;
+}

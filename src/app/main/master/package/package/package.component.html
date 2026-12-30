@@ -1,1 +1,86 @@
-<p>package works!</p>
+<div class="headerTitle">Packages</div>
+<hr>
+
+<mat-card class="outer-mat-container">
+    <mat-card-content>
+        <div class="card-header section">{{ editing() ? 'Edit Package' : 'Add Package' }}</div>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <div class="row">
+                <div class="col-12 col-md-4">
+                    <label for="package" class="matHeading">Package Name: <strong class="required">*</strong></label>
+                    <input id="package" type="text" maxlength="50" class="form-control" formControlName="package"
+                        [class.is-invalid]="isWrong('package')" />
+                    @if (isWrong('package')) {
+                    <div class="invalid-feedback">Enter a package name.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="duration" class="matHeading">Months: <strong class="required">*</strong></label>
+                    <input id="duration" type="number" min="1" max="60" class="form-control" formControlName="duration"
+                        [class.is-invalid]="isWrong('duration')" />
+                    @if (isWrong('duration')) {
+                    <div class="invalid-feedback">Enter whole months, 1 to 60.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="fee" class="matHeading">Fee (₹): <strong class="required">*</strong></label>
+                    <input id="fee" type="number" min="0" class="form-control" formControlName="fee"
+                        [class.is-invalid]="isWrong('fee')" />
+                    @if (isWrong('fee')) {
+                    <div class="invalid-feedback">Enter a fee of 0 or more.</div>
+                    }
+                </div>
+                <div class="col-12 col-md-4 active-box">
+                    <input id="isActive" type="checkbox" class="form-check-input" formControlName="isActive" />
+                    <label for="isActive" class="matHeading">Offer to new members</label>
+                </div>
+            </div>
+            <div class="pt-3">
+                <button type="submit" class="btn btn-success mx-1" [disabled]="busy()">{{ editing() ? 'Update' : 'Save' }}</button>
+                <button type="button" class="btn btn-danger mx-1" (click)="reset()">{{ editing() ? 'Cancel' : 'Clear' }}</button>
+            </div>
+        </form>
+
+        <div class="card-header section mt-3">All Packages</div>
+        @if (loadFailed()) {
+        <p class="msg">Packages could not be loaded.
+            <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+        </p>
+        } @else {
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Package</th>
+                        <th>Duration</th>
+                        <th class="number">Fee</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of packages(); track item.id) {
+                    <tr [class.selected]="editing()?.id === item.id">
+                        <td>{{ item.package }}</td>
+                        <td>{{ item.months }}</td>
+                        <td class="number">{{ item.fee | currency:'INR':'symbol':'1.0-2' }}</td>
+                        <td><span class="badge" [class.text-bg-success]="item.isActive"
+                                [class.text-bg-secondary]="!item.isActive">{{ item.isActive ? 'Active' : 'Inactive' }}</span></td>
+                        <td class="actions">
+                            <button type="button" class="btn btn-primary btn-sm" [disabled]="busy()" (click)="edit(item)">Edit</button>
+                            <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()"
+                                (click)="toggleActive(item)">{{ item.isActive ? 'Deactivate' : 'Activate' }}</button>
+                            <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" (click)="remove(item)">Delete</button>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5">{{ loading() ? 'Loading…' : 'No packages yet. Add the first one above.' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </mat-card-content>
+</mat-card>

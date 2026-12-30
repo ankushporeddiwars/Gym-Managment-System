@@ -1,3 +1,5 @@
+import { PaymentMethod } from './IPayment';
+
 export interface IRegistration{
     UserId : number,
     FirstName :string,
@@ -18,6 +20,7 @@ export interface IRegistration{
     Fees : number,
     RemainingAmount : number,
     RemaingAmtPayDate : Date
+    PaymentMethod : PaymentMethod,
     PTDuration : number,
     TrainerId : number
 }

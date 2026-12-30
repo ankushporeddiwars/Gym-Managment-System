@@ -17,6 +17,7 @@ import { MasterService } from '../../../../services/Master/master.service';
 import { LoginServicebase } from '../../../../services/proxy-api/login-service.base';
 import { MastersServicebase } from '../../../../services/proxy-api/master-servivce.base';
 import { NavService } from '../../../../services/common/nav/nav.service';
+import { menuItems } from '../../../../config/menu-items';
 @UntilDestroy({ checkProperties: true })
 
 @Component({
@@ -35,71 +36,7 @@ export class SidebarComponent {
   @ViewChild('appDrawer') appDrawer!: ElementRef;
   version = VERSION;
   showLeftNav: boolean = true;
-  menuModel: MenuModel[] = [
-    {
-      menuId: 1,
-      displayName: "Dashboards",
-      route: './main/dashboard',
-      children: []
-    },
-    {
-      menuId: 2,
-      displayName: "Master",
-      children: [
-        {
-          menuId: 1,
-          displayName: "Packages",
-          route: './main/masters/package',
-          children: [ ]
-        }
-      ]
-    },
-    {
-      menuId:3,
-      displayName:"User Registration",
-      route: './main/registration'
-    },
-    {
-      menuId:4,
-      displayName:"User Renewal",
-      route: './main/renewal'
-    },
-    {
-      menuId:5,
-      displayName:"Find Members",
-      route: './main/searchMembers'
-    },
-    {
-      menuId:6,
-      displayName:"All Users",
-      route: './main/allUsers'
-    },
-    {
-      menuId:7,
-      displayName:"Enquiry",
-      route: './main/enquiry'
-    },
-    {
-      menuId:8,
-      displayName:"Trainer Details",
-      route: './main/trainerDetails'
-    },
-    {
-      menuId:9,
-      displayName:"Export Data",
-      route: './main/exportData'
-    },
-    {
-      menuId:10,
-      displayName:"Print Receipt",
-      route: './main/printReceipt'
-    },
-    {
-      menuId:11,
-      displayName:"Trainer Details",
-      route: './main/trainerDetails'
-    }
-  ];
+  menuModel: MenuModel[] = menuItems;
 
 
 

@@ -257,3 +257,29 @@ a:hover {
     width: 100%;
     overflow-x: scroll;
 }
+
+/* On paper: only the page itself, without menu, top bar, footer and buttons. */
+@media print {
+
+    mat-sidenav,
+    mat-toolbar,
+    app-footer,
+    #toast-container,
+    .no-print {
+        display: none !important;
+    }
+
+    mat-sidenav-container,
+    mat-sidenav-content,
+    .content {
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        background: white !important;
+    }
+
+    .content,
+    .mat-mdc-card {
+        box-shadow: none !important;
+    }
+}

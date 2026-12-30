@@ -1,10 +1,13 @@
-import { Component, OnChanges, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import {
   FormGroup,
   FormControl,
   Validators,
   ReactiveFormsModule,
   AbstractControl,
+  ValidationErrors,
 } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -15,11 +18,30 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatRadioModule } from '@angular/material/radio';
 import { UserRegstrationService } from '../../../services/userRegistration/user-regstration.service';
 import { ToastrService } from 'ngx-toastr';
-import { IRegistration, IuserRegistrationDropDowns, KeyValueMemberships } from '../../dataModels/models/Registration';
+import { IRegistration, IuserRegistrationDropDowns } from '../../dataModels/models/Registration';
+import { PaymentMethod, paymentMethods } from '../../dataModels/models/IPayment';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IDeActivatedComponent } from '../../account/guards/Interface/IdeActivatedGuard';
-import { Observable, of, Subscription } from 'rxjs';
+import { finalize, Observable, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { membershipEnd, toDateOnly } from '../../../services/members/membership-dates';
+import { dayMonthDates } from '../shared/day-month-date-adapter';
+
+/** Rules that compare two fields. */
+function membershipRules(form: AbstractControl): ValidationErrors | null {
+  const { startMembership, endMembership, fees, pendingFees, pendingAmtPayingDate } = form.value;
+  const errors: ValidationErrors = {};
+  if (startMembership && endMembership && endMembership < startMembership) {
+    errors['endBeforeStart'] = true;
+  }
+  if (Number(pendingFees) > Number(fees)) {
+    errors['pendingTooHigh'] = true;
+  }
+  if (Number(pendingFees) > 0 && !pendingAmtPayingDate) {
+    errors['pendingDateMissing'] = true;
+  }
+  return Object.keys(errors).length ? errors : null;
+}
 
 @Component({
   selector: 'app-user-registration',
@@ -34,7 +56,9 @@ import { CommonModule } from '@angular/common';
     MatNativeDateModule,
     MatRadioModule,
     CommonModule,
+    RouterLink,
   ],
+  providers: [dayMonthDates],
   templateUrl: './user-registration.component.html',
   styleUrl: './user-registration.component.scss',
 })
@@ -43,39 +67,50 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
   newUserRegistrationForm = new FormGroup({
     userName: new FormControl('', Validators.required),
     userLastName: new FormControl<string>('', Validators.required),
-    dateOfBirth: new FormControl('', Validators.required),
+    dateOfBirth: new FormControl<Date | null>(null, Validators.required),
     gender: new FormControl(''),
-    height: new FormControl('',Validators.required),
-    weight: new FormControl(''),
+    height: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
+    weight: new FormControl<number | null>(null, Validators.min(1)),
     address: new FormControl(''),
     city: new FormControl(''),
-    contactNumber: new FormControl('', Validators.required),
+    contactNumber: new FormControl('', [Validators.required, Validators.pattern(/^\d{7,15}$/)]),
     userEmail: new FormControl('', [Validators.required, Validators.email]),
-    membershipType: new FormControl(''),
-    membershipDuration: new FormControl(''),
-    startMembership: new FormControl('', Validators.required),
-    endMembership: new FormControl(''),
-    fees: new FormControl(''),
-    pendingFees: new FormControl(''),
-    pendingAmtPayingDate: new FormControl(''),
+    packageId: new FormControl<number | null>(null, Validators.required),
+    startMembership: new FormControl<Date | null>(null, Validators.required),
+    endMembership: new FormControl<Date | null>(null, Validators.required),
+    fees: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    paymentMethod: new FormControl<PaymentMethod>('Cash', { nonNullable: true }),
+    pendingFees: new FormControl<number | null>(null, Validators.min(0)),
+    pendingAmtPayingDate: new FormControl<Date | null>(null),
     // uploadImage : new FormControl(''),
-  });
+  }, { validators: membershipRules });
 
   constructor(
     private userService: UserRegstrationService,
     private toasterService: ToastrService
-  ) {}
+  ) {
+    const { packageId, startMembership } = this.newUserRegistrationForm.controls;
+    packageId.valueChanges.pipe(takeUntilDestroyed()).subscribe(id => {
+      const chosen = this.findPackage(id);
+      if (chosen) {
+        this.newUserRegistrationForm.controls.fees.setValue(chosen.fee);
+        this.fillEndDate(chosen, startMembership.value);
+      }
+    });
+    startMembership.valueChanges.pipe(takeUntilDestroyed()).subscribe(start =>
+      this.fillEndDate(this.findPackage(packageId.value), start));
+  }
 
-  private userSubscription: Subscription;
+  readonly methods = paymentMethods;
+  readonly today = new Date();
+  readonly busy = signal(false);
+  readonly packagesLoaded = signal(false);
   myObservable$ : Observable<number>=of(42);
   myPromise : Promise<string> =Promise.resolve("This is My string");
 
   users: IuserRegistrationDropDowns[] = [];
-  memberShipTypeList: Array<{ id: number; package: string }> = [];
-  packageMonthsList: Array<{ duration: number; months: string }> = [];
   selectedImage: string | ArrayBuffer | null = 'assets/Default_Image.png';
   imageFile: File | null = null;  // Holds the selected image file
-  isSubmitted :Boolean =false;
 
   onFileSelected(event: any): void {
     const file = event.target.files[0];  // Get the selected file
@@ -102,41 +137,55 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
     this.GetDropDownValues();
   }
 
+  /** True when a field should show its error: after leaving it, or after pressing Save. */
+  isWrong(field: keyof typeof this.newUserRegistrationForm.controls): boolean {
+    const control = this.newUserRegistrationForm.controls[field];
+    return control.invalid && control.touched;
+  }
+
   SaveDetails(){
-    this.isSubmitted =true;
+    if (this.busy()) {
+      return;
+    }
     if (this.newUserRegistrationForm.invalid) {
+      this.newUserRegistrationForm.markAllAsTouched();
       this.toasterService.error('Please fill in the required fields');
       return;
     }
 
+    const form = this.newUserRegistrationForm.getRawValue();
+    const chosen = this.findPackage(form.packageId)!;
     const users: IRegistration = {
       UserId: 0,
-      FirstName: this.newUserRegistrationForm.value.userName!,
-      LastName: this.newUserRegistrationForm.value.userLastName!,
-      DateOfBirth: new Date(this.newUserRegistrationForm.value.dateOfBirth!),
-      Gender: this.newUserRegistrationForm.value.gender!,
-      Height: Number(this.newUserRegistrationForm.value.height!),
-      Weight: Number(this.newUserRegistrationForm.value.weight!),
-      Address: this.newUserRegistrationForm.value.address!,
-      City: this.newUserRegistrationForm.value.city!,
-      ContactNumber: Number(this.newUserRegistrationForm.value.contactNumber!),
-      Email: this.newUserRegistrationForm.value.userEmail!,
-      PackageType: Number(this.newUserRegistrationForm.value.membershipType!),
-      PackageId: Number(this.newUserRegistrationForm.value.membershipDuration!),
-      StartDate: new Date(this.newUserRegistrationForm.value.startMembership!),
-      EndDate: new Date(this.newUserRegistrationForm.value.endMembership!),
-      Fees: Number(this.newUserRegistrationForm.value.fees!),
-      RemainingAmount: Number(this.newUserRegistrationForm.value.pendingFees!),
-      RemaingAmtPayDate: new Date(this.newUserRegistrationForm.value.pendingAmtPayingDate!),
-      // Photo: this.newUserRegistrationForm.value.uploadImage!,
-      PTDuration: 10,
-      TrainerId: 11,
+      FirstName: form.userName!,
+      LastName: form.userLastName!,
+      DateOfBirth: toDateOnly(form.dateOfBirth),
+      Gender: form.gender ?? '',
+      Height: Number(form.height),
+      Weight: Number(form.weight),
+      Address: form.address ?? '',
+      City: form.city ?? '',
+      ContactNumber: Number(form.contactNumber),
+      Email: form.userEmail!,
+      PackageType: chosen.packageType,
+      PackageId: chosen.id,
+      StartDate: toDateOnly(form.startMembership),
+      EndDate: toDateOnly(form.endMembership),
+      Fees: Number(form.fees),
+      RemainingAmount: Number(form.pendingFees),
+      RemaingAmtPayDate: Number(form.pendingFees) > 0 ? toDateOnly(form.pendingAmtPayingDate) : null,
+      PaymentMethod: form.paymentMethod,
+      // Photo: form.uploadImage!,
+      // No trainer yet: these are set when the Personal Training page is built.
+      PTDuration: 0,
+      TrainerId: 0,
     };
 
-    this.userSubscription = this.userService.saveNewUser(users).subscribe({
+    this.busy.set(true);
+    this.userService.saveNewUser(users).pipe(finalize(() => this.busy.set(false))).subscribe({
       next: (result: IRegistration) => {
         this.toasterService.success('User registered successfully');
-        this.newUserRegistrationForm.reset();
+        this.resetForm();
       },
       error: (err: HttpErrorResponse) => {
         console.log(err.message);
@@ -154,18 +203,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
     .subscribe({
       next:(result:IuserRegistrationDropDowns[])=>{
         this.users = result;
-        this.users.forEach(list => {
-          const packageExists = this.memberShipTypeList.some(item => item.package === list.package);
-          const monthExists = this.packageMonthsList.some(item => item.duration === list.duration);
-            //we can use find will return value and  some will return true or false
-          if(!monthExists)
-          {
-            this.packageMonthsList.push({ duration: list.duration, months: list.months });
-          }
-          if(!packageExists){
-            this.memberShipTypeList.push({ id: list.id, package: list.package });
-          }
-      });
+        this.packagesLoaded.set(true);
       },
       error: (err: HttpErrorResponse) => {
         console.log(err.message);
@@ -179,26 +217,23 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
     })
   }
   
+  resetForm(){
+    this.newUserRegistrationForm.reset();
+  }
+
   CanExit()
   {
-    if(this.newUserRegistrationForm.valid && !this.isSubmitted)
-    {
-      let name ="Ankush";
-      var lastName ="Poreddiwar";
+    return !this.newUserRegistrationForm.dirty
+      || confirm("You have unsaved changes do you want to navigate away");
+  }
 
-      return confirm("You have unsaved changes do you want to navigate away");
-    }
-    else
-    {
-      return true;
+  private findPackage(id: number | null): IuserRegistrationDropDowns | undefined {
+    return this.users.find(item => item.id === id);
+  }
+
+  private fillEndDate(chosen: IuserRegistrationDropDowns | undefined, start: Date | null): void {
+    if (chosen && start) {
+      this.newUserRegistrationForm.controls.endMembership.setValue(membershipEnd(start, chosen.duration));
     }
   }
-  
-  ngDestroy(){
-    if(this.userSubscription)
-    {
-      this.userSubscription.unsubscribe();
-    }
-  }
-  
 }

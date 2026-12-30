@@ -1,1 +1,52 @@
-<p>print-receipt works!</p>
+<div class="headerTitle no-print">Print Receipt</div>
+<hr class="no-print">
+
+<mat-card class="outer-mat-container">
+    <mat-card-content>
+        @if (paymentId() === null) {
+        @if (list.failed()) {
+        <p class="msg">Payments could not be loaded.
+            <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+        </p>
+        } @else {
+        <input #box type="search" class="form-control search" placeholder="Search receipt number, member or ID"
+            aria-label="Search receipts" [value]="search()" (input)="search.set(box.value)" />
+        <app-payment-table [payments]="shown()"
+            [emptyText]="list.loading() ? 'Loading…' : search().trim() ? 'No receipt matches your search.' : 'No payments yet.'" />
+        }
+        } @else {
+        @if (payment(); as p) {
+        <section class="receipt">
+            <header>
+                @if (gym.logoUrl) {
+                <img [src]="gym.logoUrl" alt="" />
+                }
+                <h1>{{ gym.name }}</h1>
+                @if (gym.address) { <div>{{ gym.address }}</div> }
+                @if (gym.phone) { <div>Phone: {{ gym.phone }}</div> }
+            </header>
+            <h2>Payment Receipt</h2>
+            <dl>
+                <div><dt>Receipt No.</dt><dd>{{ p.receiptNo }}</dd></div>
+                <div><dt>Date</dt><dd>{{ dayOf(p.date) | date:'dd/MM/yyyy' }}</dd></div>
+                <div><dt>Received From</dt><dd>{{ p.memberName }} (ID {{ p.userId }})</dd></div>
+                <div><dt>For</dt><dd>{{ p.purpose }}</dd></div>
+                @if (p.packageName) { <div><dt>Package</dt><dd>{{ p.packageName }}</dd></div> }
+                <div><dt>Paid By</dt><dd>{{ p.method }}</dd></div>
+                @if (p.note) { <div><dt>Note</dt><dd>{{ p.note }}</dd></div> }
+                <div class="amount"><dt>Amount Received</dt><dd>{{ p.amount | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+                <div><dt>Still Pending</dt><dd>{{ p.balance | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+            </dl>
+            <div class="signature">Authorised Signature</div>
+        </section>
+        <div class="buttons no-print">
+            <button type="button" class="btn btn-success mx-1" (click)="print()">Print</button>
+            <a class="btn btn-secondary mx-1" routerLink="/main/payments">All Payments</a>
+        </div>
+        } @else {
+        <p class="msg">{{ payment() === undefined ? 'Loading…' : 'This receipt could not be found.' }}
+            <a routerLink="/main/printReceipt">Choose a receipt</a></p>
+        }
+        }
+    </mat-card-content>
+</mat-card>

@@ -1,0 +1,43 @@
+.section {
+    color: brown;
+}
+
+.required {
+    color: red;
+}
+
+.active-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1.4rem;
+
+    input {
+        margin: 0;
+    }
+}
+
+.table-box {
+    overflow-x: auto;
+}
+
+th,
+td {
+    padding: 0.4rem 0.6rem;
+}
+
+.number {
+    text-align: right;
+}
+
+.actions {
+    white-space: nowrap;
+
+    button {
+        margin-right: 0.3rem;
+    }
+}
+
+.selected td {
+    background-color: #e8f0fb;
+}

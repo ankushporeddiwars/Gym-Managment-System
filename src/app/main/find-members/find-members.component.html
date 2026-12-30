@@ -1,1 +1,59 @@
-<p>find-members works!</p>
+<div class="headerTitle">Find Members</div>
+<hr>
+
+<mat-card class="outer-mat-container">
+    <mat-card-content>
+        @if (list.failed()) {
+        <p class="msg">Members could not be loaded.
+            <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+        </p>
+        } @else {
+        <form [formGroup]="form">
+            <div class="row filters">
+                <div class="col-12 col-md-4">
+                    <label for="text" class="matHeading">Name, Phone, Email, City or ID:</label>
+                    <input id="text" type="search" class="form-control" formControlName="text" />
+                </div>
+                <div class="col-6 col-md-4">
+                    <label for="status" class="matHeading">Status:</label>
+                    <select id="status" class="form-control form-select" formControlName="status">
+                        <option value="">Any</option>
+                        @for (status of statuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-4">
+                    <label for="packageId" class="matHeading">Package:</label>
+                    <select id="packageId" class="form-control form-select" formControlName="packageId">
+                        <option [ngValue]="null">Any</option>
+                        @for (item of list.packages(); track item.id) {
+                        <option [ngValue]="item.id">{{ item.package }} ({{ item.months }})</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-4">
+                    <label for="endFrom" class="matHeading">Membership Ends From:</label>
+                    <input id="endFrom" type="date" class="form-control" formControlName="endFrom" />
+                </div>
+                <div class="col-6 col-md-4">
+                    <label for="endTo" class="matHeading">Membership Ends To:</label>
+                    <input id="endTo" type="date" class="form-control" formControlName="endTo" />
+                </div>
+                <div class="col-12 col-md-4 pending">
+                    <input id="pendingOnly" type="checkbox" class="form-check-input" formControlName="pendingOnly" />
+                    <label for="pendingOnly" class="matHeading">Only with pending fees</label>
+                </div>
+            </div>
+        </form>
+        <div class="tools">
+            <button type="button" class="btn btn-danger" [disabled]="!searching()" (click)="form.reset()">Clear</button>
+            @if (searching()) {
+            <span class="msg">{{ found().length }} found</span>
+            }
+        </div>
+        <app-member-table [members]="found()" [packages]="list.packages()"
+            [emptyText]="list.loading() ? 'Loading…' : searching() ? 'No member matches these filters.' : 'Use one or more filters to find members.'" />
+        }
+    </mat-card-content>
+</mat-card>

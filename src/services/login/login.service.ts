@@ -29,7 +29,9 @@ export class LoginService extends LoginServicebase {
   public override LogOut(): void {
     this.router.navigate(['/login']);
     this.cookieService.deleteAll('/', 'localhost');
-    localStorage.removeItem('masters');
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('masters');
+    }
   }
 
   addHeader(): HttpHeaders {

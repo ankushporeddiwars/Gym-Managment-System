@@ -21,7 +21,7 @@ export class MasterService extends MastersServicebase {
   
    override getAllMasters(): Observable<Masters[]> {
     const userId = this.cookieService.get('user');
-    const master = localStorage.getItem('masters');
+     const master = typeof localStorage === 'undefined' ? null : localStorage.getItem('masters');
     if (master && master !== 'undefined' && master !== null) {
       return of(JSON.parse(master || '{}'));
     }

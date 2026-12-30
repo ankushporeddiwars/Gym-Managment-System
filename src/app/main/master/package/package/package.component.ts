@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { MastersServicebase } from '../../../../services/proxy-api/master-servivce.base';
-import { MasterService } from '../../../../services/Master/master.service';
+import { MastersServicebase } from '../../../../../services/proxy-api/master-servivce.base';
+import { MasterService } from '../../../../../services/Master/master.service';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({

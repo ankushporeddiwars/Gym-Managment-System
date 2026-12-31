@@ -1,0 +1,109 @@
+h2,
+p {
+    margin: 0;
+}
+
+.money-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.money-label {
+    font-family: var(--gym-font);
+    letter-spacing: normal;
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+.hero {
+    display: block;
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1;
+    margin-top: 0.5rem;
+    font-size: clamp(3rem, 9cqi, 4.8rem);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+
+.dates {
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.switch,
+.box {
+    border: 0;
+    border-radius: 0.6rem;
+    background: var(--gym-main-dark);
+    color: #ffffff;
+}
+
+.switch {
+    display: flex;
+    padding: 0.2rem;
+}
+
+.period,
+.box {
+    min-height: 2.5rem;
+    padding: 0.2rem 0.9rem;
+    font: 700 1rem var(--gym-font);
+    color-scheme: dark;
+}
+
+.period {
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: inherit;
+    text-transform: capitalize;
+
+    &.on {
+        background: #ffffff;
+        color: var(--gym-ink);
+    }
+}
+
+.switch .period:focus-visible,
+.box:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--gym-accent);
+    outline-offset: 1px;
+}
+
+.nothing {
+    margin: auto 0;
+    padding: 3rem 0;
+}
+
+app-barbell-chart {
+    margin-top: auto;
+}
+
+.story {
+    margin-top: 0.6rem;
+    font-size: 1.15rem;
+}
+
+details {
+    margin-top: 0.5rem;
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        max-width: 22rem;
+        padding: 0.2rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+        font-variant-numeric: tabular-nums;
+    }
+}
+

@@ -1,0 +1,59 @@
+@if (paymentList.failed()) {
+<p>Payments could not be loaded. <button type="button" class="gym-button accent" (click)="paymentList.load()">Try again</button></p>
+} @else {
+<div class="money-head">
+    <div>
+        <h2 class="money-label">{{ caption() }}</h2>
+        <strong class="hero">{{ collected() | currency:'INR':'symbol':'1.0-0' }}</strong>
+    </div>
+    <div class="controls">
+        <div class="switch" role="group" aria-label="Collection period">
+            @for (choice of periods; track choice) {
+            <button type="button" class="period" [class.on]="period() === choice" [attr.aria-pressed]="period() === choice"
+                (click)="period.set(choice)">{{ choice }}</button>
+            }
+        </div>
+        @if (period() === 'monthly') {
+        <select #yearBox class="box" aria-label="Year" (change)="year.set(+yearBox.value)">
+            @for (y of years(); track y) {
+            <option [value]="y" [selected]="y === year()">{{ y }}</option>
+            }
+        </select>
+        }
+    </div>
+</div>
+@if (period() === 'custom') {
+<div class="controls dates">
+    <label>From <input #fromBox type="date" class="box" [value]="from()" [max]="to()" (change)="from.set(fromBox.value)"></label>
+    <label>To <input #toBox type="date" class="box" [value]="to()" [min]="from()" (change)="to.set(toBox.value)"></label>
+    @for (days of [7, 30, 90]; track days) {
+    <button type="button" class="box" (click)="showLastDays(days)">Last {{ days }} days</button>
+    }
+</div>
+}
+@if (!collection().length) {
+<p class="nothing">Choose a first day and a last day that is not before it.</p>
+} @else if (!collected()) {
+<p class="nothing">{{ paymentList.loading() ? 'Loading…' : 'No payments in this period.' }}</p>
+} @else {
+<app-barbell-chart [items]="collection()" [caption]="caption()" [current]="current()" />
+<p class="story">
+    @if (showsThisYear()) {
+    <b>{{ month().name }}</b> has brought in {{ month().value | currency:'INR':'symbol':'1.0-0' }} so far,
+    @if (month().difference === 0) { the same as {{ month().previousName }}. } @else {
+    {{ abs(month().difference) | currency:'INR':'symbol':'1.0-0' }} {{ month().difference < 0 ? 'less' : 'more' }} than {{ month().previousName }}.
+    }
+    } @else {
+    <b>{{ best().name }}</b> brought in the most: {{ best().value | currency:'INR':'symbol':'1.0-0' }}.
+    }
+</p>
+<details>
+    <summary>Show as table</summary>
+    <ul>
+        @for (item of collection(); track item.name) {
+        <li><span>{{ item.name }}</span><b>{{ item.value | currency:'INR':'symbol':'1.0-2' }}</b></li>
+        }
+    </ul>
+</details>
+}
+}

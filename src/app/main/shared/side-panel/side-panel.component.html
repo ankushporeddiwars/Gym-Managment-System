@@ -1,0 +1,26 @@
+<a class="brand" routerLink="/main/dashboard" [attr.aria-label]="gym.name + ', to the dashboard'">
+    @if (gym.logoUrl) {
+    <img [src]="gym.logoUrl" alt="">
+    } @else {
+    <span class="mark"><app-icon name="classes" /></span>
+    }
+    <b>{{ gym.name }}</b>
+</a>
+<label class="search">
+    <app-icon name="search" />
+    <input #box type="search" placeholder="Find a page" aria-label="Find a page" autocomplete="off" [value]="search()"
+        (input)="search.set(box.value)" (keydown.enter)="openFirst()" (keydown.escape)="search.set('')">
+    <kbd>Ctrl K</kbd>
+</label>
+<nav aria-label="Main menu">
+    @if (search().trim()) {
+    @for (result of found(); track result.page.menuId) {
+    <a class="hit" [routerLink]="result.page.route"><app-icon [name]="$any(result.group.icon)" />
+        <span>{{ result.page.displayName }}@if (result.group !== result.page) {<small>{{ result.group.displayName }}</small>}</span></a>
+    } @empty { <p>No page with that name.</p> }
+    } @else {
+    @for (item of menu; track item.menuId) {
+    <app-menu-list-item [item]="item" [here]="here() === item.menuId" [expanded]="unfolded() === item.menuId" (toggled)="toggle(item)" />
+    }
+    }
+</nav>

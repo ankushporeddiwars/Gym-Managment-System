@@ -11,6 +11,10 @@ import { Router } from '@angular/router';
   imports: [FooterComponent, SidebarComponent, CommonModule],
   providers: [HttpClientModule],
   templateUrl: './main.component.html',
+  styles: `
+    :host { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--gym-page); }
+    app-sidebar { flex: 1; min-height: 0; }
+  `,
 })
 export class MainComponent {
   isSideNavbarShow = true;

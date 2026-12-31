@@ -20,8 +20,8 @@ import {
   ɵɵdefineInjectable,
   ɵɵinvalidFactory
 } from "./chunk-R4N3724B.js";
-import "./chunk-ZRJINJMM.js";
 import "./chunk-T5QMDIXH.js";
+import "./chunk-ZRJINJMM.js";
 import "./chunk-LGZOQT5Q.js";
 import "./chunk-4B74GRUI.js";
 import "./chunk-WDMUDEB6.js";
@@ -55,7 +55,7 @@ var AsyncAnimationRendererFactory = class _AsyncAnimationRendererFactory {
    * @internal
    */
   loadImpl() {
-    const loadFn = () => this.moduleImpl ?? import("./browser-3OSNLJQV.js").then((m) => m);
+    const loadFn = () => this.moduleImpl ?? import("./browser-EDYEJCT7.js").then((m) => m);
     let moduleImplPromise;
     if (this.loadingSchedulerFn) {
       moduleImplPromise = this.loadingSchedulerFn(loadFn);

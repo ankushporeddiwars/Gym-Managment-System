@@ -1,0 +1,65 @@
+.top {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+
+    > div {
+        flex: 1 1 14rem;
+    }
+
+    h2 {
+        margin: 0;
+        font: 700 1.4rem/1.2 var(--gym-font);
+    }
+}
+
+small {
+    color: var(--gym-muted);
+    font-size: 0.92rem;
+    font-weight: 400;
+}
+
+ol,
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 0;
+
+    + li {
+        border-top: 1px solid var(--gym-line);
+    }
+
+    > div {
+        flex: 1 1 9rem;
+        overflow-wrap: anywhere;
+    }
+
+    div small {
+        display: block;
+    }
+}
+
+ol li {
+    flex-wrap: nowrap;
+    gap: 1rem;
+}
+
+.sets {
+    flex: 0 0 5.5rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.rest {
+    flex: 0 0 4.6rem;
+    text-align: right;
+}

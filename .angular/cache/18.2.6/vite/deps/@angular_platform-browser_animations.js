@@ -7,12 +7,12 @@ import {
   WebAnimationsDriver,
   WebAnimationsStyleNormalizer
 } from "./chunk-67NPU6AX.js";
-import "./chunk-WJJ4PTR7.js";
 import {
   BrowserModule,
   DomRendererFactory2
 } from "./chunk-5S5SV7Y7.js";
 import "./chunk-OYB5X43D.js";
+import "./chunk-WJJ4PTR7.js";
 import {
   DOCUMENT
 } from "./chunk-MLQ3QYYP.js";
@@ -30,8 +30,8 @@ import {
   ɵɵdefineNgModule,
   ɵɵinject
 } from "./chunk-R4N3724B.js";
-import "./chunk-ZRJINJMM.js";
 import "./chunk-T5QMDIXH.js";
+import "./chunk-ZRJINJMM.js";
 import "./chunk-LGZOQT5Q.js";
 import "./chunk-4B74GRUI.js";
 import "./chunk-WDMUDEB6.js";

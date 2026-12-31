@@ -1,0 +1,75 @@
+<div class="headerTitle">Member Check-in</div>
+<section class="sheet">
+    @if (list.failed()) {
+    <p class="msg">Members could not be loaded.
+        <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    </p>
+    } @else {
+    <app-member-picker label="Who is here?" [members]="list.members()" [loading]="list.loading()" (chosen)="choose($event)" />
+    }
+</section>
+
+@if (member(); as m) {
+<app-member-summary [member]="m" [packages]="list.packages()" />
+<section class="sheet decision" [class.blocked]="advice()!.blocked && !currentVisit()">
+    @if (currentVisit(); as visit) {
+    <h2>In the gym since {{ visit.checkIn | date:'HH:mm' }}</h2>
+    } @else {
+    <h2>{{ advice()!.blocked ? 'Membership does not allow a visit today' : 'Ready to check in' }}</h2>
+    }
+    @for (note of advice()!.notes; track note.text) {
+    <p class="msg">{{ note.text }} @if (note.link) { <a [routerLink]="note.link">{{ note.linkText }}</a> }</p>
+    }
+    @if (!currentVisit() && earlierVisit(); as visit) {
+    <p class="msg">Was already here today, from {{ visit.checkIn | date:'HH:mm' }} to {{ visit.checkOut | date:'HH:mm' }}.</p>
+    }
+    <div class="form-actions">
+        @if (currentVisit(); as visit) {
+        <button #decision type="button" class="btn btn-primary" [disabled]="busy()" (click)="checkOut(visit)">Check out</button>
+        } @else if (advice()!.blocked) {
+        <button type="button" class="btn btn-secondary" [disabled]="busy() || loading()" (click)="checkIn()">Check in anyway</button>
+        } @else {
+        <button #decision type="button" class="btn btn-primary" [disabled]="busy() || loading()" (click)="checkIn()">Check in</button>
+        }
+        <button type="button" class="btn btn-secondary" (click)="clear()">Close</button>
+    </div>
+</section>
+}
+
+<section class="sheet">
+    <h2>Today</h2>
+    @if (failed()) {
+    <p class="msg">Today's visits could not be loaded.
+        <button type="button" class="btn btn-primary btn-sm" (click)="loadVisits()">Try again</button>
+    </p>
+    } @else {
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Show</legend>
+        <label><input type="radio" name="show" [checked]="onlyInside()" (change)="onlyInside.set(true)"><span>In the gym now {{ inside().length }}</span></label>
+        <label><input type="radio" name="show" [checked]="!onlyInside()" (change)="onlyInside.set(false)"><span>All visits today {{ visits().length }}</span></label>
+    </fieldset>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Name</th><th>In</th><th>Out</th><th>Stayed</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.visitId) {
+                <tr>
+                    <td><b>{{ row.memberName }}</b></td>
+                    <td>{{ row.checkIn | date:'HH:mm' }}</td>
+                    <td>{{ (row.checkOut | date:'HH:mm') || '–' }}</td>
+                    <td>{{ stayed(row) || '–' }}</td>
+                    <td class="actions">
+                        @if (!row.checkOut) {
+                        <button type="button" class="btn btn-primary btn-sm" [disabled]="busy()" [attr.aria-label]="'Check out ' + row.memberName" (click)="checkOut(row)">Check out</button>
+                        <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" [attr.aria-label]="'Undo the check-in of ' + row.memberName" (click)="undo(row)">Undo</button>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="5">{{ loading() ? 'Loading…' : onlyInside() ? 'Nobody is in the gym now.' : 'Nobody has come today.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>

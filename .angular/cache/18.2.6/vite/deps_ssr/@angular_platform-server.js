@@ -4,13 +4,13 @@ import {
   provideNoopAnimations
 } from "./chunk-Y2UEOVR7.js";
 import "./chunk-EULGMURE.js";
-import "./chunk-LCAQLFBM.js";
 import {
   BrowserDomAdapter,
   BrowserModule,
   EVENT_MANAGER_PLUGINS,
   EventManagerPlugin
 } from "./chunk-ILAMHSV4.js";
+import "./chunk-LCAQLFBM.js";
 import {
   HTTP_ROOT_INTERCEPTOR_FNS,
   HttpClientModule

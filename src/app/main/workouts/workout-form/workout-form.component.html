@@ -1,0 +1,81 @@
+<div class="headerTitle">Workout Plans</div>
+@if (list.failed()) {
+<p class="msg sheet">The exercises could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button></p>
+} @else if (list.loading()) {
+<p class="msg sheet">Loading…</p>
+} @else if (missing()) {
+<p class="msg sheet">There is no such plan. <a routerLink="/main/workoutPlans">All workout plans</a></p>
+} @else {
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="sheet">
+        <h2>{{ id() ? 'Edit plan' : 'New plan' }}</h2>
+        <div class="fields two">
+            <div>
+                <label for="planName" class="matHeading">Name <strong>*</strong></label>
+                <input id="planName" type="text" class="form-control" maxlength="80" autocomplete="off" formControlName="name" placeholder="e.g. Full body for beginners" />
+                @if (form.controls.name.invalid && form.controls.name.touched) { <div class="field-error">Enter a name for the plan.</div> }
+            </div>
+            <fieldset class="choices">
+                <legend class="matHeading">Level</legend>
+                @for (level of levels; track level) {
+                <label><input type="radio" [value]="level" formControlName="level"><span>{{ level }}</span></label>
+                }
+            </fieldset>
+            <fieldset class="choices wide">
+                <legend class="matHeading">Goal</legend>
+                @for (goal of goals; track goal) {
+                <label><input type="radio" [value]="goal" formControlName="goal"><span>{{ goal }}</span></label>
+                }
+            </fieldset>
+        </div>
+    </section>
+    <ng-container formArrayName="days">
+        @for (day of days.controls; track day; let d = $index) {
+        <section class="sheet" [formGroupName]="d">
+            <div class="day">
+                <div>
+                    <label [for]="'day' + d" class="matHeading">Training day {{ d + 1 }} <strong>*</strong></label>
+                    <input [id]="'day' + d" type="text" class="form-control" maxlength="60" autocomplete="off" formControlName="name" placeholder="e.g. Chest and arms" />
+                    @if (day.controls.name.invalid && day.controls.name.touched) { <div class="field-error">Enter a name for this day.</div> }
+                </div>
+                @if (days.length > 1) { <button type="button" class="btn btn-danger" (click)="days.removeAt(d)">Remove day</button> }
+            </div>
+            <ol formArrayName="items">
+                @for (item of day.controls.items.controls; track item; let i = $index) {
+                <li [formGroupName]="i">
+                    <label class="exercise">Exercise
+                        <select class="form-control form-select" formControlName="exerciseId">
+                            <option [ngValue]="null" disabled>Choose an exercise</option>
+                            @for (group of exercises(); track group.muscle) {
+                            <optgroup [label]="group.muscle">
+                                @for (e of group.items; track e.exerciseId) { <option [ngValue]="e.exerciseId">{{ e.name }}</option> }
+                            </optgroup>
+                            }
+                        </select>
+                    </label>
+                    <label>Sets<input type="number" min="1" max="20" class="form-control" formControlName="sets" /></label>
+                    <label>Reps<input type="text" maxlength="20" class="form-control" autocomplete="off" formControlName="reps" /></label>
+                    <label>Rest (s)<input type="number" min="0" max="600" step="15" class="form-control" formControlName="rest" /></label>
+                    <label class="note">Note<input type="text" maxlength="120" class="form-control" autocomplete="off" formControlName="note" /></label>
+                    <div class="buttons">
+                        <button type="button" class="btn btn-secondary btn-sm" [disabled]="$first" [attr.aria-label]="'Move exercise ' + (i + 1) + ' up'" (click)="move(d, i, -1)">↑</button>
+                        <button type="button" class="btn btn-secondary btn-sm" [disabled]="$last" [attr.aria-label]="'Move exercise ' + (i + 1) + ' down'" (click)="move(d, i, 1)">↓</button>
+                        <button type="button" class="btn btn-danger btn-sm" [attr.aria-label]="'Remove exercise ' + (i + 1)" (click)="day.controls.items.removeAt(i)">×</button>
+                    </div>
+                    @if (item.invalid && item.touched) { <div class="field-error">Choose an exercise, 1 to 20 sets, the reps, and 0 to 600 seconds of rest.</div> }
+                </li>
+                }
+            </ol>
+            @if (!day.controls.items.length && day.touched) { <div class="field-error">Add at least one exercise.</div> }
+            <button type="button" class="btn btn-secondary btn-sm mt-2" (click)="addItem(d)">Add exercise</button>
+        </section>
+        }
+    </ng-container>
+    @if (!list.exercises().length) { <p class="msg sheet">The library is still empty. <a routerLink="/main/workoutPlans">Add exercises first</a></p> }
+    <div class="form-actions mb-4">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Save plan</button>
+        <button type="button" class="btn btn-secondary" (click)="addDay()">Add a training day</button>
+        <a class="btn btn-secondary" [routerLink]="id() ? ['/main/workoutPlans', id()] : ['/main/workoutPlans']">Cancel</a>
+    </div>
+</form>
+}

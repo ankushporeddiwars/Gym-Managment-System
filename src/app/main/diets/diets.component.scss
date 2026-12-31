@@ -1,0 +1,55 @@
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.2rem;
+
+    a {
+        margin: 0;
+        border: 1.5px solid transparent;
+        color: var(--gym-ink);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--gym-action);
+        }
+    }
+
+    h2 {
+        margin-bottom: 0.2rem;
+    }
+
+    span {
+        color: var(--gym-muted);
+    }
+
+    a p {
+        margin: 1rem 0;
+    }
+
+    strong {
+        font-size: 1.9rem;
+        font-stretch: 75%;
+        font-weight: 800;
+        line-height: 1.1;
+
+        + strong {
+            margin-left: 0.6rem;
+        }
+    }
+}
+
+b {
+    font-weight: 600;
+}
+
+.actions > * + * {
+    margin-left: 0.4rem;
+}

@@ -15,6 +15,8 @@ export interface GymSettings {
     /** Printed on receipts. Leave empty to leave them out. */
     address: string;
     phone: string;
+    /** Put before 10-digit phone numbers when a WhatsApp message is opened. */
+    countryCode: string;
 }
 
 export const gymSettings: GymSettings = {
@@ -25,5 +27,6 @@ export const gymSettings: GymSettings = {
     welcomeText: 'Welcome back',
     loopAnimation: false,
     address: '',
-    phone: ''
+    phone: '',
+    countryCode: '91'
 };

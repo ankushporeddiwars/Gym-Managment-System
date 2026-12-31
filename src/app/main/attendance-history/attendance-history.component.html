@@ -1,0 +1,107 @@
+<div class="headerTitle">Attendance History</div>
+<section class="sheet">
+    <div class="month">
+        <button type="button" class="btn btn-secondary" aria-label="Month before" (click)="move(-1)">‹</button>
+        <h2 aria-live="polite">{{ month() | date:'MMMM yyyy' }}</h2>
+        <button type="button" class="btn btn-secondary" aria-label="Next month" [disabled]="isLatest()" (click)="move(1)">›</button>
+    </div>
+    @if (failed()) {
+    <p class="msg">Visits could not be loaded.
+        <button type="button" class="btn btn-primary btn-sm" (click)="loadMonth()">Try again</button>
+    </p>
+    } @else if (visits().length) {
+    <dl>
+        @for (total of totals(); track total.name) { <div><dt>{{ total.name }}</dt><dd>{{ total.value }}</dd></div> }
+    </dl>
+    <app-visit-chart [days]="days()" [(chosen)]="day" />
+    } @else {
+    <p class="msg">{{ loading() ? 'Loading…' : 'Nobody was checked in this month.' }}</p>
+    }
+</section>
+
+@if (visits().length) {
+<section class="sheet">
+    <h2>{{ day() ? 'Visits on ' + (day() | date:'EEEE, d MMMM') : 'Members this month' }}</h2>
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search name" aria-label="Search the visits by name" [value]="search()" (input)="search.set(box.value)" />
+        @if (day()) {
+        <button type="button" class="btn btn-secondary" (click)="day.set(null)">Show the whole month</button>
+        } @else {
+        <span class="msg">Choose a day in the chart to see its visits.</span>
+        }
+    </div>
+    <div class="table-box">
+        @if (day()) {
+        <table>
+            <thead><tr><th>Name</th><th>In</th><th>Out</th><th>Stayed</th></tr></thead>
+            <tbody>
+                @for (row of shownVisits(); track row.visitId) {
+                <tr>
+                    <td><b>{{ row.memberName }}</b></td>
+                    <td>{{ row.checkIn | date:'HH:mm' }}</td>
+                    <td>{{ (row.checkOut | date:'HH:mm') || '–' }}</td>
+                    <td>{{ stayed(row) || '–' }}</td>
+                </tr>
+                } @empty {
+                <tr><td colspan="4">{{ search().trim() ? 'No visit matches your search.' : 'Nobody came on this day.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+        } @else {
+        <table>
+            <thead><tr><th>Name</th><th>Days they came</th><th>Last visit this month</th></tr></thead>
+            <tbody>
+                @for (row of shownMembers(); track row.userId) {
+                <tr>
+                    <td><b>{{ row.memberName }}</b></td>
+                    <td>{{ row.days }}</td>
+                    <td>{{ row.last | date:'dd/MM/yyyy, HH:mm' }}</td>
+                </tr>
+                } @empty {
+                <tr><td colspan="3">No member matches your search.</td></tr>
+                }
+            </tbody>
+        </table>
+        }
+    </div>
+</section>
+}
+
+<section class="sheet">
+    <h2>Members who stopped coming</h2>
+    @if (recentFailed() || list.failed()) {
+    <p class="msg">This list could not be loaded.
+        <button type="button" class="btn btn-primary btn-sm" (click)="loadRecent()">Try again</button>
+    </p>
+    } @else {
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Not seen for</legend>
+        @for (days of limits; track days) {
+        <label><input type="radio" name="limit" [checked]="limit() === days" (change)="limit.set(days)"><span>{{ days }} days or more</span></label>
+        }
+    </fieldset>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Last visit</th><th>Days away</th><th>Actions</th></tr></thead>
+            <tbody>
+                @if (recentLoading() || list.loading()) {
+                <tr><td colspan="5">Loading…</td></tr>
+                } @else {
+                @for (row of away(); track row.member.userId) {
+                <tr>
+                    <td><b [attr.data-initials]="initialsOf(row.member)">{{ row.member.firstName }} {{ row.member.lastName }}</b></td>
+                    <td><a [href]="'tel:' + row.member.contactNumber">{{ row.member.contactNumber }}</a></td>
+                    <td>{{ lastVisit(row) }}</td>
+                    <td>{{ row.away }}</td>
+                    <td><a class="btn btn-primary btn-sm" target="_blank" rel="noopener" [href]="message(row.member)"
+                        [attr.aria-label]="'Write to ' + row.member.firstName + ' ' + row.member.lastName + ' on WhatsApp'">WhatsApp</a></td>
+                </tr>
+                } @empty {
+                <tr><td colspan="5">Every active member came in the last {{ limit() }} days.</td></tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>

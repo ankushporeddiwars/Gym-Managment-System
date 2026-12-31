@@ -1,0 +1,78 @@
+<div class="headerTitle">Diet Plans</div>
+@if (list.failed()) {
+<p class="msg sheet">Diet plans could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button></p>
+} @else if (list.loading()) {
+<p class="msg sheet">Loading…</p>
+} @else if (missing()) {
+<p class="msg sheet">There is no such plan. <a routerLink="/main/dietPlans">All diet plans</a></p>
+} @else {
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="sheet">
+        <h2>{{ id() ? 'Edit plan' : 'New plan' }}</h2>
+        <div class="fields two">
+            <div class="wide">
+                <label for="planName" class="matHeading">Name <strong>*</strong></label>
+                <input id="planName" type="text" class="form-control" maxlength="80" autocomplete="off" formControlName="name" placeholder="e.g. Vegetarian, 1,800 kcal" />
+                @if (form.controls.name.invalid && form.controls.name.touched) { <div class="field-error">Enter a name for the plan.</div> }
+            </div>
+            <fieldset class="choices">
+                <legend class="matHeading">Goal</legend>
+                @for (goal of goals; track goal) {
+                <label><input type="radio" [value]="goal" formControlName="goal"><span>{{ goal }}</span></label>
+                }
+            </fieldset>
+            <fieldset class="choices">
+                <legend class="matHeading">Food</legend>
+                @for (type of foodTypes; track type) {
+                <label><input type="radio" [value]="type" formControlName="foodType"><span>{{ type }}</span></label>
+                }
+            </fieldset>
+            <div class="wide">
+                <label for="planNote" class="matHeading">Good to know</label>
+                <textarea id="planNote" rows="2" maxlength="500" class="form-control" formControlName="note" placeholder="e.g. Drink 3 litres of water a day"></textarea>
+            </div>
+        </div>
+    </section>
+    <ng-container formArrayName="meals">
+        @for (meal of meals.controls; track meal; let m = $index) {
+        <section class="sheet" [formGroupName]="m">
+            <div class="meal">
+                <div>
+                    <label [for]="'meal' + m" class="matHeading">Meal <strong>*</strong></label>
+                    <input [id]="'meal' + m" type="text" class="form-control" maxlength="60" autocomplete="off" formControlName="name" placeholder="e.g. Breakfast" />
+                </div>
+                <div class="time">
+                    <label [for]="'time' + m" class="matHeading">Time <strong>*</strong></label>
+                    <input [id]="'time' + m" type="time" class="form-control" formControlName="time" />
+                </div>
+                @if (meals.length > 1) { <button type="button" class="btn btn-danger" (click)="meals.removeAt(m)">Remove meal</button> }
+            </div>
+            @if ((meal.controls.name.invalid && meal.controls.name.touched) || (meal.controls.time.invalid && meal.controls.time.touched)) {
+            <div class="field-error">Enter the name and the time of the meal.</div>
+            }
+            <ol formArrayName="items">
+                @for (item of meal.controls.items.controls; track item; let i = $index) {
+                <li [formGroupName]="i">
+                    <label class="food">Food<input type="text" class="form-control" maxlength="80" autocomplete="off" list="foods" formControlName="food" (change)="complete(m, i)" /></label>
+                    <label class="amount">Amount<input type="text" class="form-control" maxlength="40" autocomplete="off" formControlName="amount" placeholder="e.g. 60 g" /></label>
+                    <label>kcal<input type="number" min="0" max="5000" class="form-control" formControlName="calories" /></label>
+                    <label>Protein (g)<input type="number" min="0" max="500" class="form-control" formControlName="protein" /></label>
+                    <button type="button" class="btn btn-danger" [attr.aria-label]="'Remove food ' + (i + 1)" (click)="meal.controls.items.removeAt(i)">×</button>
+                    @if (item.invalid && item.touched) { <div class="field-error">Enter the food and the amount. kcal and protein are whole numbers, or empty.</div> }
+                </li>
+                }
+            </ol>
+            @if (!meal.controls.items.length && meal.touched) { <div class="field-error">Add at least one food.</div> }
+            <button type="button" class="btn btn-secondary btn-sm mt-2" (click)="addItem(m)">Add food</button>
+        </section>
+        }
+    </ng-container>
+    <datalist id="foods">@for (food of foods(); track food.food) { <option [value]="food.food">{{ food.amount }}</option> }</datalist>
+    <p class="sheet msg">The whole day: <b>{{ totals().calories | number }} kcal, {{ totals().protein | number }} g protein</b></p>
+    <div class="form-actions mb-4">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Save plan</button>
+        <button type="button" class="btn btn-secondary" (click)="addMeal()">Add a meal</button>
+        <a class="btn btn-secondary" [routerLink]="id() ? ['/main/dietPlans', id()] : ['/main/dietPlans']">Cancel</a>
+    </div>
+</form>
+}

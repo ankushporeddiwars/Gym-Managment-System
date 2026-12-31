@@ -1,170 +1,101 @@
-<div class="headerTitle">
-    User Registration
-</div>
-<hr>
-
-<mat-card class="outer-mat-container">
-    <mat-card-content>
-        <form [formGroup]="newUserRegistrationForm">
-            <!-- Photo Upload Section -->
-            <div class="row">
-                <!-- <div class="col-4 mt-3">
-                    <div class="upload-section">
-                        <div class="mt-3" ngIf="selectedImage">
-                            <img [src]="selectedImage" alt="Selected Image" class="img-thumbnail" style="max-width: 250px; height: 250px;" class="form-control inputField">
-                            <input #file type="file" name="file" placeholder="File Name" (change)="this.onFileSelected($event)"
-                            class="form-control inputField">
-                        </div>
-                        <button type="button" class="btn btn-primary mt-2" (click)="uploadImage()">Upload</button>
-                        <button type="button" class="btn btn-danger mt-2">Remove</button>
-                    </div>
-                </div> -->
-
-                <div class="col-8 mt-3">
-                    <div class="card-header" style="color: brown;">
-                        Personal Details
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <label for="userName" class="matHeading"> User Name: <strong style="color: red;">*</strong></label>
-                            <input id="userName" type="text" matInput class="form-field-height form-control w-100"
-                                formControlName="userName" />
-                            @if (isWrong('userName')) {
-                            <div class="field-error">Enter the first name.</div>
-                            }
-                        </div>
-                        <div class="col-6">                           
-                            <label for="userLastName" class="matHeading"> User Last Name: <strong style="color: red;">*</strong></label>
-                            <input id="userLastName" type="text" matInput class="form-field-height form-control w-100"
-                                formControlName="userLastName" />
-                            @if (isWrong('userLastName')) {
-                            <div class="field-error">Enter the last name.</div>
-                            }
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-6">
-                            <label for="height" class="matHeading"> Height: <strong style="color: red;">*</strong></label>
-                            <input id="height" type="number" min="1" matInput class="form-field-height form-control w-100"
-                                formControlName="height" />
-                            @if (isWrong('height')) {
-                            <div class="field-error">Enter the height as a number.</div>
-                            }
-                        </div>
-                        <div class="col-6">
-                            <label for="weight" class="matHeading"> Weight:</label>
-                            <input id="weight" type="number" min="1" matInput class="form-field-height form-control w-100"
-                                formControlName="weight" />
-                            @if (isWrong('weight')) {
-                            <div class="field-error">Enter the weight as a number.</div>
-                            }
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-6">
-                            <label for="dateOfBirth" class="matHeading">Date of Birth: <strong
-                                    style="color: red;">*</strong> </label>
-                            <mat-form-field class="d-flex" appearance="outline">
-                                <input formControlName="dateOfBirth" matInput [matDatepicker]="dateOfBirth" [max]="today"
-                                    id="dateOfBirth" placeholder="Choose a date">
-                                <mat-datepicker-toggle matSuffix [for]="dateOfBirth"></mat-datepicker-toggle>
-                                <mat-datepicker #dateOfBirth></mat-datepicker>
-                            </mat-form-field>
-                            @if (isWrong('dateOfBirth')) {
-                            <div class="field-error">Choose a date of birth that is not in the future.</div>
-                            }
-                        </div>
-                        <div class="col-6">
-                            <label class="matHeading">Select Gender: </label>
-                            <mat-radio-group formControlName="gender" class="mt-0.5 d-flex align-items-center"
-                                style="border:1px solid;">
-                                <mat-radio-button value="M">Male</mat-radio-button>
-                                <mat-radio-button value="F">Female</mat-radio-button>
-                            </mat-radio-group>
-                        </div>
-                    </div>
-
-                    <hr> <!-- Separator -->
-
-                    <div class="card-header" style="color: brown;">
-                        Contact Details
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <label for="address" class="matHeading">Address:</label>
-                            <input id="address" type="text" matInput class="form-field-height form-control w-100"
-                                formControlName="address" />
-                        </div>
-                        <div class="col-6">
-                            <label for="city" class="matHeading"> City:</label>
-                            <input id="city" type="text" matInput class="form-field-height form-control w-100"
-                                formControlName="city" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <label for="contactNumber" class="matHeading"> Phone Number: <strong style="color: red;">*</strong></label>
-                            <input id="contactNumber" type="tel" matInput class="form-field-height form-control w-100"
-                                formControlName="contactNumber" />
-                            @if (isWrong('contactNumber')) {
-                            <div class="field-error">Enter 7 to 15 digits.</div>
-                            }
-                        </div>
-                        <div class="col-6">
-                            <label for="userEmail" class="matHeading"> Email: <strong style="color: red;">*</strong></label>
-                            <input id="userEmail" type="email" matInput class="form-field-height form-control w-100"
-                                formControlName="userEmail" />
-                            @if (isWrong('userEmail')) {
-                            <div class="field-error">Enter a valid email address.</div>
-                            }
-                        </div>
-                    </div>
+<div class="headerTitle">User Registration</div>
+<form class="with-aside" [formGroup]="newUserRegistrationForm" (ngSubmit)="SaveDetails()" novalidate>
+    <div>
+        <section class="sheet">
+            <h2>Personal details</h2>
+            @if (enquiry(); as e) {
+            <p class="msg">Filled in from the enquiry of {{ e.firstName }} {{ e.lastName }}. Registering closes that enquiry.</p>
+            }
+            <div class="fields">
+                <div>
+                    <label for="userName" class="matHeading">First name <strong>*</strong></label>
+                    <input id="userName" type="text" class="form-control" autocomplete="off" formControlName="userName" />
+                    @if (isWrong('userName')) { <div class="field-error">Enter the first name.</div> }
                 </div>
-            </div>
-
-            <hr> <!-- Separator -->
-
-            <!-- Gym Membership Details Section -->
-            <div class="card-header" style="color: brown;">
-                Gym Membership Details
-            </div>
-            <div class="row">
-                <div class="col-6">
-                    <label id="packageLabel" class="matHeading">Package: <strong style="color: red;">*</strong></label>
+                <div>
+                    <label for="userLastName" class="matHeading">Last name <strong>*</strong></label>
+                    <input id="userLastName" type="text" class="form-control" autocomplete="off" formControlName="userLastName" />
+                    @if (isWrong('userLastName')) { <div class="field-error">Enter the last name.</div> }
+                </div>
+                <div>
+                    <label for="dateOfBirth" class="matHeading">Date of birth <strong>*</strong></label>
                     <mat-form-field class="d-flex" appearance="outline">
-                        <mat-select formControlName="packageId" placeholder="Choose a package" aria-labelledby="packageLabel">
-                            @for (item of users; track item.id) {
-                            <mat-option [value]="item.id">{{item.package}} – {{item.months}} – {{item.fee | currency:'INR':'symbol':'1.0-2'}}</mat-option>
-                            }
-                        </mat-select>
+                        <input id="dateOfBirth" matInput formControlName="dateOfBirth" [matDatepicker]="dateOfBirth" [max]="today" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="dateOfBirth"></mat-datepicker-toggle>
+                        <mat-datepicker #dateOfBirth startView="multi-year"></mat-datepicker>
                     </mat-form-field>
-                    @if (packagesLoaded() && !users.length) {
-                    <div class="field-error">There are no active packages. <a routerLink="/main/masters/package">Add one first.</a></div>
-                    } @else if (isWrong('packageId')) {
-                    <div class="field-error">Choose a package.</div>
-                    }
+                    @if (isWrong('dateOfBirth')) { <div class="field-error">Choose a date of birth that is not in the future.</div> }
                 </div>
-                <div class="col-3">
-                    <label for="startMembership" class="matHeading">From Date: <strong style="color: red;">*</strong>
-                    </label>
+                <fieldset class="choices">
+                    <legend class="matHeading">Gender</legend>
+                    <label><input type="radio" value="M" formControlName="gender"><span>Male</span></label>
+                    <label><input type="radio" value="F" formControlName="gender"><span>Female</span></label>
+                </fieldset>
+                <div>
+                    <label for="height" class="matHeading">Height (cm) <strong>*</strong></label>
+                    <input id="height" type="number" min="1" class="form-control" formControlName="height" />
+                    @if (isWrong('height')) { <div class="field-error">Enter the height as a number.</div> }
+                </div>
+                <div>
+                    <label for="weight" class="matHeading">Weight (kg)</label>
+                    <input id="weight" type="number" min="1" class="form-control" formControlName="weight" />
+                    @if (isWrong('weight')) { <div class="field-error">Enter the weight as a number.</div> }
+                </div>
+            </div>
+        </section>
+
+        <section class="sheet">
+            <h2>Contact details</h2>
+            <div class="fields two">
+                <div>
+                    <label for="contactNumber" class="matHeading">Phone number <strong>*</strong></label>
+                    <input id="contactNumber" type="tel" class="form-control" autocomplete="off" formControlName="contactNumber" />
+                    @if (isWrong('contactNumber')) { <div class="field-error">Enter 7 to 15 digits.</div> }
+                </div>
+                <div>
+                    <label for="userEmail" class="matHeading">Email <strong>*</strong></label>
+                    <input id="userEmail" type="email" class="form-control" autocomplete="off" formControlName="userEmail" />
+                    @if (isWrong('userEmail')) { <div class="field-error">Enter a valid email address.</div> }
+                </div>
+                <div>
+                    <label for="address" class="matHeading">Address</label>
+                    <input id="address" type="text" class="form-control" autocomplete="off" formControlName="address" />
+                </div>
+                <div>
+                    <label for="city" class="matHeading">City</label>
+                    <input id="city" type="text" class="form-control" autocomplete="off" formControlName="city" />
+                </div>
+            </div>
+        </section>
+
+        <section class="sheet">
+            <h2>Membership</h2>
+            <fieldset class="choices packs">
+                <legend class="matHeading">Package <strong>*</strong></legend>
+                @for (item of users; track item.id) {
+                <label><input type="radio" [value]="item.id" formControlName="packageId">
+                    <span>{{ item.package }}<small>{{ item.months }}</small><b>{{ item.fee | currency:'INR':'symbol':'1.0-2' }}</b></span></label>
+                }
+                @if (packagesLoaded() && !users.length) {
+                <div class="field-error wide">There are no active packages. <a routerLink="/main/masters/package">Add one first.</a></div>
+                } @else if (isWrong('packageId')) {
+                <div class="field-error wide">Choose a package.</div>
+                }
+            </fieldset>
+            <div class="fields mt-3">
+                <div>
+                    <label for="startMembership" class="matHeading">From <strong>*</strong></label>
                     <mat-form-field class="d-flex" appearance="outline">
-                        <input formControlName="startMembership" matInput [matDatepicker]="startMembership" id="startMembership"
-                            placeholder="Choose a date" class="form-field-height form-control w-100">
+                        <input id="startMembership" matInput formControlName="startMembership" [matDatepicker]="startMembership" placeholder="dd/mm/yyyy">
                         <mat-datepicker-toggle matSuffix [for]="startMembership"></mat-datepicker-toggle>
                         <mat-datepicker #startMembership></mat-datepicker>
                     </mat-form-field>
-                    @if (isWrong('startMembership')) {
-                    <div class="field-error">Choose a start date.</div>
-                    }
+                    @if (isWrong('startMembership')) { <div class="field-error">Choose a start date.</div> }
                 </div>
-                <div class="col-3">
-                    <label for="endMembership" class="matHeading">To Date: <strong style="color: red;">*</strong>
-                    </label>
+                <div>
+                    <label for="endMembership" class="matHeading">To <strong>*</strong></label>
                     <mat-form-field class="d-flex" appearance="outline">
-                        <input formControlName="endMembership" matInput [matDatepicker]="endMembership" id="endMembership"
-                            placeholder="Choose a date" class="form-field-height form-control w-100">
+                        <input id="endMembership" matInput formControlName="endMembership" [matDatepicker]="endMembership" placeholder="dd/mm/yyyy">
                         <mat-datepicker-toggle matSuffix [for]="endMembership"></mat-datepicker-toggle>
                         <mat-datepicker #endMembership></mat-datepicker>
                     </mat-form-field>
@@ -175,40 +106,30 @@
                     }
                 </div>
             </div>
-            <div class="row">
-                <div class="col-3">
-                    <label for="fees" class="matHeading">Fees: <strong style="color: red;">*</strong></label>
-                    <input id="fees" type="number" min="0" matInput class="form-field-height form-control w-100"
-                        formControlName="fees" />
-                    @if (isWrong('fees')) {
-                    <div class="field-error">Enter the fee, 0 or more.</div>
-                    }
+        </section>
+
+        <section class="sheet">
+            <h2>Payment</h2>
+            <div class="fields">
+                <div>
+                    <label for="fees" class="matHeading">Fees (₹) <strong>*</strong></label>
+                    <input id="fees" type="number" min="0" class="form-control" formControlName="fees" />
+                    @if (isWrong('fees')) { <div class="field-error">Enter the fee, 0 or more.</div> }
                 </div>
-                <div class="col-3">
-                    <label for="paymentMethod" class="matHeading">Paid By:</label>
-                    <select id="paymentMethod" class="form-control form-select" formControlName="paymentMethod">
-                        @for (method of methods; track method) {
-                        <option [value]="method">{{ method }}</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-3">
-                    <label for="pendingFees" class="matHeading"> Pending Fees: </label>
-                    <input id="pendingFees" type="number" min="0" matInput class="form-field-height form-control w-100"
-                        formControlName="pendingFees" />
+                <div>
+                    <label for="pendingFees" class="matHeading">Pending fees (₹)</label>
+                    <input id="pendingFees" type="number" min="0" class="form-control" formControlName="pendingFees" />
                     @if (isWrong('pendingFees')) {
                     <div class="field-error">Enter 0 or more.</div>
                     } @else if (newUserRegistrationForm.hasError('pendingTooHigh')) {
                     <div class="field-error">Pending fees cannot be more than the fees.</div>
                     }
                 </div>
-                <div class="col-3">
-                    <label for="pendingAmtPayingDate" class="matHeading">Pending Amt. Paying Date:
-                        @if (newUserRegistrationForm.value.pendingFees > 0) { <strong style="color: red;">*</strong> }
-                    </label>
+                @if (pending > 0) {
+                <div>
+                    <label for="pendingAmtPayingDate" class="matHeading">Pending fees due on <strong>*</strong></label>
                     <mat-form-field class="d-flex" appearance="outline">
-                        <input formControlName="pendingAmtPayingDate" matInput [matDatepicker]="pendingAmtPayingDate" id="pendingAmtPayingDate"
-                            placeholder="Choose a date" class="form-field-height form-control w-100">
+                        <input id="pendingAmtPayingDate" matInput formControlName="pendingAmtPayingDate" [matDatepicker]="pendingAmtPayingDate" placeholder="dd/mm/yyyy">
                         <mat-datepicker-toggle matSuffix [for]="pendingAmtPayingDate"></mat-datepicker-toggle>
                         <mat-datepicker #pendingAmtPayingDate></mat-datepicker>
                     </mat-form-field>
@@ -216,11 +137,22 @@
                     <div class="field-error">Choose when the pending fees will be paid.</div>
                     }
                 </div>
+                }
+                <fieldset class="choices wide">
+                    <legend class="matHeading">Paid by</legend>
+                    @for (method of methods; track method) {
+                    <label><input type="radio" [value]="method" formControlName="paymentMethod"><span>{{ method }}</span></label>
+                    }
+                </fieldset>
             </div>
-        </form>        
-        <div class="pt-3">
-            <button class="btn btn-success btn-md mx-1" [disabled]="busy()" (click)="SaveDetails()">Save</button> 
-            <button class="btn btn-danger btn-md mx-1" (click)="resetForm()">Cancel</button>
+        </section>
+    </div>
+    <aside class="beside">
+        <app-membership-card [name]="fullName" [package]="packageText" [start]="newUserRegistrationForm.value.startMembership ?? null"
+            [end]="newUserRegistrationForm.value.endMembership ?? null" [total]="fees" [pending]="pending" [paid]="paid" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary flex-fill" [disabled]="busy()">Register member</button>
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">Clear</button>
         </div>
-    </mat-card-content>
-</mat-card>
+    </aside>
+</form>

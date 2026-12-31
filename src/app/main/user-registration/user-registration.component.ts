@@ -1,6 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   FormGroup,
   FormControl,
@@ -9,13 +9,10 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatRadioModule } from '@angular/material/radio';
 import { UserRegstrationService } from '../../../services/userRegistration/user-regstration.service';
 import { ToastrService } from 'ngx-toastr';
 import { IRegistration, IuserRegistrationDropDowns } from '../../dataModels/models/Registration';
@@ -25,6 +22,9 @@ import { IDeActivatedComponent } from '../../account/guards/Interface/IdeActivat
 import { finalize, Observable, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { membershipEnd, toDateOnly } from '../../../services/members/membership-dates';
+import { EnquiryService } from '../../../services/enquiry/enquiry.service';
+import { IEnquiry } from '../../dataModels/models/IEnquiry';
+import { MembershipCardComponent } from '../shared/membership-card/membership-card.component';
 import { dayMonthDates } from '../shared/day-month-date-adapter';
 
 /** Rules that compare two fields. */
@@ -48,13 +48,11 @@ function membershipRules(form: AbstractControl): ValidationErrors | null {
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatCardModule,
     MatFormFieldModule,
-    MatSelectModule,
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatRadioModule,
+    MembershipCardComponent,
     CommonModule,
     RouterLink,
   ],
@@ -101,6 +99,11 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
       this.fillEndDate(this.findPackage(packageId.value), start));
   }
 
+  private readonly route = inject(ActivatedRoute);
+  private readonly enquiryService = inject(EnquiryService);
+  /** The enquiry of the person who is registered now, when the page was opened from there. */
+  readonly enquiry = signal<IEnquiry | null>(null);
+
   readonly methods = paymentMethods;
   readonly today = new Date();
   readonly busy = signal(false);
@@ -135,6 +138,29 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
 
   ngOnInit(){
     this.GetDropDownValues();
+  }
+
+  // For the card beside the form
+  get fullName(): string {
+    const { userName, userLastName } = this.newUserRegistrationForm.value;
+    return `${userName ?? ''} ${userLastName ?? ''}`;
+  }
+
+  get packageText(): string {
+    const chosen = this.findPackage(this.newUserRegistrationForm.value.packageId ?? null);
+    return chosen ? `${chosen.package}, ${chosen.months}` : '';
+  }
+
+  get fees(): number {
+    return Number(this.newUserRegistrationForm.value.fees);
+  }
+
+  get pending(): number {
+    return Number(this.newUserRegistrationForm.value.pendingFees);
+  }
+
+  get paid(): number {
+    return Math.max(0, this.fees - this.pending);
   }
 
   /** True when a field should show its error: after leaving it, or after pressing Save. */
@@ -185,6 +211,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
     this.userService.saveNewUser(users).pipe(finalize(() => this.busy.set(false))).subscribe({
       next: (result: IRegistration) => {
         this.toasterService.success('User registered successfully');
+        this.closeEnquiry();
         this.resetForm();
       },
       error: (err: HttpErrorResponse) => {
@@ -204,13 +231,13 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
       next:(result:IuserRegistrationDropDowns[])=>{
         this.users = result;
         this.packagesLoaded.set(true);
+        this.fillFromEnquiry();
       },
       error: (err: HttpErrorResponse) => {
         console.log(err.message);
         this.toasterService.error('Failed to load dropdown values: ' + err.message);
       },
       complete: () => {
-        this.toasterService.success('Dropdown values loaded successfully');
         console.log('Dropdown values loaded successfully');
       },
       
@@ -219,6 +246,43 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
   
   resetForm(){
     this.newUserRegistrationForm.reset();
+    this.enquiry.set(null);
+  }
+
+  /** "Register as member" of an enquiry opens this page with ?enquiry=5. */
+  private fillFromEnquiry(): void {
+    const id = Number(this.route.snapshot.queryParamMap.get('enquiry'));
+    if (!id) {
+      return;
+    }
+    this.enquiryService.getEnquiries().subscribe({
+      next: enquiries => {
+        const enquiry = enquiries.find(e => e.enquiryId === id && e.status !== 'Joined');
+        if (!enquiry) {
+          return;
+        }
+        this.enquiry.set(enquiry);
+        this.newUserRegistrationForm.patchValue({
+          userName: enquiry.firstName,
+          userLastName: enquiry.lastName,
+          gender: enquiry.gender,
+          contactNumber: String(enquiry.contactNumber),
+          userEmail: enquiry.email,
+          // A package that is no longer offered cannot be chosen.
+          packageId: this.findPackage(enquiry.packageId)?.id ?? null,
+        });
+      },
+      error: () => this.toasterService.error('The enquiry could not be loaded'),
+    });
+  }
+
+  private closeEnquiry(): void {
+    const enquiry = this.enquiry();
+    if (enquiry) {
+      this.enquiryService.markJoined(enquiry.enquiryId).subscribe({
+        error: () => this.toasterService.error('The member is saved, but the enquiry is still open'),
+      });
+    }
   }
 
   CanExit()

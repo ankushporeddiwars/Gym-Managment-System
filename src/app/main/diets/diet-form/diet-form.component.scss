@@ -1,0 +1,60 @@
+.meal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.7rem;
+
+    > div {
+        flex: 0 1 20rem;
+    }
+
+    > .time {
+        flex: 0 0 9rem;
+    }
+
+    .btn {
+        margin-left: auto;
+    }
+}
+
+ol {
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.9rem;
+    gap: 0.6rem;
+    align-items: end;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--gym-line);
+
+    label {
+        color: var(--gym-muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .btn {
+        padding: 0;
+    }
+}
+
+.food,
+.amount,
+.field-error {
+    grid-column: 1 / -1;
+}
+
+@container page (min-width: 860px) {
+    li {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1.5fr) 6rem 6rem 2.9rem;
+    }
+
+    .food,
+    .amount {
+        grid-column: auto;
+    }
+}

@@ -1,0 +1,101 @@
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.who {
+    display: flex;
+    align-items: center;
+
+    &::before {
+        width: 3.4rem;
+        height: 3.4rem;
+        font-size: 1.2rem;
+    }
+
+    b {
+        margin-right: 0.4rem;
+        font-size: 1.3rem;
+    }
+}
+
+small {
+    display: block;
+    color: var(--gym-muted);
+    font-size: 0.92rem;
+}
+
+dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2rem;
+    margin: 0;
+}
+
+dt {
+    color: var(--gym-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+fieldset + fieldset,
+.matHeading[for='note'] {
+    margin-top: 1.2rem;
+}
+
+// A line with a dot for every contact
+ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+li {
+    position: relative;
+    padding: 0 0 1.2rem 1.5rem;
+    overflow-wrap: anywhere;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.35rem;
+        width: 0.8rem;
+        height: 0.8rem;
+        border: 2px solid var(--gym-main);
+        border-radius: 50%;
+        background: var(--gym-main);
+    }
+
+    &:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        left: 0.35rem;
+        top: 1.3rem;
+        bottom: -0.2rem;
+        width: 2px;
+        background: var(--gym-line);
+    }
+
+    &.planned::before {
+        background: #ffffff;
+    }
+
+    b {
+        display: block;
+    }
+}

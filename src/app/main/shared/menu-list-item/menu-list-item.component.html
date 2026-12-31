@@ -1,28 +1,16 @@
-<a mat-list-item (click)="onItemSelected(item)" routerLinkActive="active-link"
-    [ngClass]="{'active': item.route ? router.isActive(item.route, true): false, 'expanded': expanded}">
-
-    @if(depth == 0){
-    <mat-icon class="routeIcon">label_important</mat-icon>
-    }
-    @if(depth == 1){
-    <mat-icon class="routeIcon"><span class="circle"></span></mat-icon>
-    }
-    @if(depth == 2){
-    <mat-icon class="routeIcon">chevron_right</mat-icon>
-    }
-    @if(showLeftNav){
-    <span>{{item.displayName}}</span>
-    }
-    @if(item.children && item.children.length && showLeftNav){
-    <span fxFlex>
-        <span fxFlex=2></span>
-        <mat-icon [@indicatorRotate]="expanded ? 'expanded': 'collapsed'" style="float: right;"> expand_more </mat-icon>
-    </span>
-    }
-</a>
-@if(expanded){
-<div>
-    <app-menu-list-item *ngFor="let child of item.children" [item]="child" [depth]="depth+1">
-    </app-menu-list-item>
+@if (item().children; as pages) {
+<button type="button" class="line" [class.here]="here()" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
+    <app-icon [name]="$any(item().icon)" /><span>{{ item().displayName }}</span><app-icon name="down" class="arrow" />
+</button>
+<div class="fold" [class.unfolded]="expanded()" [attr.inert]="expanded() ? null : ''">
+    <div class="pages">
+        @for (page of pages; track page.menuId) {
+        <a [routerLink]="page.route" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.displayName }}@if (page.soon) {<small>Soon</small>}</a>
+        }
+    </div>
 </div>
+} @else {
+<a class="line" [routerLink]="item().route" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <app-icon [name]="$any(item().icon)" /><span>{{ item().displayName }}</span>
+</a>
 }

@@ -1,0 +1,65 @@
+.day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.7rem;
+
+    > div {
+        flex: 0 1 24rem;
+    }
+
+    .btn {
+        margin-left: auto;
+    }
+}
+
+ol {
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    align-items: end;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--gym-line);
+
+    label {
+        color: var(--gym-muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+}
+
+.exercise,
+.note,
+.buttons,
+.field-error {
+    grid-column: 1 / -1;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.4rem;
+
+    .btn {
+        min-width: 2.6rem;
+        min-height: 2.9rem;
+        padding: 0;
+    }
+}
+
+@container page (min-width: 860px) {
+    li {
+        grid-template-columns: minmax(0, 3fr) 4.5rem 5.5rem 5.5rem minmax(0, 2fr) auto;
+    }
+
+    .exercise,
+    .note,
+    .buttons {
+        grid-column: auto;
+    }
+}

@@ -1,1 +1,127 @@
-<p>enquiry works!</p>
+<div class="headerTitle">Enquiry</div>
+<form #top class="with-aside" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div>
+        <section class="sheet">
+            <h2>{{ editing() ? 'Edit enquiry' : 'Who is asking?' }}</h2>
+            <div class="fields">
+                <div>
+                    <label for="firstName" class="matHeading">First name <strong>*</strong></label>
+                    <input id="firstName" type="text" class="form-control" autocomplete="off" formControlName="firstName" />
+                    @if (isWrong('firstName')) { <div class="field-error">Enter the first name.</div> }
+                </div>
+                <div>
+                    <label for="lastName" class="matHeading">Last name</label>
+                    <input id="lastName" type="text" class="form-control" autocomplete="off" formControlName="lastName" />
+                </div>
+                <div>
+                    <label for="contactNumber" class="matHeading">Phone number <strong>*</strong></label>
+                    <input id="contactNumber" type="tel" class="form-control" autocomplete="off" formControlName="contactNumber" aria-describedby="known" />
+                    @if (isWrong('contactNumber')) { <div class="field-error">Enter 7 to 15 digits.</div> }
+                    <div id="known" aria-live="polite">
+                        @if (known(); as e) {
+                        {{ e.firstName }} {{ e.lastName }} asked with this number on {{ dayOf(e.date) | date:'dd/MM/yyyy' }}.
+                        <a [routerLink]="['/main/followUps', e.enquiryId]">Open that enquiry</a>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <label for="email" class="matHeading">Email</label>
+                    <input id="email" type="email" class="form-control" autocomplete="off" formControlName="email" />
+                    @if (isWrong('email')) { <div class="field-error">Enter a valid email address.</div> }
+                </div>
+                <fieldset class="choices">
+                    <legend class="matHeading">Gender</legend>
+                    <label><input type="radio" value="M" formControlName="gender"><span>Male</span></label>
+                    <label><input type="radio" value="F" formControlName="gender"><span>Female</span></label>
+                </fieldset>
+            </div>
+        </section>
+        <section class="sheet">
+            <h2>What are they looking for?</h2>
+            <fieldset class="choices">
+                <legend class="matHeading">Goal</legend>
+                @for (goal of goals; track goal) {
+                <label><input type="radio" [value]="goal" formControlName="goal"><span>{{ goal }}</span></label>
+                }
+            </fieldset>
+            <fieldset class="choices packs">
+                <legend class="matHeading">Package they asked about</legend>
+                <label><input type="radio" [value]="null" formControlName="packageId"><span>Not sure yet<small>Decide later</small></span></label>
+                @for (item of packages(); track item.id) {
+                <label><input type="radio" [value]="item.id" formControlName="packageId">
+                    <span>{{ item.package }}<small>{{ item.months }}</small><b>{{ item.fee | currency:'INR':'symbol':'1.0-2' }}</b></span></label>
+                }
+            </fieldset>
+            <fieldset class="choices">
+                <legend class="matHeading">How did they hear about us?</legend>
+                @for (source of sources; track source) {
+                <label><input type="radio" [value]="source" formControlName="source"><span>{{ source }}</span></label>
+                }
+            </fieldset>
+            <label for="note" class="matHeading">Note</label>
+            <textarea id="note" rows="3" maxlength="500" class="form-control" formControlName="note" placeholder="e.g. prefers mornings, has a knee injury"></textarea>
+        </section>
+    </div>
+    <aside class="beside">
+        @if (!editing()) {
+        <section class="sheet">
+            <h2>First follow up</h2>
+            <app-next-step [form]="form.controls.next" />
+        </section>
+        }
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary flex-fill" [disabled]="busy()">{{ editing() ? 'Save changes' : 'Save enquiry' }}</button>
+            <button type="button" class="btn btn-secondary" (click)="clear()">{{ editing() ? 'Cancel' : 'Clear' }}</button>
+        </div>
+    </aside>
+</form>
+
+<section class="sheet">
+    <h2>All enquiries</h2>
+    @if (list.failed()) {
+    <p class="msg">Enquiries could not be loaded.
+        <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    </p>
+    } @else {
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search name, phone, goal or source" aria-label="Search enquiries"
+            [value]="search()" (input)="search.set(box.value)" />
+        <span class="msg">{{ shown().length }} of {{ list.enquiries().length }} enquiries</span>
+    </div>
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Stage</legend>
+        <label><input type="radio" name="stage" [checked]="!stage()" (change)="stage.set(null)"><span>All {{ list.enquiries().length }}</span></label>
+        @for (name of stages; track name) {
+        @if (counts()[name]) {
+        <label><input type="radio" name="stage" [checked]="stage() === name" (change)="stage.set(name)"><span>{{ name }} {{ counts()[name] }}</span></label>
+        }
+        }
+    </fieldset>
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Phone</th><th>Stage</th><th>Next contact</th><th>Looking for</th><th>Source</th><th>Asked on</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @for (row of shown(); track row.enquiryId) {
+                <tr>
+                    <td><b [attr.data-initials]="initialsOf(row)">{{ row.firstName }} {{ row.lastName }}</b></td>
+                    <td>{{ row.contactNumber }}</td>
+                    <td><span class="badge {{ badge[stageOf(row)] }}">{{ stageOf(row) }}</span></td>
+                    <td>{{ row.nextDate ? row.nextType + ', ' + (dayOf(row.nextDate) | date:'dd/MM/yyyy') : '–' }}</td>
+                    <td>{{ list.interest(row) || '–' }}</td>
+                    <td>{{ row.source }}</td>
+                    <td>{{ dayOf(row.date) | date:'dd/MM/yyyy' }}</td>
+                    <td class="actions">
+                        <a class="btn btn-primary btn-sm" [routerLink]="['/main/followUps', row.enquiryId]">{{ row.status === 'Open' ? 'Follow up' : 'View' }}</a>
+                        <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="edit(row)">Edit</button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="8">{{ list.loading() ? 'Loading…' : list.enquiries().length ? 'No enquiry matches.' : 'No enquiries yet. Write down the first one above.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>

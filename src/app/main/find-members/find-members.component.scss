@@ -1,22 +1,11 @@
-.filters {
-    row-gap: 0.5rem;
-}
-
-.pending,
-.tools {
+.tick {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-}
+    gap: 0.6rem;
+    padding-top: 1.6rem;
 
-.pending {
-    padding-top: 1.4rem;
-
-    input {
-        margin: 0;
+    input,
+    label {
+        margin: 0 !important;
     }
-}
-
-.tools {
-    margin: 0.8rem 0;
 }

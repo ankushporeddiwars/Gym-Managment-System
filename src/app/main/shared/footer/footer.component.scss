@@ -1,4 +1,8 @@
 .footer {
-    background: #edeff170;
-    color: #1e08b0;
+    color: var(--gym-muted);
+    font: 0.8rem var(--gym-font);
+
+    a {
+        color: inherit;
+    }
 }

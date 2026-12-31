@@ -10,16 +10,6 @@ export interface PlannedModule {
 }
 
 export const plannedModules = {
-    membershipChanges: { title: 'Freeze or Cancel', features: ['Freeze and resume a membership', 'Upgrade, downgrade or transfer', 'Cancel with a reason'] },
-    followUps: { title: 'Follow-ups', features: ['Calls and visits due today', 'Trial visits', 'Convert an enquiry to a member'] },
-    checkIn: { title: 'Member Check-in', features: ['Check in by member ID, phone or QR code', 'Warn on expired membership or pending fees'] },
-    attendanceHistory: { title: 'Attendance History', features: ['Daily and monthly attendance', 'Members who stopped coming'] },
-    classSchedule: { title: 'Class Schedule', features: ['Weekly timetable', 'Trainer, room and capacity for each class'] },
-    classBookings: { title: 'Class Bookings', features: ['Book and cancel a place', 'Waiting list'] },
-    ptSessions: { title: 'Personal Training', features: ['Assign a trainer', 'Sessions used and remaining'] },
-    workoutPlans: { title: 'Workout Plans', features: ['Exercise library', 'Assign a plan to a member'] },
-    dietPlans: { title: 'Diet Plans', features: ['Meal plan templates', 'Assign a plan to a member'] },
-    bodyProgress: { title: 'Body Progress', features: ['Weight and body measurements', 'Progress over time'] },
     expenses: { title: 'Expenses', features: ['Rent, electricity and other costs', 'Monthly totals by category'] },
     staff: { title: 'Staff', features: ['Staff profiles and documents', 'Shifts'] },
     staffAttendance: { title: 'Staff Attendance', features: ['Daily attendance', 'Leave requests'] },

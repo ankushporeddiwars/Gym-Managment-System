@@ -1,0 +1,261 @@
+// Sizes follow the width of the dashboard itself, which changes when the menu is closed.
+:host {
+    display: block;
+    container-type: inline-size;
+    color: var(--gym-ink);
+    font: 400 1rem/1.35 var(--gym-font);
+}
+
+.panel {
+    display: block;
+    min-width: 0;
+    margin-bottom: 1.2rem;
+    padding: 1.6rem 1.7rem;
+    border-radius: 1.1rem;
+    background: #ffffff;
+    outline: none;
+
+    &:focus {
+        box-shadow: 0 0 0 3px var(--gym-accent);
+    }
+}
+
+.top,
+.halves,
+.lists {
+    display: grid;
+    gap: 0 1.2rem;
+}
+
+h2 {
+    margin: 0;
+    font: 700 1.4rem/1.2 var(--gym-font);
+    letter-spacing: normal;
+}
+
+p {
+    margin: 0;
+}
+
+small {
+    display: block;
+    color: var(--gym-muted);
+    font-size: 0.92rem;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+// Tall narrow figures, as on a scoreboard
+.number {
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1;
+    font-size: 1.9rem;
+}
+
+// ---- Collection ----
+.money {
+    display: flex;
+    flex-direction: column;
+    background: var(--gym-main);
+    color: #ffffff;
+}
+
+// ---- Follow up ----
+.follow {
+    display: flex;
+    flex-direction: column;
+}
+
+.task {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 1rem 0;
+
+    + .task {
+        border-top: 1px solid var(--gym-line);
+    }
+
+    .number {
+        margin-right: 0.2rem;
+        font-size: 2.6rem;
+    }
+}
+
+// ---- Plates ----
+.disc {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0 0.3rem, var(--gym-active) 0.34rem);
+
+    &.red {
+        background: radial-gradient(circle, #ffffff 0 0.3rem, #db3449 0.34rem);
+    }
+}
+
+.packages {
+    margin-top: 0.6rem;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.9rem 0;
+
+        + li {
+            border-top: 1px solid var(--gym-line);
+        }
+
+        > :first-child {
+            flex: 1;
+        }
+    }
+
+    b {
+        font-size: 1.08rem;
+    }
+
+    .number {
+        min-width: 1.8rem;
+        text-align: right;
+    }
+}
+
+.plates {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3rem;
+}
+
+.stacks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+    text-align: center;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    min-height: 9.2rem;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 0.25rem solid var(--gym-edge);
+}
+
+// ---- Lists ----
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.4rem;
+    margin-bottom: 0.4rem;
+
+    h2 {
+        font-size: 1.25rem;
+    }
+
+    select {
+        min-height: 2.4rem;
+        padding: 0 0.5rem;
+        border: 2px solid var(--gym-line);
+        border-radius: 0.6rem;
+        background: #ffffff;
+        color: inherit;
+        font: inherit;
+    }
+}
+
+.people li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--gym-line);
+
+    > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .number {
+        font-size: 1.4rem;
+    }
+}
+
+.late {
+    color: var(--gym-red);
+    font-weight: 600;
+}
+
+.chat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.6rem;
+    color: var(--gym-ink);
+
+    &:hover,
+    &:focus-visible {
+        background: var(--gym-page);
+    }
+}
+
+.small {
+    min-height: 2.3rem;
+    padding: 0.1rem 0.8rem;
+}
+
+.more {
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--gym-main);
+    font: 700 1rem var(--gym-font);
+}
+
+@container (min-width: 620px) {
+    .halves {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@container (min-width: 760px) {
+    .top {
+        grid-template-columns: minmax(0, 1fr) 19.5rem;
+    }
+}
+
+@container (min-width: 960px) {
+    .lists {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 480px) {
+    .panel {
+        padding: 1.2rem 1rem;
+    }
+
+    .disc {
+        width: 1.7rem;
+        height: 1.7rem;
+    }
+}

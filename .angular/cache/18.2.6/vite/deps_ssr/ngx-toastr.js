@@ -1,14 +1,14 @@
 import { createRequire } from 'module';const require = createRequire(import.meta.url);
 import {
+  DomSanitizer
+} from "./chunk-ILAMHSV4.js";
+import {
   animate,
   state,
   style,
   transition,
   trigger
 } from "./chunk-LCAQLFBM.js";
-import {
-  DomSanitizer
-} from "./chunk-ILAMHSV4.js";
 import "./chunk-7AV5DUWD.js";
 import {
   DOCUMENT,

@@ -1,0 +1,151 @@
+.chart {
+    position: relative;
+    display: flex;
+    height: 17rem;
+    margin-bottom: 2rem;
+    padding: 0 2.6rem;
+    color: #ffffff;
+}
+
+.bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 0.25rem);
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--gym-main) 38%, white);
+
+    // The collars that hold the plates
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: -0.9rem;
+        width: 0.75rem;
+        height: 2.3rem;
+        border-radius: 0.25rem;
+        background: color-mix(in srgb, var(--gym-main) 12%, white);
+    }
+
+    &::before {
+        left: 1.3rem;
+    }
+
+    &::after {
+        right: 1.3rem;
+    }
+}
+
+// The whole height reacts to the pointer, so small plates are easy to reach.
+.slot {
+    --plate: var(--gym-accent);
+    --edge: color-mix(in srgb, var(--gym-accent) 78%, black);
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border-radius: 0.4rem;
+    outline: none;
+
+    &:hover,
+    &:focus-visible {
+        background: rgba(255, 255, 255, 0.12);
+
+        .tip {
+            display: block;
+        }
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px #ffffff;
+    }
+}
+
+.current {
+    --plate: #ffffff;
+    --edge: var(--gym-field-line);
+
+    .label {
+        font-weight: 700;
+    }
+}
+
+.plate {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(72%, 2.4rem);
+    height: var(--size);
+    min-height: 0.7rem;
+    transform: translate(-50%, -50%);
+    border-radius: min(0.4rem, 25%) / 0.35rem;
+    background: linear-gradient(to right, var(--plate) 82%, var(--edge) 82%);
+}
+
+.value {
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% + max(var(--size) / 2, 0.35rem) + 0.1rem);
+    transform: translateX(-50%);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.label {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    padding-top: 0.4rem;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.tip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    z-index: 2;
+    padding: 0.3rem 0.6rem;
+    transform: translateX(-50%);
+    border-radius: 0.4rem;
+    background: var(--gym-ink);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+// Tooltips near the sides stay inside the panel.
+.at-start .tip {
+    left: 0;
+    transform: none;
+}
+
+.at-end .tip {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+@media (max-width: 575px) {
+    .chart {
+        height: 13rem;
+        padding: 0 1.3rem;
+    }
+
+    .bar::before {
+        left: 0.3rem;
+    }
+
+    .bar::after {
+        right: 0.3rem;
+    }
+
+    .label {
+        font-size: 0.7rem;
+    }
+
+    // No room for every amount: the others show when tapped.
+    .value:not(.key) {
+        display: none;
+    }
+}

@@ -10,11 +10,11 @@
         } @else {
         @if (member(); as m) {
         <form class="collect" [formGroup]="form" (ngSubmit)="collect()" novalidate>
-            <div class="card-header section">Collect from {{ m.firstName }} {{ m.lastName }} (ID {{ m.userId }}) –
+            <div class="card-header">Collect from {{ m.firstName }} {{ m.lastName }} (ID {{ m.userId }}) –
                 {{ m.remainingAmount | currency:'INR':'symbol':'1.0-2' }} pending</div>
             <div class="row">
-                <div class="col-6 col-md-2">
-                    <label for="amount" class="matHeading">Amount (₹): <strong class="required">*</strong></label>
+                <div class="col-12 col-md-3">
+                    <label for="amount" class="matHeading">Amount (₹) <strong>*</strong></label>
                     <input id="amount" type="number" min="1" class="form-control" formControlName="amount" />
                     @if (isWrong('amount')) {
                     <div class="field-error">Enter 1 or more.</div>
@@ -22,16 +22,8 @@
                     <div class="field-error">This is more than what is pending.</div>
                     }
                 </div>
-                <div class="col-6 col-md-2">
-                    <label for="method" class="matHeading">Paid By:</label>
-                    <select id="method" class="form-control form-select" formControlName="method">
-                        @for (method of methods; track method) {
-                        <option [value]="method">{{ method }}</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-6 col-md-3">
-                    <label for="date" class="matHeading">Paid On: <strong class="required">*</strong></label>
+                <div class="col-12 col-md-4">
+                    <label for="date" class="matHeading">Paid On <strong>*</strong></label>
                     <mat-form-field class="d-flex" appearance="outline">
                         <input id="date" matInput formControlName="date" [matDatepicker]="datePicker" [max]="today" placeholder="dd/mm/yyyy">
                         <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
@@ -42,8 +34,8 @@
                     }
                 </div>
                 @if (left() > 0) {
-                <div class="col-6 col-md-3">
-                    <label for="payDate" class="matHeading">Rest ({{ left() | currency:'INR':'symbol':'1.0-2' }}) Paid By: <strong class="required">*</strong></label>
+                <div class="col-12 col-md-4">
+                    <label for="payDate" class="matHeading">Rest ({{ left() | currency:'INR':'symbol':'1.0-2' }}) Paid By <strong>*</strong></label>
                     <mat-form-field class="d-flex" appearance="outline">
                         <input id="payDate" matInput formControlName="payDate" [matDatepicker]="payPicker" placeholder="dd/mm/yyyy">
                         <mat-datepicker-toggle matSuffix [for]="payPicker"></mat-datepicker-toggle>
@@ -54,15 +46,21 @@
                     }
                 </div>
                 }
-                <div class="col-12 col-md-4">
-                    <label for="note" class="matHeading">Note:</label>
+                <fieldset class="col-12 col-md-7 choices">
+                    <legend class="matHeading">Paid by</legend>
+                    @for (method of methods; track method) {
+                    <label><input type="radio" [value]="method" formControlName="method"><span>{{ method }}</span></label>
+                    }
+                </fieldset>
+                <div class="col-12 col-md-5">
+                    <label for="note" class="matHeading">Note</label>
                     <input id="note" type="text" maxlength="100" class="form-control" formControlName="note"
                         placeholder="e.g. UPI reference" />
                 </div>
             </div>
-            <div class="pt-3">
-                <button type="submit" class="btn btn-success mx-1" [disabled]="busy()">Save Payment</button>
-                <button type="button" class="btn btn-danger mx-1" (click)="member.set(null)">Cancel</button>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="busy()">Save Payment</button>
+                <button type="button" class="btn btn-secondary" (click)="member.set(null)">Cancel</button>
             </div>
         </form>
         }
@@ -88,7 +86,7 @@
                     @for (row of owing(); track row.userId) {
                     <tr>
                         <td>{{ row.userId }}</td>
-                        <td>{{ row.firstName }} {{ row.lastName }}</td>
+                        <td><b [attr.data-initials]="initialsOf(row)">{{ row.firstName }} {{ row.lastName }}</b></td>
                         <td>{{ row.contactNumber }}</td>
                         <td>{{ row.remainingAmount | currency:'INR':'symbol':'1.0-2' }}</td>
                         <td>{{ (dayOf(row.remaingAmtPayDate) | date:'dd/MM/yyyy') || '–' }}

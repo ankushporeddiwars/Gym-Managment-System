@@ -1,44 +1,8 @@
-.section {
-    color: brown;
+app-member-summary {
+    display: block;
+    margin-bottom: 1.2rem;
 }
 
-.required {
-    color: red;
-}
-
-.field-error {
-    color: #b3261e;
-    font-size: 0.8rem;
-}
-
-.tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 0.6rem;
-
-    input {
-        max-width: 22rem;
-    }
-}
-
-.current {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-    font-size: 0.85rem;
-
-    dt {
-        color: #0f5e81;
-    }
-
-    dd {
-        margin: 0;
-    }
-}
-
-.totals {
-    margin: 0.8rem 0;
-    font-weight: bold;
+.old {
+    margin: 0.8rem 0 0;
 }

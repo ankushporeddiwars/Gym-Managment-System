@@ -1,0 +1,55 @@
+@if (open()) {
+<form #top class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ editing() ? 'Edit ' + editing()!.name : 'New exercise' }}</h2>
+    <div class="fields">
+        <div>
+            <label for="exName" class="matHeading">Name <strong>*</strong></label>
+            <input id="exName" type="text" class="form-control" maxlength="60" autocomplete="off" formControlName="name" />
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+            <div class="field-error">{{ form.controls.name.hasError('known') ? 'This exercise is already in the library.' : 'Enter the name.' }}</div>
+            }
+        </div>
+        <div>
+            <label for="muscle" class="matHeading">Trains</label>
+            <select id="muscle" class="form-control form-select" formControlName="muscle">
+                @for (name of muscles; track name) { <option [value]="name">{{ name }}</option> }
+            </select>
+        </div>
+        <div>
+            <label for="equipment" class="matHeading">Equipment</label>
+            <input id="equipment" type="text" class="form-control" maxlength="60" autocomplete="off" formControlName="equipment" placeholder="e.g. Barbell" />
+        </div>
+        <div class="wide">
+            <label for="howTo" class="matHeading">How to do it</label>
+            <textarea id="howTo" rows="2" maxlength="500" class="form-control" formControlName="howTo"></textarea>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ editing() ? 'Save changes' : 'Add exercise' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="open.set(false)">Cancel</button>
+    </div>
+</form>
+}
+<section class="sheet">
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search name, muscle or equipment" aria-label="Search exercises" [value]="search()" (input)="search.set(box.value)" />
+        @if (!open()) { <button type="button" class="btn btn-primary ms-auto" (click)="show(null)">New exercise</button> }
+    </div>
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Trains</legend>
+        <label><input type="radio" name="muscle" [checked]="!muscle()" (change)="muscle.set(null)"><span>All</span></label>
+        @for (name of muscles; track name) {
+        <label><input type="radio" name="muscle" [checked]="muscle() === name" (change)="muscle.set(name)"><span>{{ name }}</span></label>
+        }
+    </fieldset>
+    <ul>
+        @for (item of shown(); track item.exerciseId) {
+        <li>
+            <div><b>{{ item.name }}</b><small>{{ item.muscle }}{{ item.equipment ? ', ' + item.equipment.toLowerCase() : '' }}</small></div>
+            <p>{{ item.howTo }}</p>
+            <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit ' + item.name" (click)="show(item)">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete ' + item.name" (click)="remove(item)">Delete</button>
+        </li>
+        } @empty { <li>{{ list.loading() ? 'Loading…' : list.exercises().length ? 'No exercise matches.' : 'No exercises yet. Add the first one.' }}</li> }
+    </ul>
+</section>

@@ -1,0 +1,32 @@
+<form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ measurement() ? 'Edit measurement' : 'New measurement' }}</h2>
+    <div class="fields">
+        <div>
+            <label for="measuredOn" class="matHeading">Day <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="measuredOn" matInput formControlName="date" [matDatepicker]="picker" [max]="today" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+            @if (form.controls.date.hasError('taken')) { <div class="field-error">This day has a measurement already. Edit that one instead.</div> }
+            @else if (form.controls.date.invalid && form.controls.date.touched) { <div class="field-error">Choose a day, not in the future.</div> }
+        </div>
+        <ng-container formGroupName="values">
+            @for (m of measures; track m.key) {
+            <div>
+                <label [for]="m.key" class="matHeading">{{ m.name }} ({{ m.unit }}) @if (m.key === 'weight') { <strong>*</strong> }</label>
+                <input [id]="m.key" type="number" step="0.1" [min]="m.min" [max]="m.max" class="form-control" [formControlName]="m.key" />
+                @if (values.controls[m.key].invalid && values.controls[m.key].touched) { <div class="field-error">Enter a number from {{ m.min }} to {{ m.max }}.</div> }
+            </div>
+            }
+        </ng-container>
+        <div class="wide">
+            <label for="measureNote" class="matHeading">Note</label>
+            <input id="measureNote" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="note" placeholder="e.g. Measured in the morning" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ measurement() ? 'Save changes' : 'Save measurement' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>

@@ -1,0 +1,84 @@
+<div class="headerTitle">Class Bookings</div>
+@if (list.failed()) {
+<p class="msg sheet">Classes could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<section class="sheet days">
+    <button type="button" class="btn btn-secondary" aria-label="Week before" [disabled]="week() === 0" (click)="move(-1)">‹</button>
+    <div>
+        @for (d of days(); track d) {
+        <button type="button" class="day" [attr.aria-pressed]="d === day()" [attr.aria-label]="d | date:'EEEE d MMMM'" (click)="chooseDay(d)">
+            <small>{{ d | date:'EEE' }}</small><b>{{ d | date:'d' }}</b><small>{{ d | date:'MMM' }}</small>
+        </button>
+        }
+    </div>
+    <button type="button" class="btn btn-secondary" aria-label="Next week" [disabled]="week() === lastWeek" (click)="move(1)">›</button>
+</section>
+
+@if (chosen(); as c) {
+<div class="with-aside form-first">
+    <section class="sheet beside">
+        <h2>{{ day() | date:'EEEE, d MMMM' }}</h2>
+        @for (item of classes(); track item.classId) {
+        <button type="button" class="class" [attr.aria-pressed]="item.classId === c.classId" (click)="chooseClass(item.classId)">
+            <span>{{ item.start }} – {{ endOf(item) }}@if (item.over) {, over}</span>
+            <b>{{ item.name }}</b>
+            <span>{{ item.booked.length }} of {{ item.capacity }} places taken@if (item.waiting.length) {, {{ item.waiting.length }} waiting}</span>
+            <i><i [style.width.%]="item.booked.length / item.capacity * 100"></i></i>
+        </button>
+        }
+    </section>
+    <div>
+        <section class="sheet">
+            <h2>{{ c.name }}, {{ c.start }} – {{ endOf(c) }}</h2>
+            <p class="msg">
+                @if (c.trainer) { Trainer: {{ c.trainer }}. } @if (c.room) { Room: {{ c.room }}. }
+                {{ c.booked.length < c.capacity ? 'Free places: ' + (c.capacity - c.booked.length) + '.' : 'The class is full. New bookings go on the waiting list.' }}
+            </p>
+            @if (c.over) {
+            <p class="msg">This class is over, so its bookings can no longer be changed.</p>
+            } @else if (members.failed()) {
+            <p class="msg">Members could not be loaded.
+                <button type="button" class="btn btn-primary btn-sm" (click)="members.load()">Try again</button>
+            </p>
+            } @else {
+            <app-member-picker label="Book a member" [members]="members.members()" [loading]="members.loading()" [on]="date()" (chosen)="choose($event)" />
+            }
+            <div role="alert">
+                @if (refused(); as r) {
+                <p class="msg refused">{{ r.problem.text }}
+                    @if (r.problem.link) { <a [routerLink]="r.problem.link">{{ r.problem.linkText }}</a> }
+                    @if (r.problem.canIgnore) { <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="book(r.member)">Book anyway</button> }
+                </p>
+                }
+            </div>
+        </section>
+        @for (part of [{ name: 'Booked', people: c.booked }, { name: 'Waiting list', people: c.waiting }]; track part.name) {
+        @if ($first || part.people.length) {
+        <section class="sheet people">
+            <h2>{{ part.name }} ({{ part.people.length }})</h2>
+            <ol>
+                @for (b of part.people; track b.bookingId) {
+                <li>
+                    <b>{{ b.memberName }}</b>
+                    @if (message(b, part.name !== 'Booked'); as link) {
+                    <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" [href]="link" [attr.aria-label]="'Write to ' + b.memberName + ' on WhatsApp'">WhatsApp</a>
+                    }
+                    @if (!c.over) {
+                    <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Cancel the booking of ' + b.memberName" (click)="cancel(b)">Cancel</button>
+                    }
+                </li>
+                } @empty { <li>Nobody has booked yet.</li> }
+            </ol>
+        </section>
+        }
+        }
+    </div>
+</div>
+} @else {
+<p class="msg sheet">
+    @if (list.loading()) { Loading… } @else { There is no class on {{ day() | date:'EEEE, d MMMM' }}. <a routerLink="/main/classSchedule">Open the schedule</a> }
+</p>
+}
+}

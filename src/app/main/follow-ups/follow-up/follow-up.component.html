@@ -1,0 +1,89 @@
+<div class="headerTitle">Follow Ups</div>
+@if (enquiry(); as e) {
+<section class="sheet summary">
+    <div class="who" [attr.data-initials]="initialsOf(e)">
+        <div><b>{{ e.firstName }} {{ e.lastName }}</b> <span class="badge {{ badge[stageOf(e)] }}">{{ stageOf(e) }}</span>
+            <small><a [href]="'tel:' + e.contactNumber">{{ e.contactNumber }}</a>@if (e.email) {, {{ e.email }}}</small></div>
+    </div>
+    <dl>
+        <div><dt>Looking for</dt><dd>{{ list.interest(e) || '–' }}</dd></div>
+        <div><dt>Source</dt><dd>{{ e.source }}</dd></div>
+        <div><dt>Asked on</dt><dd>{{ dayOf(e.date) | date:'dd/MM/yyyy' }}</dd></div>
+    </dl>
+    <div class="buttons">
+        <a class="btn btn-secondary" target="_blank" rel="noopener" [href]="message(e)">WhatsApp</a>
+        @if (e.status !== 'Joined') {
+        <a class="btn btn-primary" routerLink="/main/registration" [queryParams]="{ enquiry: e.enquiryId }">Register as member</a>
+        }
+    </div>
+</section>
+<div class="with-aside">
+    @if (e.status === 'Joined') {
+    <p class="msg sheet">{{ e.firstName }} is a member now, so there is nothing left to follow up.</p>
+    } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <section class="sheet">
+            <h2>{{ e.status === 'Lost' ? 'Contact them again' : 'How did it go?' }}</h2>
+            @if (e.status === 'Lost') { <p class="msg">This enquiry is closed. Saving a follow up opens it again.</p> }
+            <fieldset class="choices">
+                <legend class="matHeading">Contacted by</legend>
+                @for (type of types; track type) {
+                <label><input type="radio" [value]="type" formControlName="type"><span>{{ type }}</span></label>
+                }
+            </fieldset>
+            <fieldset class="choices">
+                <legend class="matHeading">Result <strong>*</strong></legend>
+                @for (outcome of outcomes; track outcome) {
+                <label><input type="radio" [value]="outcome" formControlName="outcome"><span>{{ outcome }}</span></label>
+                }
+            </fieldset>
+            @if (form.controls.outcome.invalid && form.controls.outcome.touched) { <div class="field-error">Choose a result.</div> }
+            <label for="note" class="matHeading">Note</label>
+            <textarea id="note" rows="3" maxlength="500" class="form-control" formControlName="note" placeholder="What did they say?"></textarea>
+        </section>
+        <section class="sheet">
+            @if (form.controls.reason.enabled) {
+            <h2>Why not?</h2>
+            <fieldset class="choices">
+                <legend class="matHeading">Reason <strong>*</strong></legend>
+                @for (reason of reasons; track reason) {
+                <label><input type="radio" [value]="reason" formControlName="reason"><span>{{ reason }}</span></label>
+                }
+            </fieldset>
+            @if (form.controls.reason.invalid && form.controls.reason.touched) { <div class="field-error">Choose a reason.</div> }
+            } @else {
+            <h2>Next contact</h2>
+            <app-next-step [form]="form.controls.next" />
+            }
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ form.controls.reason.enabled ? 'Close enquiry' : 'Save follow up' }}</button>
+                <a class="btn btn-secondary" routerLink="/main/followUps">Cancel</a>
+            </div>
+        </section>
+    </form>
+    }
+    <aside class="sheet beside">
+        <h2>History</h2>
+        <ol>
+            @if (e.nextDate) {
+            <li class="planned"><b>{{ e.nextType }} planned</b><small>{{ dayOf(e.nextDate) | date:'dd/MM/yyyy' }}</small></li>
+            } @else if (e.status === 'Lost') {
+            <li><b>Closed</b>{{ e.lostReason }}</li>
+            }
+            @for (item of history(); track $index) {
+            <li><b>{{ item.type }}: {{ item.outcome.toLowerCase() }}</b><small>{{ dayOf(item.date) | date:'dd/MM/yyyy' }}</small>{{ item.note }}</li>
+            }
+            <li><b>Enquiry</b><small>{{ dayOf(e.date) | date:'dd/MM/yyyy' }}</small>{{ e.note }}</li>
+        </ol>
+    </aside>
+</div>
+<a class="msg" routerLink="/main/followUps">All follow ups</a>
+} @else {
+<p class="msg sheet">
+    @if (list.failed()) {
+    The enquiry could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    } @else if (list.loading()) { Loading… } @else {
+    There is no such enquiry. <a routerLink="/main/followUps">All follow ups</a>
+    }
+</p>
+}

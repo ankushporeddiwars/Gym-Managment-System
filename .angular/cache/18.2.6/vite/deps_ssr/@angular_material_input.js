@@ -4,8 +4,7 @@ import {
   MatInput,
   MatInputModule,
   getMatInputUnsupportedTypeError
-} from "./chunk-ZMCDAFRU.js";
-import "./chunk-L3CKFYCK.js";
+} from "./chunk-PRGTYQQR.js";
 import {
   MatError,
   MatFormField,
@@ -15,6 +14,7 @@ import {
   MatSuffix
 } from "./chunk-GWYGRX3D.js";
 import "./chunk-LCAQLFBM.js";
+import "./chunk-L3CKFYCK.js";
 import "./chunk-VOZNFJWS.js";
 import "./chunk-CV44YPKI.js";
 import "./chunk-E3UNLI3V.js";

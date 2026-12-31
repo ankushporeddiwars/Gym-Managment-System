@@ -13,8 +13,17 @@
                 aria-label="Search members" [value]="search()" (input)="search.set(box.value)" />
             <span class="msg">{{ shown().length }} of {{ list.members().length }} members</span>
         </div>
+        <fieldset class="choices pills by-status">
+            <legend class="visually-hidden">Status</legend>
+            <label><input type="radio" name="status" [checked]="!status()" (change)="status.set(null)"><span>All {{ list.members().length }}</span></label>
+            @for (name of statuses; track name) {
+            @if (counts()[name]) {
+            <label><input type="radio" name="status" [checked]="status() === name" (change)="status.set(name)"><span>{{ name }} {{ counts()[name] }}</span></label>
+            }
+            }
+        </fieldset>
         <app-member-table [members]="shown()" [packages]="list.packages()" [allDetails]="true"
-            [emptyText]="list.loading() ? 'Loading…' : search().trim() ? 'No member matches your search.' : 'No members yet.'" />
+            [emptyText]="list.loading() ? 'Loading…' : search().trim() || status() ? 'No member matches your search.' : 'No members yet.'" />
         }
     </mat-card-content>
 </mat-card>

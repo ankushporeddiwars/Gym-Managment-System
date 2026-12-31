@@ -1,0 +1,59 @@
+<div class="headerTitle">Workout Plans</div>
+@if (list.failed()) {
+<p class="msg sheet">Workout plans could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<div class="head">
+    <fieldset class="choices">
+        <legend class="visually-hidden">Show</legend>
+        @for (item of parts(); track item.name) {
+        <label><input type="radio" name="part" [checked]="part() === item.name" (change)="part.set(item.name)"><span>{{ item.name }} {{ item.count }}</span></label>
+        }
+    </fieldset>
+    @if (part() !== 'Exercises') { <a class="btn btn-primary ms-auto" routerLink="/main/workoutPlans/new">New plan</a> }
+</div>
+@switch (part()) {
+@case ('Plans') {
+<div class="cards">
+    @for (plan of plans(); track plan.workoutId) {
+    <a class="sheet" [routerLink]="['/main/workoutPlans', plan.workoutId]">
+        <h2>{{ plan.name }}</h2>
+        <span>{{ plan.goal }}, {{ plan.level.toLowerCase() }}</span>
+        <ol>@for (day of plan.days; track $index) { <li>{{ day.name }}</li> }</ol>
+        <b>{{ plan.exercises }} {{ plan.exercises === 1 ? 'exercise' : 'exercises' }}, {{ plan.members }} {{ plan.members === 1 ? 'member' : 'members' }}</b>
+    </a>
+    } @empty { <p class="msg sheet">{{ list.loading() ? 'Loading…' : 'No plans yet. Make the first one.' }}</p> }
+</div>
+}
+@case ('Members') {
+<section class="sheet">
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search member or plan" aria-label="Search member or plan" [value]="search()" (input)="search.set(box.value)" />
+        <span class="msg">Open a plan to give it to a member.</span>
+    </div>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Member</th><th>Plan</th><th>Since</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of followers(); track row.assignment.assignmentId) {
+                <tr>
+                    <td><b>{{ row.assignment.memberName }}</b></td>
+                    <td><a [routerLink]="['/main/workoutPlans', row.assignment.workoutId]">{{ row.plan?.name }}</a></td>
+                    <td>{{ dayOf(row.assignment.startDate) | date:'dd/MM/yyyy' }}</td>
+                    <td class="actions">
+                        @if (row.link) { <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" [href]="row.link" [attr.aria-label]="'Send the plan to ' + row.assignment.memberName + ' on WhatsApp'">WhatsApp</a> }
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Take the plan away from ' + row.assignment.memberName" (click)="unassign(row.assignment)">Remove</button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="4">{{ list.loading() ? 'Loading…' : search().trim() ? 'Nobody matches your search.' : 'Nobody has a workout plan yet.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+}
+@case ('Exercises') { <app-exercise-library /> }
+}
+}

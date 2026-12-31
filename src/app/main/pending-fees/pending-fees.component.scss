@@ -1,38 +1,10 @@
-.section {
-    color: brown;
-}
-
-.required {
-    color: red;
-}
-
-.field-error {
-    color: #b3261e;
-    font-size: 0.8rem;
-}
-
 .collect {
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.6rem;
+    padding: 1.3rem 1.4rem 1.5rem;
+    border: 2px solid var(--gym-action);
+    border-radius: 1.1rem;
 }
 
-.tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 0.6rem;
-
-    input {
-        max-width: 22rem;
-    }
-}
-
-.table-box {
-    overflow-x: auto;
-}
-
-th,
-td {
-    padding: 0.4rem 0.6rem;
-    white-space: nowrap;
+b {
+    font-weight: 600;
 }

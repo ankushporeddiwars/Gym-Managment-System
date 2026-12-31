@@ -1,1 +1,21 @@
-<p>settings works!</p>
+<section class="sheet">
+    <h2 id="themeTitle">Color theme</h2>
+    <p>Pick a theme to use it right away. It is remembered on this device.</p>
+    <div class="themes" role="radiogroup" aria-labelledby="themeTitle">
+        @for (item of themes; track item.id) {
+        <label class="theme">
+            <input type="radio" name="theme" [value]="item.id" [checked]="theme.current() === item.id" (change)="theme.choose(item.id)">
+            <span class="preview" [attr.data-theme]="item.id" aria-hidden="true">
+                <span class="menu"><i class="on"></i><i></i><i></i><i></i></span>
+                <span class="screen">
+                    <span class="card"></span>
+                    <span class="lines"><i></i><i></i></span>
+                    <span class="buttons"><i class="main"></i><i></i></span>
+                </span>
+            </span>
+            <b>{{ item.name }}</b>
+            <small>{{ item.detail }}</small>
+        </label>
+        }
+    </div>
+</section>

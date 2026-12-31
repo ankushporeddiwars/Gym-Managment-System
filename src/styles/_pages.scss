@@ -1,0 +1,544 @@
+// The look of every page: cards, fields, choices, buttons, tables, badges and dialogs.
+// Rules start with "body" because Bootstrap is loaded after this file.
+
+body {
+    --mat-datepicker-calendar-date-selected-state-background-color: var(--gym-action);
+    --mat-datepicker-calendar-date-today-selected-state-outline-color: #ffffff;
+    --mat-datepicker-calendar-container-shape: 1rem;
+    --mat-datepicker-calendar-container-background-color: #ffffff;
+    --mat-datepicker-calendar-text-font: var(--gym-font);
+    --mdc-dialog-container-shape: 1.3rem;
+    --mdc-dialog-container-color: #ffffff;
+    --mat-menu-container-shape: 0.9rem;
+    --mat-datepicker-calendar-date-hover-state-background-color: var(--gym-tint);
+    --mat-datepicker-toggle-active-state-icon-color: var(--gym-action);
+    --mat-select-focused-arrow-color: var(--gym-action);
+}
+
+// ---- Page and cards ----
+.content > *:not(router-outlet) {
+    display: block;
+    animation: page-in 0.3s ease-out;
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.6rem);
+    }
+}
+
+.content .mat-mdc-card,
+.sheet {
+    margin-bottom: 1.2rem;
+    padding: 1.5rem 1.6rem;
+    border-radius: 1.3rem;
+    background: #ffffff;
+    box-shadow: 0 0.1rem 0.2rem color-mix(in srgb, var(--gym-ink) 4%, transparent), 0 0.8rem 2rem color-mix(in srgb, var(--gym-ink) 5%, transparent);
+}
+
+.content .mat-mdc-card-content.mat-mdc-card-content {
+    padding: 0;
+}
+
+.sheet > h2,
+.content .card-header {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gym-ink);
+    font: 700 1.25rem/1.2 var(--gym-font);
+    letter-spacing: normal;
+}
+
+// A form with something beside it that stays in view
+.with-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 1.2rem;
+    align-items: start;
+}
+
+@container page (min-width: 860px) {
+    .with-aside {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+
+        &.form-first {
+            grid-template-columns: 20rem minmax(0, 1fr);
+        }
+
+        > .beside {
+            position: sticky;
+            top: 0;
+        }
+    }
+}
+
+// Links in the text of a page
+.content a:not([class]),
+.content a.msg {
+    color: var(--gym-main);
+}
+
+// ---- Fields ----
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem 1.2rem;
+
+    &.two {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    }
+
+    > .wide {
+        grid-column: 1 / -1;
+    }
+
+    + .fields,
+    + .form-actions {
+        margin-top: 1rem;
+    }
+}
+
+.content .row {
+    row-gap: 1rem;
+}
+
+.content .matHeading {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--gym-ink);
+    font-size: 0.95rem !important;
+    font-weight: 600;
+
+    strong {
+        color: var(--gym-red);
+    }
+}
+
+.content .form-control {
+    height: 2.9rem;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--gym-field-line);
+    border-radius: 0.8rem;
+    background-color: var(--gym-field);
+    color: var(--gym-ink);
+    font-size: 1rem !important;
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+
+    &:hover {
+        border-color: var(--gym-edge);
+    }
+
+    &:focus {
+        border-color: var(--gym-action);
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px var(--gym-action-ring);
+    }
+
+    &.ng-invalid.ng-touched {
+        border-color: var(--gym-red);
+    }
+
+    &::placeholder {
+        color: var(--gym-muted);
+        opacity: 0.85;
+    }
+}
+
+.content textarea.form-control {
+    height: auto;
+    padding: 0.7rem 0.9rem;
+}
+
+.content .form-select {
+    padding-right: 2.2rem;
+}
+
+.content .form-check-input {
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 1.5px solid var(--gym-field-line);
+
+    &:checked {
+        border-color: var(--gym-action);
+        background-color: var(--gym-action);
+    }
+}
+
+// Date fields of Angular Material, made to match
+.content .d-flex.mat-mdc-form-field {
+    --mdc-outlined-text-field-container-shape: 0.8rem;
+    --mdc-outlined-text-field-outline-color: var(--gym-field-line);
+    --mdc-outlined-text-field-hover-outline-color: var(--gym-edge);
+    --mdc-outlined-text-field-focus-outline-color: var(--gym-action);
+    --mdc-outlined-text-field-error-outline-color: var(--gym-red);
+    --mdc-outlined-text-field-error-hover-outline-color: var(--gym-red);
+    --mdc-outlined-text-field-error-focus-outline-color: var(--gym-red);
+    --mdc-outlined-text-field-input-text-color: var(--gym-ink);
+    --mat-form-field-container-text-size: 1rem;
+    --mat-datepicker-toggle-icon-color: var(--gym-muted);
+    height: 2.9rem !important;
+
+    .mat-mdc-text-field-wrapper {
+        border-radius: 0.8rem;
+        background: var(--gym-field);
+    }
+
+    .mat-mdc-form-field-flex {
+        height: 2.9rem;
+        align-items: center;
+    }
+
+    .mat-mdc-form-field-infix {
+        min-height: 0;
+        padding: 0;
+    }
+
+    input {
+        height: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        font: 400 1rem var(--gym-font) !important;
+    }
+
+    .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+    }
+}
+
+.field-error,
+.content .invalid-feedback {
+    margin-top: 0.25rem;
+    color: var(--gym-red);
+    font-size: 0.88rem;
+}
+
+// ---- Choices: radio buttons that look like buttons ----
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    > legend {
+        float: none;
+        width: 100%;
+        margin: 0;
+    }
+
+    label {
+        position: relative;
+        cursor: pointer;
+    }
+
+    input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    span {
+        display: flex;
+        align-items: center;
+        min-height: 2.9rem;
+        padding: 0 1.1rem;
+        border: 1.5px solid var(--gym-field-line);
+        border-radius: 0.8rem;
+        background: var(--gym-field);
+        font-weight: 600;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    input:hover + span {
+        border-color: var(--gym-edge);
+    }
+
+    input:focus-visible + span {
+        box-shadow: 0 0 0 4px var(--gym-action-ring);
+    }
+
+    input:checked + span {
+        border-color: var(--gym-action);
+        background: var(--gym-action);
+        color: #ffffff;
+    }
+}
+
+// Small round choices, to filter a list
+.pills {
+    margin-bottom: 1rem;
+
+    span {
+        min-height: 2.3rem;
+        padding: 0 0.9rem;
+        border-radius: 2rem;
+    }
+}
+
+// Packages with their price
+.packs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
+    gap: 0.8rem;
+
+    span {
+        flex-direction: column;
+        align-items: flex-start;
+        height: 100%;
+        padding: 0.9rem 1.1rem;
+        border-radius: 1rem;
+    }
+
+    small {
+        font-weight: 500;
+        opacity: 0.85;
+    }
+
+    b {
+        margin-top: 0.5rem;
+        font-size: 1.7rem;
+        font-stretch: 75%;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    > legend,
+    > .wide {
+        grid-column: 1 / -1;
+    }
+}
+
+// ---- Buttons ----
+body .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8rem;
+    padding: 0.2rem 1.3rem;
+    border: 1.5px solid transparent;
+    border-radius: 0.8rem;
+    font-size: 1rem !important;
+    font-weight: 700;
+    transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 4px var(--gym-action-ring);
+    }
+}
+
+body .btn-sm {
+    min-height: 2.2rem;
+    padding: 0.1rem 0.9rem;
+    border-radius: 0.7rem;
+    font-size: 0.95rem !important;
+}
+
+body .btn-primary {
+    --bs-btn-disabled-bg: var(--gym-action);
+    background-color: var(--gym-action) !important;
+    color: #ffffff;
+
+    &:hover:not(.disabled):not(:disabled) {
+        background-color: var(--gym-action-dark) !important;
+        box-shadow: 0 0.5rem 1.2rem -0.4rem color-mix(in srgb, var(--gym-action) 60%, transparent);
+    }
+}
+
+body .btn-secondary {
+    border-color: var(--gym-field-line);
+    background: #ffffff;
+    color: var(--gym-ink);
+
+    &:hover,
+    &:active {
+        border-color: var(--gym-ink) !important;
+        background: #ffffff !important;
+        color: var(--gym-ink) !important;
+    }
+
+    &:disabled {
+        border-color: var(--gym-line);
+        background: #ffffff;
+        color: var(--gym-muted);
+    }
+}
+
+body .btn-danger {
+    background: #fde9ec;
+    color: var(--gym-red);
+
+    &:hover,
+    &:active {
+        background: #f9d0d6 !important;
+        color: var(--gym-red) !important;
+    }
+
+    &:disabled {
+        background: #fde9ec;
+        color: var(--gym-red);
+    }
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.4rem;
+}
+
+// ---- Search and filters above a table ----
+.content .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 1rem;
+
+    .form-control[type='search'] {
+        flex: 1 1 16rem;
+        max-width: 26rem;
+    }
+
+    .msg {
+        color: var(--gym-muted);
+    }
+}
+
+.content form + .tools,
+.content .row + .tools {
+    margin-top: 1rem;
+}
+
+.content .msg {
+    font-size: 1rem !important;
+}
+
+// ---- Tables ----
+.content .table-box {
+    margin: 0 -1.6rem;
+    padding: 0 1.6rem;
+    overflow-x: auto;
+}
+
+.content .table-box table {
+    background: none;
+    color: inherit;
+
+    th,
+    td {
+        padding: 0.75rem 0.8rem;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--gym-line) 65%, white);
+        color: var(--gym-ink);
+        font-size: 0.98rem !important;
+        white-space: nowrap;
+    }
+
+    th {
+        background: none;
+        color: var(--gym-muted);
+        font-size: 0.9rem !important;
+        font-weight: 600;
+    }
+
+    tr {
+        background: #ffffff;
+    }
+
+    tbody tr {
+        transition: background-color 0.12s;
+
+        &:hover {
+            background: var(--gym-hover);
+        }
+    }
+
+    tr:last-child td {
+        border-bottom: 0;
+    }
+}
+
+// On a wide page the buttons stay in view when the table is wider still.
+@container page (min-width: 960px) {
+    .content .table-box table th:last-child,
+    .content .table-box table td:last-child:not([colspan]) {
+        position: sticky;
+        right: -1.6rem;
+        background: inherit;
+    }
+}
+
+// Initials before a name. They are only decoration, so they are not part of the text.
+[data-initials]::before {
+    content: attr(data-initials);
+    display: inline-grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin-right: 0.7rem;
+    border-radius: 50%;
+    background: var(--gym-tint);
+    color: var(--gym-main);
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.content .mat-mdc-paginator {
+    background: none;
+    color: var(--gym-muted);
+    font-family: var(--gym-font);
+}
+
+body .badge {
+    padding: 0.35rem 0.7rem;
+    border-radius: 2rem;
+    font: 700 0.85rem/1.1 var(--gym-font);
+}
+
+body .text-bg-success { background: #d8f3e1 !important; color: #0b5a2a !important; }
+body .text-bg-warning { background: #ffedb8 !important; color: #6a4700 !important; }
+body .text-bg-danger { background: #fde0e4 !important; color: #a01328 !important; }
+body .text-bg-info { background: #d9eafd !important; color: #0f4a86 !important; }
+body .text-bg-secondary { background: #e8ebf3 !important; color: #46557f !important; }
+body .text-bg-dark { background: #4d5672 !important; color: #ffffff !important; }
+
+// ---- Lists and dialogs that open over the page ----
+body .mat-mdc-dialog-surface {
+    box-shadow: 0 2rem 5rem color-mix(in srgb, var(--gym-ink) 35%, transparent);
+}
+
+body #toast-container > .ngx-toastr {
+    border-radius: 1rem;
+    box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--gym-ink) 30%, transparent);
+    font-family: var(--gym-font);
+}
+
+@media (max-width: 575px) {
+    .content .mat-mdc-card,
+    .sheet {
+        padding: 1.2rem 1rem;
+    }
+
+    .content .table-box {
+        margin: 0 -1rem;
+        padding: 0 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content > * {
+        animation: none !important;
+    }
+}

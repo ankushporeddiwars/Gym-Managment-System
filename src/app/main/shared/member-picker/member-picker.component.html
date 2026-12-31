@@ -1,0 +1,20 @@
+<form role="search" (submit)="$event.preventDefault(); pick()">
+    <label for="find" class="matHeading">{{ label() }}</label>
+    <input #box id="find" type="search" class="form-control" autocomplete="off" placeholder="Member ID, phone or name, then Enter"
+        aria-describedby="hint" [value]="search()" (input)="type(box.value)" />
+    <p id="hint" class="msg" aria-live="polite">
+        @if (search().trim() && !hits().length) { {{ loading() ? 'Loading…' : 'No member matches.' }} } @else { {{ hint() }} }
+    </p>
+</form>
+@if (hits().length) {
+<ul>
+    @for (m of hits().slice(0, 6); track m.userId) {
+    <li><button type="button" (click)="choose(m)">
+        <b [attr.data-initials]="initialsOf(m)">{{ m.firstName }} {{ m.lastName }}</b>
+        <span>ID {{ m.userId }}, {{ m.contactNumber }}</span>
+        <span class="badge {{ badge[statusOf(m)] }}">{{ statusOf(m) }}</span>
+    </button></li>
+    }
+</ul>
+@if (hits().length > 6) { <p class="msg">And {{ hits().length - 6 }} more. Type more of the name or phone number.</p> }
+}

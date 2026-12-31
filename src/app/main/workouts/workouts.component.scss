@@ -1,0 +1,48 @@
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.2rem;
+
+    a {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        border: 1.5px solid transparent;
+        color: var(--gym-ink);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--gym-action);
+        }
+    }
+
+    h2 {
+        margin-bottom: 0.2rem;
+    }
+
+    span {
+        color: var(--gym-muted);
+    }
+
+    ol {
+        flex: 1;
+        margin: 1rem 0;
+        padding-left: 1.2rem;
+    }
+}
+
+b {
+    font-weight: 600;
+}
+
+.actions > * + * {
+    margin-left: 0.4rem;
+}

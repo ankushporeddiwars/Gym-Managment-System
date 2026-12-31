@@ -1,0 +1,40 @@
+<div class="headerTitle">Follow Ups</div>
+@if (list.failed()) {
+<p class="msg sheet">Enquiries could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<dl class="totals">
+    @for (group of totals(); track group.name) {
+    <div [class.late]="group.name === 'Overdue' && group.enquiries.length" [class.now]="group.name === 'Today'">
+        <dt>{{ group.name }}</dt><dd>{{ group.enquiries.length }}</dd>
+    </div>
+    }
+</dl>
+<div class="tools">
+    <input #box type="search" class="form-control" placeholder="Search name, phone, goal or source" aria-label="Search follow ups"
+        [value]="search()" (input)="search.set(box.value)" />
+    <a class="btn btn-secondary" routerLink="/main/enquiry">New enquiry</a>
+</div>
+@for (group of groups(); track group.name) {
+<section class="sheet">
+    <h2>{{ group.name }}</h2>
+    <ul>
+        @for (e of group.enquiries; track e.enquiryId) {
+        <li>
+            <div class="who" [attr.data-initials]="initialsOf(e)">
+                <div><b>{{ e.firstName }} {{ e.lastName }}</b><small><a [href]="'tel:' + e.contactNumber">{{ e.contactNumber }}</a></small></div>
+            </div>
+            <div class="due" [class.late]="group.name === 'Overdue'"><b>{{ e.nextType }}</b><small>{{ dayOf(e.nextDate) | date:'EEE, dd/MM/yyyy' }}</small></div>
+            <div class="about">{{ list.interest(e) || 'Goal not known yet' }}<small>{{ e.followUps.at(-1)?.note || e.note }}</small></div>
+            <a class="chat" target="_blank" rel="noopener" [href]="message(e)" title="Write on WhatsApp"
+                [attr.aria-label]="'Write to ' + e.firstName + ' ' + e.lastName + ' on WhatsApp'"><app-icon name="message" /></a>
+            <a class="btn btn-primary btn-sm" [routerLink]="['/main/followUps', e.enquiryId]" [attr.aria-label]="'Follow up ' + e.firstName + ' ' + e.lastName">Follow up</a>
+        </li>
+        }
+    </ul>
+</section>
+} @empty {
+<p class="msg sheet">{{ list.loading() ? 'Loading…' : search().trim() ? 'No open enquiry matches your search.' : 'Nobody is waiting for a follow up.' }}</p>
+}
+}

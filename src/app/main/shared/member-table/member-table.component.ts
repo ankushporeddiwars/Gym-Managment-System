@@ -6,7 +6,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { IPackage } from '../../../dataModels/models/IPackage';
 import { IUsers } from '../../../dataModels/models/IUser';
-import { dayOf, memberStatus, statusBadge } from '../../../../services/members/member-status';
+import { dayOf, initialsOf, memberStatus, statusBadge } from '../../../../services/members/member-status';
 
 /** The table of members used by All Users and Find Members. */
 @Component({
@@ -23,6 +23,10 @@ export class MemberTableComponent implements AfterViewInit {
   readonly allDetails = input(false);
   readonly emptyText = input('No members found.');
 
+  /** Text of the button in each row, and the page it opens for that member. */
+  readonly action = input('Renew');
+  readonly actionRoute = input('/main/renewal');
+
   readonly columns = computed(() => [
     'userId', 'name', 'contactNumber', 'package', 'startDate', 'endDate', 'status', 'remainingAmount',
     ...(this.allDetails() ? ['email', 'gender', 'dateOfBirth', 'height', 'weight', 'address'] : []),
@@ -31,6 +35,7 @@ export class MemberTableComponent implements AfterViewInit {
   readonly dataSource = new MatTableDataSource<IUsers>();
   readonly badge = statusBadge;
   readonly dayOf = dayOf;
+  readonly initialsOf = initialsOf;
   readonly memberStatus = memberStatus;
 
   private readonly paginator = viewChild.required(MatPaginator);
@@ -59,7 +64,7 @@ export class MemberTableComponent implements AfterViewInit {
     return this.packageNames().get(member.packageId!) ?? '–';
   }
 
-  renew(member: IUsers): void {
-    this.router.navigate(['main/renewal', member.userId]);
+  open(member: IUsers): void {
+    this.router.navigate([this.actionRoute(), member.userId]);
   }
 }

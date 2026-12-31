@@ -1,4 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
+@use './styles/themes';
+@use './styles/pages';
 @import "../node_modules/@angular/material/prebuilt-themes/indigo-pink.css";
 @import '../node_modules/bootstrap/dist/css/bootstrap.min.css';
 // @import "../node_modules/material-icons/css/material-icons.scss";
@@ -7,6 +9,54 @@
 //@import "../node_modules/@fortawesome/fontawesome-free/css/all.css";
 @import '../node_modules/ngx-toastr/toastr';
 //@import '../node_modules/@fortawesome/fontawesome-free/css/all.css';
+
+.gym-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.7rem;
+    padding: 0.3rem 1.2rem;
+    border: 2px solid var(--gym-ink);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--gym-ink);
+    font: 700 1rem var(--gym-font);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+        background: color-mix(in srgb, var(--gym-ink) 8%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--gym-main);
+        outline-offset: 2px;
+    }
+
+    &.dark {
+        background: var(--gym-ink);
+        color: #ffffff;
+
+        &:hover {
+            background: color-mix(in srgb, var(--gym-ink) 88%, white);
+        }
+    }
+
+    &.accent {
+        border-color: var(--gym-accent);
+        background: var(--gym-accent);
+
+        &:hover {
+            background: color-mix(in srgb, var(--gym-accent) 92%, black);
+        }
+    }
+}
+
+/* The top bar already shows the name of the page. */
+.content > * > .headerTitle:first-child,
+.content > * > .headerTitle:first-child + hr {
+    display: none;
+}
 
 .material-icons {
     font-family: 'Material Icons';
@@ -46,7 +96,7 @@
 .mat-mdc-option:focus.mdc-list-item,
 .mat-mdc-option.mat-mdc-option-active.mdc-list-item,
 .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple):not(.mdc-list-item--disabled) {
-    background: #2c6bed !important;
+    background: var(--gym-action) !important;
     color: white;
 }
 
@@ -216,13 +266,13 @@ th,
 td,
 .mdc-tab .mat-mdc-tab,
 .mat-mdc-menu-item-text {
-    font-size: 0.825rem !important;
-    font-family: 'Trebuchet MS', Calibiri, Helvetica, Arial, serif !important;
+    font-size: 0.9rem !important;
+    font-family: var(--gym-font) !important;
 }
 
 .mdc-list-item__primary-text {
     font-size: 0.95rem !important;
-    font-family: 'Trebuchet MS', Calibiri, Helvetica, Arial, serif !important;
+    font-family: var(--gym-font) !important;
 }
 
 .mat-mdc-text-field-wrapper.mdc-text-field--outlined .mat-mdc-form-field-infix {
@@ -261,25 +311,26 @@ a:hover {
 /* On paper: only the page itself, without menu, top bar, footer and buttons. */
 @media print {
 
-    mat-sidenav,
-    mat-toolbar,
+    .side,
+    .topbar,
     app-footer,
     #toast-container,
     .no-print {
         display: none !important;
     }
 
-    mat-sidenav-container,
-    mat-sidenav-content,
+    app-main,
+    app-sidebar,
+    .page,
     .content {
+        display: block !important;
         height: auto !important;
         overflow: visible !important;
         margin: 0 !important;
         background: white !important;
     }
 
-    .content,
-    .mat-mdc-card {
+    .content .mat-mdc-card {
         box-shadow: none !important;
     }
 }

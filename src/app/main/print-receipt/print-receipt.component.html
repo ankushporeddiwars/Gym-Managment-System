@@ -9,8 +9,8 @@
             <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
         </p>
         } @else {
-        <input #box type="search" class="form-control search" placeholder="Search receipt number, member or ID"
-            aria-label="Search receipts" [value]="search()" (input)="search.set(box.value)" />
+        <div class="tools"><input #box type="search" class="form-control" placeholder="Search receipt number, member or ID"
+            aria-label="Search receipts" [value]="search()" (input)="search.set(box.value)" /></div>
         <app-payment-table [payments]="shown()"
             [emptyText]="list.loading() ? 'Loading…' : search().trim() ? 'No receipt matches your search.' : 'No payments yet.'" />
         }
@@ -40,7 +40,7 @@
             <div class="signature">Authorised Signature</div>
         </section>
         <div class="buttons no-print">
-            <button type="button" class="btn btn-success mx-1" (click)="print()">Print</button>
+            <button type="button" class="btn btn-primary mx-1" (click)="print()">Print</button>
             <a class="btn btn-secondary mx-1" routerLink="/main/payments">All Payments</a>
         </div>
         } @else {

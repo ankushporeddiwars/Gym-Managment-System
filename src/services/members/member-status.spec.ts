@@ -21,6 +21,22 @@ describe('memberStatus', () => {
   });
 });
 
+describe('frozen and cancelled members', () => {
+  const now = new Date(2026, 5, 10);
+  const status = (extra: Partial<IUsers>) =>
+    memberStatus({ startDate: '2026-01-01', endDate: '2026-12-31', ...extra } as IUsers, now);
+
+  it('is frozen from the first to the last frozen day', () => {
+    expect(status({ freezeFrom: '2026-06-10', freezeTo: '2026-06-10' })).toBe('Frozen');
+    expect(status({ freezeFrom: '2026-06-01', freezeTo: '2026-06-09' })).toBe('Active');
+    expect(status({ freezeFrom: '2026-06-11', freezeTo: '2026-06-20' })).toBe('Active');
+  });
+
+  it('puts cancelled before everything else', () => {
+    expect(status({ cancelledOn: '2026-06-10', freezeFrom: '2026-06-01', freezeTo: '2026-06-30' })).toBe('Cancelled');
+  });
+});
+
 describe('matchesText', () => {
   const asha = { userId: 1, firstName: 'Asha', lastName: 'Rao', contactNumber: 9000000001, email: 'a@example.com', city: 'Pune' } as IUsers;
 

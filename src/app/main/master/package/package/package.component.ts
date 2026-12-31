@@ -1,7 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
@@ -13,7 +12,7 @@ import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-d
 @Component({
   selector: 'app-package',
   standalone: true,
-  imports: [ReactiveFormsModule, MatCardModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe],
   providers: [
     { provide: PackageServiceBase, useClass: PackageService }
   ],

@@ -1,0 +1,54 @@
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="fields two">
+        <div>
+            <label for="trainer" class="matHeading">Trainer <strong>*</strong></label>
+            <input id="trainer" type="text" class="form-control" maxlength="60" autocomplete="off" list="trainers" formControlName="trainer" />
+            <datalist id="trainers">@for (name of list.trainers(); track name) { <option [value]="name"></option> }</datalist>
+            @if (isWrong('trainer')) { <div class="field-error">Enter the name of the trainer.</div> }
+        </div>
+        <div>
+            <label for="goal" class="matHeading">Goal</label>
+            <input id="goal" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="goal" placeholder="e.g. Learn to squat safely" />
+        </div>
+    </div>
+    <div class="count">
+    <fieldset class="choices">
+        <legend class="matHeading">Sessions <strong>*</strong></legend>
+        @for (count of counts; track count) {
+        <label><input type="radio" name="quickCount" [checked]="+form.value.count! === count" (change)="form.controls.count.setValue(count)"><span>{{ count }}</span></label>
+        }
+    </fieldset>
+    <div>
+        <label for="count" class="matHeading">Or another number</label>
+        <input id="count" type="number" min="1" max="200" class="form-control" formControlName="count" />
+    </div>
+    @if (isWrong('count')) { <div class="field-error">Enter a whole number from {{ fewest() }} to 200.</div> }
+    </div>
+    <div class="fields two">
+        <div>
+            <label for="planStart" class="matHeading">From <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="planStart" matInput formControlName="start" [matDatepicker]="startPicker" [max]="firstSession()" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                <mat-datepicker #startPicker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('start')) { <div class="field-error">Choose a day, not after the first session.</div> }
+        </div>
+        <div>
+            <label for="planEnd" class="matHeading">Use them until <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="planEnd" matInput formControlName="end" [matDatepicker]="endPicker" [min]="lastSession()" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                <mat-datepicker #endPicker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('end')) { <div class="field-error">Choose a day, not before the last session.</div> }
+            @else if (form.hasError('order')) { <div class="field-error">This is before the first day.</div> }
+        </div>
+    </div>
+    <div aria-live="polite">@if (form.getError('clash'); as clash) { <div class="field-error">{{ clash }}</div> }</div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy() || list.loading()">{{ plan() ? 'Save changes' : 'Assign trainer' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+        <ng-content />
+    </div>
+</form>

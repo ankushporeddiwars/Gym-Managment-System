@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { EnquiryService } from '../../../services/enquiry/enquiry.service';
 import { of, throwError } from 'rxjs';
 import { UserRegistrationComponent } from './user-registration.component';
 import { UserRegstrationService } from '../../../services/userRegistration/user-regstration.service';
@@ -17,9 +19,12 @@ describe('UserRegistrationComponent', () => {
   let fixture: ComponentFixture<UserRegistrationComponent>;
   let userService: jasmine.SpyObj<UserRegstrationService>;
   let toastrService: jasmine.SpyObj<ToastrService>;
+  let enquiryService: jasmine.SpyObj<EnquiryService>;
 
   beforeEach(async () => {
     userService = jasmine.createSpyObj('UserRegstrationService', ['saveNewUser', 'getUserRegistrationDropDowns']);
+    enquiryService = jasmine.createSpyObj('EnquiryService', ['getEnquiries', 'markJoined']);
+    enquiryService.markJoined.and.returnValue(of(null));
     toastrService = jasmine.createSpyObj('ToastrService', ['success', 'error']);
     userService.getUserRegistrationDropDowns.and.returnValue(of(packages));
     userService.saveNewUser.and.returnValue(of({}));
@@ -31,6 +36,7 @@ describe('UserRegistrationComponent', () => {
         provideRouter([]),
         { provide: UserRegstrationService, useValue: userService },
         { provide: ToastrService, useValue: toastrService },
+        { provide: EnquiryService, useValue: enquiryService },
       ],
     }).compileComponents();
 
@@ -66,6 +72,41 @@ describe('UserRegistrationComponent', () => {
     component.newUserRegistrationForm.controls.fees.setValue(8500);
     component.newUserRegistrationForm.controls.startMembership.setValue(new Date(2026, 1, 1));
     expect(component.newUserRegistrationForm.value.fees).toBe(8500);
+  });
+
+  it('shows the packages as choices and fills in the card beside the form', () => {
+    fixture.detectChanges();
+    const page: HTMLElement = fixture.nativeElement;
+    page.querySelector<HTMLInputElement>('.packs input')!.click();
+    component.newUserRegistrationForm.patchValue({ userName: 'Asha', userLastName: 'Rao', pendingFees: 100 });
+    fixture.detectChanges();
+    expect(component.newUserRegistrationForm.value.packageId).toBe(component.users[0].id);
+    const card = page.querySelector('app-membership-card')!.textContent!;
+    expect(card).toContain('Asha Rao');
+    expect(card).toContain(component.users[0].package);
+    expect(component.paid).toBe(component.users[0].fee - 100);
+  });
+
+  it('fills in the enquiry it was opened from and closes that when saved', () => {
+    enquiryService.getEnquiries.and.returnValue(of([{ enquiryId: 5, firstName: 'Asha', lastName: 'Rao', gender: 'F', contactNumber: 9000000001, email: 'a@example.com', packageId: 9, status: 'Open' }] as any[]));
+    TestBed.inject(ActivatedRoute).snapshot = { queryParamMap: convertToParamMap({ enquiry: '5' }) } as any;
+    component.GetDropDownValues();
+    const form = component.newUserRegistrationForm;
+    expect(form.value.userName).toBe('Asha');
+    expect(form.value.contactNumber).toBe('9000000001');
+    expect(form.value.packageId).toBe(9);
+    expect(form.value.fees).toBeGreaterThan(0);
+    fillValid();
+    component.SaveDetails();
+    expect(enquiryService.markJoined).toHaveBeenCalledOnceWith(5);
+    expect(component.enquiry()).toBeNull();
+  });
+
+  it('has nothing to do with enquiries when opened from the menu', () => {
+    fillValid();
+    component.SaveDetails();
+    expect(enquiryService.getEnquiries).not.toHaveBeenCalled();
+    expect(enquiryService.markJoined).not.toHaveBeenCalled();
   });
 
   it('does not save when required fields are empty', () => {

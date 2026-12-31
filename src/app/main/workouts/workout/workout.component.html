@@ -1,0 +1,40 @@
+<div class="headerTitle">Workout Plans</div>
+@if (plan(); as p) {
+<section class="sheet top">
+    <div><h2>{{ p.name }}</h2><span class="msg">{{ p.goal }}, {{ p.level.toLowerCase() }}</span></div>
+    <a class="btn btn-primary" [routerLink]="['/main/workoutPlans', p.workoutId, 'edit']">Edit</a>
+    <a class="btn btn-secondary" routerLink="/main/workoutPlans/new" [queryParams]="{ copy: p.workoutId }">Copy</a>
+    <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="remove()">Delete</button>
+</section>
+<div class="with-aside">
+    <div>
+        @for (day of days(); track $index) {
+        <section class="sheet">
+            <h2>{{ day.name }} <small>about {{ day.minutes }} min</small></h2>
+            <ol>
+                @for (item of day.items; track $index) {
+                <li>
+                    <div><b>{{ item.exercise?.name ?? 'Unknown exercise' }}</b><small>{{ item.note || item.exercise?.howTo }}</small></div>
+                    <span class="sets">{{ item.sets }} × {{ item.reps }}</span>
+                    <small class="rest">{{ item.rest ? item.rest + ' s rest' : 'no rest' }}</small>
+                </li>
+                }
+            </ol>
+        </section>
+        }
+    </div>
+    <aside class="sheet beside">
+        <app-plan-members [members]="members.members()" [loading]="members.loading()" [failed]="members.failed()" [followers]="followers()"
+            [problemOf]="problemOf" [busy]="busy()" (assigned)="assign($event)" (removed)="unassign($event)" (retry)="members.load()" />
+    </aside>
+</div>
+<a class="msg" routerLink="/main/workoutPlans">All workout plans</a>
+} @else {
+<p class="msg sheet">
+    @if (list.failed()) {
+    The plan could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    } @else if (list.loading()) { Loading… } @else {
+    There is no such plan. <a routerLink="/main/workoutPlans">All workout plans</a>
+    }
+</p>
+}

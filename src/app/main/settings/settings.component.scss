@@ -1,0 +1,125 @@
+p,
+small {
+    color: var(--gym-muted);
+}
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+}
+
+.theme {
+    position: relative;
+    padding: 0.6rem 0.6rem 0.8rem;
+    border: 2px solid var(--gym-line);
+    border-radius: 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+
+    &:hover {
+        border-color: var(--gym-edge);
+    }
+
+    &:has(:checked) {
+        border-color: var(--gym-action);
+    }
+
+    &:has(:focus-visible) {
+        box-shadow: 0 0 0 4px var(--gym-action-ring);
+    }
+
+    input {
+        position: absolute;
+        right: 1rem;
+        bottom: 1.1rem;
+        width: 1.3rem;
+        height: 1.3rem;
+        accent-color: var(--gym-action);
+        outline: none;
+    }
+
+    b,
+    small {
+        display: block;
+        padding: 0 2.2rem 0 0.4rem;
+    }
+}
+
+// A small drawing of the app. It wears its own theme.
+.preview {
+    display: flex;
+    gap: 0.5rem;
+    height: 8.5rem;
+    margin-bottom: 0.7rem;
+    padding: 0.5rem;
+    border-radius: 0.8rem;
+    background: var(--gym-page);
+
+    i {
+        display: block;
+        height: 0.5rem;
+        border-radius: 0.25rem;
+        background: var(--gym-line);
+    }
+}
+
+.menu {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    width: 28%;
+    padding: 0.6rem 0.5rem;
+    border-radius: 0.6rem;
+    background: var(--gym-ink);
+
+    i {
+        opacity: 0.4;
+    }
+
+    .on {
+        height: 0.9rem;
+        background: var(--gym-accent);
+        opacity: 1;
+    }
+}
+
+.screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.card {
+    flex: 1;
+    margin: 0;
+    border: 0;
+    border-radius: 0.6rem;
+    background: radial-gradient(circle at 100% 0, transparent 0.7rem, var(--gym-accent) 0.75rem 1.5rem, transparent 1.55rem), var(--gym-main);
+}
+
+.lines {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background: #ffffff;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.4rem;
+
+    i {
+        width: 2.2rem;
+        height: 1rem;
+        background: #ffffff;
+    }
+
+    .main {
+        width: 3.4rem;
+        background: var(--gym-action);
+    }
+}

@@ -1,0 +1,63 @@
+<div class="headerTitle">Personal Training</div>
+@if (list.failed()) {
+<p class="msg sheet">The training plans could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+@if (adding()) {
+@if (member(); as m) { <app-member-summary [member]="m" [packages]="members.packages()" /> }
+<section class="sheet">
+    <h2>Assign a trainer</h2>
+    @if (member(); as m) {
+    @if (inactive()) { <p class="msg warn">The membership of {{ m.firstName }} is not active now. <a [routerLink]="['/main/renewal', m.userId]">Renew</a></p> }
+    @if (known(); as plan) { <p class="msg warn">{{ m.firstName }} still has sessions with {{ plan.trainer }}. <a [routerLink]="['/main/ptSessions', plan.planId]">Open them</a></p> }
+    <app-plan-form [userId]="m.userId" (saved)="saved($event)" (closed)="close()" />
+    } @else {
+    @if (members.failed()) {
+    <p class="msg">Members could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="members.load()">Try again</button></p>
+    } @else {
+    <app-member-picker label="Who gets a trainer?" [members]="members.members()" [loading]="members.loading()" (chosen)="member.set($event)" />
+    }
+    <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+    }
+</section>
+}
+<section class="sheet">
+    <h2>Today's sessions</h2>
+    <app-session-list [rows]="due()" [members]="members.members()" [showMember]="true" (changed)="list.load()"
+        [emptyText]="list.loading() ? 'Loading…' : 'No sessions today.'" />
+</section>
+<section class="sheet">
+    <h2>Members with a trainer</h2>
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search member or trainer" aria-label="Search member or trainer" [value]="search()" (input)="search.set(box.value)" />
+        @if (!adding()) { <button type="button" class="btn btn-primary ms-auto" (click)="adding.set(true)">Assign a trainer</button> }
+    </div>
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Show</legend>
+        <label><input type="radio" name="show" [checked]="onlyRunning()" (change)="onlyRunning.set(true)"><span>With sessions left {{ running() }}</span></label>
+        <label><input type="radio" name="show" [checked]="!onlyRunning()" (change)="onlyRunning.set(false)"><span>All {{ list.plans().length }}</span></label>
+    </fieldset>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Member</th><th>Trainer</th><th>Sessions used</th><th>Left</th><th>Next session</th><th>Use until</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.plan.planId) {
+                <tr>
+                    <td><b>{{ row.plan.memberName }}</b></td>
+                    <td>{{ row.plan.trainer }}</td>
+                    <td>{{ row.used }} of {{ row.plan.sessionCount }}<i><i [style.width.%]="row.used / row.plan.sessionCount * 100"></i></i></td>
+                    <td>{{ row.left }}</td>
+                    <td>@if (row.next; as next) { {{ dayOf(next.date) | date:'dd/MM/yyyy' }}, {{ next.start }} } @else { {{ row.running ? 'Not planned' : '–' }} }</td>
+                    <td>{{ dayOf(row.plan.endDate) | date:'dd/MM/yyyy' }}</td>
+                    <td><span class="badge {{ badge[row.status] }}">{{ row.status }}</span></td>
+                    <td><a class="btn btn-primary btn-sm" [routerLink]="['/main/ptSessions', row.plan.planId]" [attr.aria-label]="'Open the sessions of ' + row.plan.memberName">Open</a></td>
+                </tr>
+                } @empty {
+                <tr><td colspan="8">{{ list.loading() ? 'Loading…' : search().trim() ? 'Nobody matches your search.' : 'Nobody has a trainer yet.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+}

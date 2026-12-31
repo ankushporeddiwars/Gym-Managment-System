@@ -1,0 +1,79 @@
+.top {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.6rem;
+
+    > div:first-child {
+        flex: 1 1 14rem;
+    }
+
+    h2 {
+        margin: 0;
+        font: 700 1.4rem/1.2 var(--gym-font);
+    }
+
+    p {
+        margin: 0;
+    }
+
+    strong {
+        font-size: 1.9rem;
+        font-stretch: 75%;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+small {
+    color: var(--gym-muted);
+    font-size: 0.92rem;
+    font-weight: 400;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0;
+
+    + li {
+        border-top: 1px solid var(--gym-line);
+    }
+
+    > div {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    small {
+        display: block;
+    }
+
+    b {
+        font-weight: 600;
+    }
+
+    span {
+        white-space: nowrap;
+    }
+}
+
+.note {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,83 @@
+form > fieldset {
+    margin: 1rem 0;
+}
+
+.week {
+    display: grid;
+    gap: 1rem;
+
+    > section {
+        min-width: 0;
+        padding: 0.7rem;
+        border-radius: 1rem;
+        background: var(--gym-page);
+    }
+}
+
+h3 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.1rem 0.2rem 0.7rem;
+    font: 700 1rem/1.3 var(--gym-font);
+}
+
+.today h3 {
+    color: var(--gym-main);
+}
+
+.slot {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.6rem;
+    padding: 0.6rem 0.7rem;
+    border: 1.5px solid transparent;
+    border-radius: 0.8rem;
+    background: #ffffff;
+    color: var(--gym-ink);
+    font-size: 0.92rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    span,
+    b {
+        display: block;
+    }
+
+    b {
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    span {
+        color: var(--gym-muted);
+    }
+
+    &:hover,
+    &:focus-visible,
+    &.chosen {
+        border-color: var(--gym-action);
+    }
+}
+
+.plus {
+    width: 100%;
+    min-height: 2.4rem;
+    border: 1.5px dashed var(--gym-edge);
+    border-radius: 0.8rem;
+    background: none;
+    color: var(--gym-ink);
+    font-size: 1.2rem;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--gym-action);
+        background: #ffffff;
+    }
+}
+
+@container page (min-width: 960px) {
+    .week {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+}

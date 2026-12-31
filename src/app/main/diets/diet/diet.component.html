@@ -1,0 +1,41 @@
+<div class="headerTitle">Diet Plans</div>
+@if (plan(); as p) {
+<section class="sheet top">
+    <div><h2>{{ p.name }}</h2><span class="msg">{{ p.goal }}, {{ p.foodType.toLowerCase() }}</span></div>
+    <p><strong>{{ totals().calories | number }}</strong> kcal a day</p>
+    <p><strong>{{ totals().protein | number }}</strong> g protein</p>
+    <div class="buttons">
+        <a class="btn btn-primary" [routerLink]="['/main/dietPlans', p.dietId, 'edit']">Edit</a>
+        <a class="btn btn-secondary" routerLink="/main/dietPlans/new" [queryParams]="{ copy: p.dietId }">Copy</a>
+        <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="remove()">Delete</button>
+    </div>
+</section>
+<div class="with-aside">
+    <div>
+        @for (meal of meals(); track $index) {
+        <section class="sheet">
+            <h2>{{ meal.time }} {{ meal.name }} <small>{{ meal.totals.calories | number }} kcal, {{ meal.totals.protein | number }} g protein</small></h2>
+            <ul>
+                @for (item of meal.items; track $index) {
+                <li><div><b>{{ item.food }}</b><small>{{ item.amount }}</small></div><span>{{ item.calories ? (item.calories | number) + ' kcal' : '–' }}</span></li>
+                }
+            </ul>
+        </section>
+        }
+        @if (p.note) { <section class="sheet"><h2>Good to know</h2><p class="msg note">{{ p.note }}</p></section> }
+    </div>
+    <aside class="sheet beside">
+        <app-plan-members [members]="members.members()" [loading]="members.loading()" [failed]="members.failed()" [followers]="followers()"
+            [problemOf]="problemOf" [busy]="busy()" (assigned)="assign($event)" (removed)="unassign($event)" (retry)="members.load()" />
+    </aside>
+</div>
+<a class="msg" routerLink="/main/dietPlans">All diet plans</a>
+} @else {
+<p class="msg sheet">
+    @if (list.failed()) {
+    The plan could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    } @else if (list.loading()) { Loading… } @else {
+    There is no such plan. <a routerLink="/main/dietPlans">All diet plans</a>
+    }
+</p>
+}

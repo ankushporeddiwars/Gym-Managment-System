@@ -1,0 +1,43 @@
+form .form-control {
+    height: 3.6rem;
+    font-size: 1.25rem !important;
+}
+
+#hint {
+    min-height: 1.5rem;
+    margin: 0.4rem 0 0;
+    color: var(--gym-muted);
+}
+
+ul {
+    list-style: none;
+    margin: 0.4rem -0.8rem 0;
+    padding: 0;
+}
+
+li button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: none;
+    color: inherit;
+    text-align: left;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--gym-page);
+    }
+
+    b {
+        flex: 1 1 14rem;
+    }
+}
+
+b {
+    font-weight: 600;
+}

@@ -1,0 +1,88 @@
+<div class="headerTitle">Class Schedule</div>
+@if (open()) {
+<form #top class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ editing() ? 'Edit ' + editing()!.name : 'New class' }}</h2>
+    <div class="fields">
+        <div>
+            <label for="name" class="matHeading">Class <strong>*</strong></label>
+            <input id="name" type="text" class="form-control" maxlength="60" autocomplete="off" list="names" formControlName="name" placeholder="e.g. Yoga" />
+            @if (isWrong('name')) { <div class="field-error">Enter the name of the class.</div> }
+        </div>
+        <div>
+            <label for="trainer" class="matHeading">Trainer</label>
+            <input id="trainer" type="text" class="form-control" maxlength="60" autocomplete="off" list="trainers" formControlName="trainer" />
+        </div>
+        <div>
+            <label for="room" class="matHeading">Room</label>
+            <input id="room" type="text" class="form-control" maxlength="60" autocomplete="off" list="rooms" formControlName="room" />
+        </div>
+    </div>
+    <fieldset class="choices">
+        <legend class="matHeading">Every <strong>*</strong></legend>
+        @for (name of weekDays; track name) {
+        <label><input type="checkbox" [checked]="form.controls.days.value.includes($index + 1)" (change)="toggle($index + 1)"><span>{{ name }}</span></label>
+        }
+        @if (isWrong('days')) { <div class="field-error">Choose at least one day.</div> }
+    </fieldset>
+    <div class="fields">
+        <div>
+            <label for="start" class="matHeading">Starts at <strong>*</strong></label>
+            <input id="start" type="time" class="form-control" formControlName="start" />
+            @if (isWrong('start')) { <div class="field-error">Enter the time.</div> }
+        </div>
+        <fieldset class="choices">
+            <legend class="matHeading">Minutes</legend>
+            @for (minutes of lengths; track minutes) {
+            <label><input type="radio" [value]="minutes" formControlName="minutes"><span>{{ minutes }}</span></label>
+            }
+        </fieldset>
+        <div>
+            <label for="capacity" class="matHeading">Places <strong>*</strong></label>
+            <input id="capacity" type="number" min="1" max="500" class="form-control" formControlName="capacity" />
+            @if (isWrong('capacity')) { <div class="field-error">Enter a whole number from 1 to 500.</div> }
+        </div>
+    </div>
+    <div aria-live="polite">
+        @if (form.hasError('late')) { <div class="field-error">The class has to end by midnight.</div> }
+        @if (form.getError('clash'); as clash) { <div class="field-error">{{ clash }}</div> }
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ editing() ? 'Save changes' : 'Add class' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        @if (editing()) { <button type="button" class="btn btn-danger ms-auto" [disabled]="busy()" (click)="remove()">Delete class</button> }
+    </div>
+    <datalist id="names">@for (name of names(); track name) { <option [value]="name"></option> }</datalist>
+    <datalist id="trainers">@for (name of trainers(); track name) { <option [value]="name"></option> }</datalist>
+    <datalist id="rooms">@for (name of rooms(); track name) { <option [value]="name"></option> }</datalist>
+</form>
+}
+
+@if (list.failed()) {
+<p class="msg sheet">Classes could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<section class="sheet">
+    <div class="tools">
+        <span class="msg">{{ list.classes().length ? 'Choose a class to change it.' : list.loading() ? 'Loading…' : 'No classes yet. Add the first one.' }}</span>
+        @if (!open()) { <button type="button" class="btn btn-primary ms-auto" (click)="add()">Add class</button> }
+    </div>
+    <div class="week">
+        @for (day of week(); track day.number) {
+        <section [class.today]="day.number === today">
+            <h3>{{ day.name }}@if (day.number === today) { <small>Today</small> }</h3>
+            @for (c of day.classes; track c.classId) {
+            <button type="button" class="slot" [class.chosen]="editing()?.classId === c.classId" (click)="edit(c)">
+                <span>{{ c.start }} – {{ endOf(c) }}</span>
+                <b>{{ c.name }}</b>
+                @if (c.trainer) { <span>{{ c.trainer }}</span> }
+                @if (c.room) { <span>{{ c.room }}</span> }
+                <span>{{ c.capacity }} places</span>
+            </button>
+            }
+            <button type="button" class="plus" [attr.aria-label]="'Add a class on ' + day.name" (click)="add(day.number)">+</button>
+        </section>
+        }
+    </div>
+</section>
+}

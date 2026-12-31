@@ -1,0 +1,115 @@
+.chart {
+    position: relative;
+    height: 15rem;
+    margin: 2rem 0 0.8rem 2.8rem;
+}
+
+.tick {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-bottom: 1px solid var(--gym-line);
+
+    i {
+        position: absolute;
+        right: calc(100% + 0.5rem);
+        bottom: -0.7em;
+        color: var(--gym-muted);
+        font-size: 0.85rem;
+        font-style: normal;
+    }
+}
+
+// Room for the first and the last number
+.plot {
+    position: absolute;
+    inset: 0 1.6rem;
+}
+
+svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+polyline {
+    fill: none;
+    stroke: var(--gym-main);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.strip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+
+    &:hover {
+        z-index: 1;
+
+        .dot {
+            transform: translate(-50%, 50%) scale(1.3);
+        }
+
+        .tip {
+            display: block;
+        }
+    }
+}
+
+.dot {
+    position: absolute;
+    width: 0.65rem;
+    height: 0.65rem;
+    transform: translate(-50%, 50%);
+    border-radius: 50%;
+    outline: 2px solid #ffffff;
+    background: var(--gym-main);
+
+    > b {
+        position: absolute;
+        bottom: calc(100% + 0.2rem);
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+.tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    padding: 0.3rem 0.6rem;
+    transform: translateX(-50%);
+    border-radius: 0.4rem;
+    background: var(--gym-ink);
+    color: #ffffff;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    pointer-events: none;
+
+    &.left {
+        left: 0;
+        transform: none;
+    }
+
+    &.right {
+        right: 0;
+        left: auto;
+        transform: none;
+    }
+}
+
+.days {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 2.8rem;
+    color: var(--gym-muted);
+    font-size: 0.9rem;
+
+    span:only-child {
+        margin: auto;
+    }
+}

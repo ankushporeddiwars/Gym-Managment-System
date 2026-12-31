@@ -1,1 +1,127 @@
-<p>dashboard works!</p>
+<div class="headerTitle">Dashboard</div>
+<div class="top">
+    <app-collection-panel class="panel money" />
+
+    <section class="panel follow">
+        <h2>Follow up today</h2>
+        @if (list.failed()) {
+        <p>Members could not be loaded. <button type="button" class="gym-button" (click)="list.load()">Try again</button></p>
+        } @else if (!list.members().length) {
+        <p>{{ list.loading() ? 'Loading…' : 'No members yet.' }}</p>
+        } @else {
+        <div class="task">
+            <p><strong class="number">{{ pending() | currency:'INR':'symbol':'1.0-0' }}</strong> due from {{ owing().length }} {{ owing().length === 1 ? 'member' : 'members' }}</p>
+            @if (owing().length) { <a class="gym-button accent" routerLink="/main/pendingFees">Collect fees</a> }
+        </div>
+        <div class="task">
+            <p><strong class="number">{{ expiringSoon() }}</strong> {{ expiringSoon() === 1 ? 'expires' : 'expire' }} in the next {{ expiringDays }} days</p>
+            @if (expiringSoon()) { <button type="button" class="gym-button" (click)="within.set(expiringDays); goTo(expiringList)">Send renewal reminder</button> }
+        </div>
+        <div class="task">
+            <p><strong class="number">{{ inactiveByTime()[0].value }}</strong> {{ inactiveByTime()[0].value === 1 ? 'member' : 'members' }} left in the last 30 days</p>
+            @if (inactiveByTime()[0].value) { <button type="button" class="gym-button" (click)="goTo(inactiveList)">Invite them back</button> }
+        </div>
+        }
+    </section>
+</div>
+
+<div [hidden]="!list.members().length">
+    <app-locker-room class="panel" [members]="list.members()" />
+
+    <div class="halves">
+        <section class="panel">
+            <h2>What active members train on</h2>
+            <ul class="packages">
+                @for (item of activeByPackage(); track item.name) {
+                <li>
+                    <div><b>{{ item.label }}</b><small>{{ item.detail?.toLowerCase() }}</small></div>
+                    <div class="plates" aria-hidden="true">@for (plate of plates(item.value, perPackagePlate()); track plate) { <i class="disc"></i> }</div>
+                    <strong class="number">{{ item.value }}</strong>
+                </li>
+                } @empty { <li>No active members.</li> }
+            </ul>
+            @if (perPackagePlate() > 1) { <small>One plate stands for {{ perPackagePlate() }} members.</small> }
+        </section>
+        <section class="panel">
+            <h2>{{ inactive().length ? 'How long ago the ' + inactive().length + ' inactive ' + (inactive().length === 1 ? 'member' : 'members') + ' left' : 'No inactive members' }}</h2>
+            <div class="stacks">
+                @for (item of inactiveByTime(); track item.name) {
+                <div>
+                    <div class="stack" aria-hidden="true">@for (plate of plates(item.value, perTimePlate()); track plate) { <i class="disc red"></i> }</div>
+                    <strong class="number">{{ item.value }}</strong>
+                    <small>{{ item.name }}</small>
+                </div>
+                }
+            </div>
+            @if (perTimePlate() > 1) { <small>One plate stands for {{ perTimePlate() }} members.</small> }
+        </section>
+    </div>
+
+    <div class="lists">
+        <section #expiringList class="panel expiring" tabindex="-1" aria-label="Expiring members">
+            <div class="list-head">
+                <h2>Expiring members</h2>
+                <select #withinBox aria-label="Expiring within" (change)="within.set(+withinBox.value)">
+                    @for (days of expiringChoices; track days) {
+                    <option [value]="days" [selected]="days === within()">Next {{ days }} days</option>
+                    }
+                </select>
+            </div>
+            <ul class="people">
+                @for (m of visible('expiring', expiring()); track m.userId) {
+                <li>
+                    <div><b>{{ m.firstName }} {{ m.lastName }}</b>
+                        <small>Ends {{ inDays(daysLeft(m.endDate)) }}, {{ dayOf(m.endDate) | date:'dd/MM/yyyy' }}</small><small>{{ m.contactNumber }}</small></div>
+                    <ng-container *ngTemplateOutlet="message; context: { member: m, link: renewalMessage(m) }" />
+                    <a class="gym-button small" [routerLink]="['/main/renewal', m.userId]" [attr.aria-label]="'Renew ' + m.firstName + ' ' + m.lastName">Renew</a>
+                </li>
+                } @empty { <li>Nobody's membership ends in the next {{ within() }} days.</li> }
+            </ul>
+            <ng-container *ngTemplateOutlet="more; context: { name: 'expiring', count: expiring().length }" />
+        </section>
+        <section #inactiveList class="panel inactive" tabindex="-1" aria-label="Inactive members">
+            <div class="list-head"><h2>Inactive members</h2></div>
+            <ul class="people">
+                @for (m of visible('inactive', inactive()); track m.userId) {
+                <li>
+                    <div><b>{{ m.firstName }} {{ m.lastName }}</b>
+                        <small>{{ memberStatus(m) }} on {{ dayOf(m.cancelledOn || m.endDate) | date:'dd/MM/yyyy' }}</small><small>{{ m.contactNumber }}</small></div>
+                    <ng-container *ngTemplateOutlet="message; context: { member: m, link: returnMessage(m) }" />
+                    <a class="gym-button small" [routerLink]="['/main/renewal', m.userId]" [attr.aria-label]="'Renew ' + m.firstName + ' ' + m.lastName">Renew</a>
+                </li>
+                } @empty { <li>No inactive members.</li> }
+            </ul>
+            <ng-container *ngTemplateOutlet="more; context: { name: 'inactive', count: inactive().length }" />
+        </section>
+        <section class="panel pending" aria-label="Pending fees">
+            <div class="list-head"><h2>Pending fees</h2></div>
+            <ul class="people">
+                @for (m of visible('pending', owing()); track m.userId) {
+                <li>
+                    <div><b>{{ m.firstName }} {{ m.lastName }}</b>
+                        @if (dayOf(m.remaingAmtPayDate); as due) {
+                        <small [class.late]="due < today">{{ due < today ? 'Overdue since' : 'Due' }} {{ due | date:'dd/MM/yyyy' }}</small>
+                        } @else { <small>No due date</small> }
+                        <small>{{ m.contactNumber }}</small></div>
+                    <ng-container *ngTemplateOutlet="message; context: { member: m, link: feesMessage(m) }" />
+                    <strong class="number">{{ m.remainingAmount | currency:'INR':'symbol':'1.0-2' }}</strong>
+                </li>
+                } @empty { <li>Nobody owes fees.</li> }
+            </ul>
+            <ng-container *ngTemplateOutlet="more; context: { name: 'pending', count: owing().length }" />
+        </section>
+    </div>
+</div>
+
+<ng-template #message let-member="member" let-link="link">
+    <a class="chat" target="_blank" rel="noopener" [href]="link" title="Write on WhatsApp"
+        [attr.aria-label]="'Write to ' + member.firstName + ' ' + member.lastName + ' on WhatsApp'"><app-icon name="message" /></a>
+</ng-template>
+
+<ng-template #more let-name="name" let-count="count">
+    @if (count > shortList) {
+    <button type="button" class="more" [attr.aria-expanded]="!!open()[name]" (click)="toggle(name)">
+        {{ open()[name] ? 'Show fewer' : 'Show all ' + count }}
+    </button>
+    }
+</ng-template>

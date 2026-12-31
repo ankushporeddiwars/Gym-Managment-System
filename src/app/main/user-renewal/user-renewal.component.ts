@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -12,11 +12,13 @@ import { ToastrService } from 'ngx-toastr';
 import { finalize, map } from 'rxjs';
 import { UserRenewalService } from '../../../services/Renewal/user-renewal.service';
 import { MemberList } from '../../../services/members/member-list';
-import { dayOf, matchesText, memberStatus, statusBadge } from '../../../services/members/member-status';
-import { membershipEnd, renewalStart, toDateOnly } from '../../../services/members/membership-dates';
+import { dayOf, matchesText, memberStatus } from '../../../services/members/member-status';
+import { fromDay, membershipEnd, renewalStart, toDateOnly } from '../../../services/members/membership-dates';
 import { PaymentMethod, paymentMethods } from '../../dataModels/models/IPayment';
 import { IUsers } from '../../dataModels/models/IUser';
 import { dayMonthDates } from '../shared/day-month-date-adapter';
+import { MembershipCardComponent } from '../shared/membership-card/membership-card.component';
+import { MemberSummaryComponent } from '../shared/member-summary/member-summary.component';
 import { MemberTableComponent } from '../shared/member-table/member-table.component';
 
 /**
@@ -26,7 +28,7 @@ import { MemberTableComponent } from '../shared/member-table/member-table.compon
   selector: 'app-user-renewal',
   standalone: true,
   imports: [ReactiveFormsModule, MatCardModule, MatDatepickerModule, MatNativeDateModule, MatFormFieldModule,
-    MatInputModule, MemberTableComponent, RouterLink, CurrencyPipe, DatePipe],
+    MatInputModule, MemberTableComponent, MemberSummaryComponent, MembershipCardComponent, RouterLink, CurrencyPipe],
   providers: [MemberList, dayMonthDates],
   templateUrl: './user-renewal.component.html',
   styleUrl: './user-renewal.component.scss'
@@ -68,14 +70,16 @@ export class UserRenewalComponent implements OnInit {
     payDate: new FormControl<Date | null>(null),
   }, { validators: () => this.rules() });
 
-  private readonly value = toSignal(this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+  readonly value = toSignal(this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
     { initialValue: this.form.getRawValue() });
   readonly total = computed(() => this.oldPending() + Number(this.value().fees));
   readonly pending = computed(() => Math.max(0, this.total() - Number(this.value().paid)));
 
-  readonly dayOf = dayOf;
-  readonly memberStatus = memberStatus;
-  readonly statusBadge = statusBadge;
+  readonly paidNow = computed(() => Number(this.value().paid));
+  readonly packageText = computed(() => {
+    const chosen = this.findPackage(this.value().packageId);
+    return chosen ? `${chosen.package}, ${chosen.months}` : '';
+  });
 
   constructor() {
     const { packageId, start, fees, paid } = this.form.controls;
@@ -140,7 +144,7 @@ export class UserRenewalComponent implements OnInit {
 
   private startForm(member: IUsers): void {
     this.form.reset();
-    this.form.controls.start.setValue(renewalStart(this.currentEnd(member)));
+    this.form.controls.start.setValue(renewalStart(fromDay(member.endDate)));
     const current = this.currentPackage();
     if (current?.isActive) {
       this.form.controls.packageId.setValue(current.id);
@@ -159,11 +163,6 @@ export class UserRenewalComponent implements OnInit {
     return this.activePackages().find(p => p.id === id);
   }
 
-  private currentEnd(member: IUsers): Date {
-    const [year, month, day] = dayOf(member.endDate).split('-').map(Number);
-    return new Date(year, month - 1, day);
-  }
-
   /** Rules that compare fields with each other or with the current membership. */
   private rules(): ValidationErrors | null {
     const member = this.member();
@@ -173,7 +172,7 @@ export class UserRenewalComponent implements OnInit {
     const { start, end, fees, paid, payDate } = this.form.getRawValue();
     const total = this.oldPending() + Number(fees);
     const errors: ValidationErrors = {};
-    if (start && start <= this.currentEnd(member)) {
+    if (start && start <= fromDay(member.endDate)) {
       errors['overlap'] = true;
     }
     if (start && end && end < start) {

@@ -1,23 +1,34 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideRouter } from '@angular/router';
 import { MenuListItemComponent } from './menu-list-item.component';
+import { menuItems } from '../../../../config/menu-items';
 
 describe('MenuListItemComponent', () => {
-  let component: MenuListItemComponent;
   let fixture: ComponentFixture<MenuListItemComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [MenuListItemComponent]
-    })
-    .compileComponents();
-    
+  const open = (name: string): HTMLElement => {
+    TestBed.configureTestingModule({ imports: [MenuListItemComponent], providers: [provideRouter([])] });
     fixture = TestBed.createComponent(MenuListItemComponent);
-    component = fixture.componentInstance;
+    fixture.componentRef.setInput('item', menuItems.find(item => item.displayName === name)!);
     fixture.detectChanges();
+    return fixture.nativeElement;
+  };
+
+  it('links to a page', () => {
+    expect(open('Dashboard').querySelector('a')!.getAttribute('href')).toBe('/main/dashboard');
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('keeps the pages of a folded group out of reach of the keyboard', () => {
+    const menu = open('Members');
+    expect(menu.querySelector('.fold')!.hasAttribute('inert')).toBeTrue();
+    fixture.componentRef.setInput('expanded', true);
+    fixture.detectChanges();
+    expect(menu.querySelector('.fold')!.hasAttribute('inert')).toBeFalse();
+    expect(menu.querySelector('button')!.getAttribute('aria-expanded')).toBe('true');
+    expect(menu.querySelectorAll('.fold a').length).toBe(5);
+  });
+
+  it('marks pages that are not built yet', () => {
+    expect(open('Store').querySelectorAll('small').length).toBe(2);
+    expect(fixture.componentInstance.item().children!.every(page => page.soon)).toBeTrue();
   });
 });

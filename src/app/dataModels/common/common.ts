@@ -13,6 +13,10 @@ export interface MenuModel {
     menuId: number;
     displayName: string;
     route?: string;
+    /** Name of a drawing in icon.component.ts */
+    icon?: string;
+    /** Not built yet: marked in the menu. */
+    soon?: boolean;
     children?: MenuModel[]
 }
 

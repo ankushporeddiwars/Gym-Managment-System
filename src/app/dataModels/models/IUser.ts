@@ -19,4 +19,10 @@ export interface IUsers {
     remainingAmount?: number;
     /** When they should be paid. */
     remaingAmtPayDate?: string | null;
+    /** First and last day of the latest freeze, both included. */
+    freezeFrom?: string | null;
+    freezeTo?: string | null;
+    freezeReason?: string | null;
+    cancelledOn?: string | null;
+    cancelReason?: string | null;
 }

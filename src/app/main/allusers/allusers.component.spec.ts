@@ -53,6 +53,17 @@ describe('AllusersComponent', () => {
     expect(page.textContent).toContain('1 of 2 members');
   });
 
+  it('filters by status', () => {
+    create();
+    const pills = Array.from(page.querySelectorAll('.by-status label'));
+    expect(pills.map(p => p.textContent!.trim())).toEqual(['All 2', 'Active 1', 'Expired 1']);
+    pills[2].querySelector('input')!.click();
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(rows().length).toBe(1);
+    expect(rows()[0]).toContain('Ravi');
+  });
+
   it('sorts by name, ignoring capitals', () => {
     create();
     page.querySelector<HTMLElement>('th.mat-column-name .mat-sort-header-container')!.click();

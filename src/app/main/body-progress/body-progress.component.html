@@ -1,0 +1,35 @@
+<div class="headerTitle">Body Progress</div>
+@if (list.failed() || members.failed()) {
+<p class="msg sheet">The measurements could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+</p>
+} @else {
+<section class="sheet">
+    <app-member-picker label="Measure a member, or see their progress" [members]="members.members()" [loading]="members.loading()" (chosen)="open($event)" />
+</section>
+<section class="sheet">
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Show</legend>
+        <label><input type="radio" name="show" [checked]="!showDue()" (change)="showDue.set(false)"><span>Measured {{ measured().length }}</span></label>
+        <label><input type="radio" name="show" [checked]="showDue()" (change)="showDue.set(true)"><span>Time to measure {{ due().length }}</span></label>
+    </fieldset>
+    @if (showDue()) { <p class="msg">Active members who were never measured, or not in the last {{ measureEvery }} days.</p> }
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Member</th><th>Last measured</th><th>Weight</th><th>Change since the start</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.member.userId) {
+                <tr>
+                    <td><a [routerLink]="['/main/bodyProgress', row.member.userId]">{{ row.member.firstName }} {{ row.member.lastName }}</a></td>
+                    <td>{{ row.latest ? (row.latest.date | date:'dd/MM/yyyy') : 'Never' }}</td>
+                    <td>{{ row.latest ? row.latest.weight + ' kg' : '–' }}</td>
+                    <td>{{ row.change === null ? '–' : signed(row.change) + ' kg' }}</td>
+                </tr>
+                } @empty {
+                <tr><td colspan="4">{{ loading() ? 'Loading…' : showDue() ? 'Every active member was measured lately.' : 'Nobody was measured yet. Choose a member above.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+}

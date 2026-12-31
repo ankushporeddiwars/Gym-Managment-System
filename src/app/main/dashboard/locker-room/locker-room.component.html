@@ -1,0 +1,32 @@
+<div class="locker-head">
+    <h2>{{ members().length }} {{ members().length === 1 ? 'member' : 'members' }}, {{ perLocker() === 1 ? 'one locker each' : 'one locker for every ' + perLocker() }}</h2>
+    <span>Pick a status to find its lockers</span>
+</div>
+<div class="racks">
+    @for (group of lockers(); track group.title) {
+    <div class="rack-group" [style.flex-grow]="group.doors + 3">
+        <p class="rack-title"><strong class="number">{{ group.count }}</strong> <b>{{ group.title }}</b></p>
+        <div class="rack" aria-hidden="true">
+            @for (status of group.statuses; track status.name) {
+            @for (door of status.doors; track door) {
+            <div class="door {{ status.style }}" [class.dim]="picked() && picked() !== status.name"><i></i></div>
+            }
+            }
+        </div>
+        <div class="chips">
+            @for (status of group.statuses; track status.name) {
+            <button type="button" class="chip" [class.on]="picked() === status.name" [attr.aria-pressed]="picked() === status.name" (click)="pick(status.name)">
+                <span class="swatch {{ status.style }}"></span>{{ status.name }} <b>{{ status.count }}</b>
+            </button>
+            }
+        </div>
+    </div>
+    }
+</div>
+<p class="picked" aria-live="polite">
+    @if (picked(); as status) {
+    <b>{{ status }}:</b>
+    @for (m of pickedMembers().slice(0, 12); track m.userId; let last = $last) { {{ m.firstName }} {{ m.lastName }}{{ last ? '' : ',' }} } @empty { nobody }
+    @if (pickedMembers().length > 12) { and {{ pickedMembers().length - 12 }} more }
+    }
+</p>

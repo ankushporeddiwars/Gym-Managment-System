@@ -1,0 +1,58 @@
+<div class="headerTitle">Body Progress</div>
+@if (list.failed() || members.failed()) {
+<p class="msg sheet">The measurements could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+</p>
+} @else if (member()) {
+@if (member(); as m) {
+<section class="sheet top">
+    <div><h2>{{ m.firstName }} {{ m.lastName }}</h2><span class="msg">ID {{ m.userId }}{{ m.height ? ', ' + m.height + ' cm tall' : '' }}</span></div>
+    @if (link()) { <a class="btn btn-secondary" target="_blank" rel="noopener" [href]="link()">Send on WhatsApp</a> }
+    @if (!editing()) { <button type="button" class="btn btn-primary" [disabled]="list.loading()" (click)="show('new')">New measurement</button> }
+</section>
+<div #formBox>
+    @if (editing()) { <app-measurement-form [userId]="m.userId" [measurement]="edited()" (saved)="saved()" (closed)="editing.set(null)" /> }
+</div>
+@if (chosen(); as c) {
+<div class="tiles" role="group" aria-label="Show in the chart">
+    @for (s of series(); track s.key) {
+    <button type="button" [attr.aria-pressed]="s.key === c.key" (click)="choose(s.key)">
+        <span>{{ s.name }}</span>
+        <strong>{{ s.latest }} <small>{{ s.unit }}</small></strong>
+        <span>{{ s.change === null ? 'measured once' : signed(s.change) + ' since the start' }}</span>
+    </button>
+    }
+</div>
+<section class="sheet">
+    <h2>{{ c.name }}{{ c.unit ? ' in ' + c.unit : '' }}</h2>
+    <app-progress-chart [series]="c" />
+</section>
+<section class="sheet">
+    <h2>All measurements</h2>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Day</th>@for (column of columns(); track column.key) { <th>{{ column.name }}</th> }<th>Note</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of newestFirst(); track row.measurementId) {
+                <tr>
+                    <td>{{ row.date | date:'dd/MM/yyyy' }}</td>
+                    @for (column of columns(); track column.key) { <td>{{ row[column.key] ? row[column.key] + ' ' + column.unit : '–' }}</td> }
+                    <td>{{ row.note }}</td>
+                    <td class="actions">
+                        <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit the measurement of ' + (row.date | date:'dd/MM/yyyy')" (click)="show(row)">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete the measurement of ' + (row.date | date:'dd/MM/yyyy')" (click)="remove(row)">Delete</button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+} @else {
+<p class="msg sheet">{{ list.loading() ? 'Loading…' : m.firstName + ' was not measured yet.' + (m.weight ? ' Weight at registration: ' + m.weight + ' kg.' : '') }}</p>
+}
+}
+<a class="msg" routerLink="/main/bodyProgress">All members</a>
+} @else {
+<p class="msg sheet">@if (members.loading()) { Loading… } @else { There is no such member. <a routerLink="/main/bodyProgress">All members</a> }</p>
+}

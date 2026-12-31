@@ -1,0 +1,63 @@
+<div class="headerTitle">Diet Plans</div>
+@if (list.failed()) {
+<p class="msg sheet">Diet plans could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<div class="head">
+    <fieldset class="choices">
+        <legend class="visually-hidden">Show</legend>
+        <label><input type="radio" name="part" [checked]="!showMembers()" (change)="showMembers.set(false)"><span>Plans {{ list.diets().length }}</span></label>
+        <label><input type="radio" name="part" [checked]="showMembers()" (change)="showMembers.set(true)"><span>Members {{ list.assignments().length }}</span></label>
+    </fieldset>
+    <a class="btn btn-primary ms-auto" routerLink="/main/dietPlans/new">New plan</a>
+</div>
+@if (!showMembers()) {
+@if (foodTypes().length > 1) {
+<fieldset class="choices pills">
+    <legend class="visually-hidden">Food</legend>
+    <label><input type="radio" name="food" [checked]="!foodType()" (change)="foodType.set(null)"><span>All</span></label>
+    @for (type of foodTypes(); track type) {
+    <label><input type="radio" name="food" [checked]="foodType() === type" (change)="foodType.set(type)"><span>{{ type }}</span></label>
+    }
+</fieldset>
+}
+<div class="cards">
+    @for (plan of plans(); track plan.dietId) {
+    <a class="sheet" [routerLink]="['/main/dietPlans', plan.dietId]">
+        <h2>{{ plan.name }}</h2>
+        <span>{{ plan.goal }}, {{ plan.foodType.toLowerCase() }}</span>
+        <p><strong>{{ plan.totals.calories | number }}</strong> kcal <strong>{{ plan.totals.protein | number }}</strong> g protein</p>
+        <b>{{ plan.meals.length }} {{ plan.meals.length === 1 ? 'meal' : 'meals' }}, {{ plan.members }} {{ plan.members === 1 ? 'member' : 'members' }}</b>
+    </a>
+    } @empty { <p class="msg sheet">{{ list.loading() ? 'Loading…' : 'No plans yet. Make the first one.' }}</p> }
+</div>
+} @else {
+<section class="sheet">
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search member or plan" aria-label="Search member or plan" [value]="search()" (input)="search.set(box.value)" />
+        <span class="msg">Open a plan to give it to a member.</span>
+    </div>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Member</th><th>Plan</th><th>Since</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of followers(); track row.assignment.assignmentId) {
+                <tr>
+                    <td><b>{{ row.assignment.memberName }}</b></td>
+                    <td><a [routerLink]="['/main/dietPlans', row.assignment.dietId]">{{ row.plan?.name }}</a></td>
+                    <td>{{ dayOf(row.assignment.startDate) | date:'dd/MM/yyyy' }}</td>
+                    <td class="actions">
+                        @if (row.link) { <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" [href]="row.link" [attr.aria-label]="'Send the plan to ' + row.assignment.memberName + ' on WhatsApp'">WhatsApp</a> }
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Take the plan away from ' + row.assignment.memberName" (click)="unassign(row.assignment)">Remove</button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="4">{{ list.loading() ? 'Loading…' : search().trim() ? 'Nobody matches your search.' : 'Nobody has a diet plan yet.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+}
+}

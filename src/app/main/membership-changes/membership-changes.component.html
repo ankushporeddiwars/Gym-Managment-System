@@ -1,0 +1,114 @@
+<div class="headerTitle">Freeze or Cancel</div>
+<hr>
+
+        @if (list.failed()) {
+        <p class="msg">Members could not be loaded.
+            <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+        </p>
+        } @else if (!userId()) {
+        <mat-card>
+        <div class="tools">
+            <input #box type="search" class="form-control" placeholder="Search all members"
+                aria-label="Search all members" [value]="search()" (input)="search.set(box.value)" />
+            <span class="msg">{{ search().trim() ? 'Search results' : 'Frozen now or planned' }}: {{ shown().length }}</span>
+        </div>
+        <app-member-table [members]="shown()" [packages]="list.packages()" action="Change" actionRoute="/main/membershipChanges"
+            [emptyText]="list.loading() ? 'Loading…' : search().trim() ? 'No member matches your search.' : 'Nobody is frozen. Search for a member to freeze or cancel.'" />
+        </mat-card>
+        } @else {
+        @if (member(); as m) {
+        <app-member-summary [member]="m" [packages]="list.packages()" />
+
+        @if (ended()) {
+        <p class="msg sheet">
+            @if (m.cancelledOn) {
+            Cancelled on {{ dayOf(m.cancelledOn) | date:'dd/MM/yyyy' }}@if (m.cancelReason) {<span> ({{ m.cancelReason }})</span>}.
+            } @else {
+            This membership has ended.
+            }
+            <a [routerLink]="['/main/renewal', m.userId]">Renew it</a>
+        </p>
+        } @else {
+        <section class="sheet">
+        <div class="card-header">Freeze</div>
+        @if (freeze(); as f) {
+        <p class="msg">
+            {{ f.planned ? 'Will be frozen' : 'Frozen' }} from {{ f.from | date:'dd/MM/yyyy' }} to {{ f.to | date:'dd/MM/yyyy' }}@if (f.reason) {<span> ({{ f.reason }})</span>}.
+        </p>
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="resume()">{{ f.planned ? 'Remove Freeze' : 'Resume Today' }}</button>
+        <span class="msg">The membership will then end on {{ f.endIfStopped | date:'dd/MM/yyyy' }}.</span>
+        } @else {
+        <form [formGroup]="freezeForm" (ngSubmit)="saveFreeze()" novalidate>
+            <div class="row">
+                <div class="col-6 col-md-3">
+                    <label for="from" class="matHeading">First Frozen Day <strong>*</strong></label>
+                    <mat-form-field class="d-flex" appearance="outline">
+                        <input id="from" matInput formControlName="from" [matDatepicker]="fromPicker" [min]="firstDay()" [max]="lastDay()" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #fromPicker></mat-datepicker>
+                    </mat-form-field>
+                    @if (freezeForm.controls.from.invalid && freezeForm.controls.from.touched) {
+                    <div class="field-error">Choose a day from {{ firstDay() | date:'dd/MM/yyyy' }} to {{ lastDay() | date:'dd/MM/yyyy' }}.</div>
+                    }
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="to" class="matHeading">Last Frozen Day <strong>*</strong></label>
+                    <mat-form-field class="d-flex" appearance="outline">
+                        <input id="to" matInput formControlName="to" [matDatepicker]="toPicker" [min]="freezeForm.controls.from.value" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #toPicker></mat-datepicker>
+                    </mat-form-field>
+                    @if (freezeForm.controls.to.invalid && freezeForm.controls.to.touched) {
+                    <div class="field-error">Choose the first frozen day or later.</div>
+                    }
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="freezeReason" class="matHeading">Reason</label>
+                    <input id="freezeReason" type="text" maxlength="100" class="form-control" formControlName="reason" placeholder="e.g. Travel" />
+                </div>
+            </div>
+            @if (newEnd()) {
+            <p class="msg new-end">Frozen for {{ days() }} {{ days() === 1 ? 'day' : 'days' }}. The membership will end on {{ newEnd() | date:'dd/MM/yyyy' }}.</p>
+            }
+            <button type="submit" class="btn btn-primary mt-2" [disabled]="busy()">Freeze</button>
+        </form>
+        }
+
+        </section>
+        <section class="sheet">
+        <div class="card-header">Cancel</div>
+        @if (m.remainingAmount) {
+        <p class="msg">{{ m.remainingAmount | currency:'INR':'symbol':'1.0-2' }} is still pending and stays in Pending Fees after cancelling.</p>
+        }
+        <form [formGroup]="cancelForm" (ngSubmit)="cancel()" novalidate>
+            <div class="row">
+                <div class="col-12 col-md-3">
+                    <label for="cancelReason" class="matHeading">Reason <strong>*</strong></label>
+                    <select id="cancelReason" class="form-control form-select" formControlName="reason">
+                        <option value="" disabled>Choose a reason</option>
+                        @for (reason of reasons; track reason) {
+                        <option [value]="reason">{{ reason }}</option>
+                        }
+                    </select>
+                    @if (cancelForm.controls.reason.invalid && cancelForm.controls.reason.touched) {
+                    <div class="field-error">Choose a reason.</div>
+                    }
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="cancelNote" class="matHeading">Note</label>
+                    <input id="cancelNote" type="text" maxlength="100" class="form-control" formControlName="note" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-danger mt-3" [disabled]="busy()">Cancel membership</button>
+        </form>
+        </section>
+        }
+        <p class="mt-4"><a routerLink="/main/membershipChanges">Choose another member</a></p>
+        } @else {
+        <p class="msg">
+            @if (list.loading()) { Loading… } @else {
+            There is no member with ID {{ userId() }}. <a routerLink="/main/membershipChanges">Choose a member</a>
+            }
+        </p>
+        }
+        }

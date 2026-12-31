@@ -1,0 +1,19 @@
+<div class="chart" role="group" [attr.aria-label]="caption()">
+    <div class="bar"></div>
+    @for (item of items(); track item.name; let i = $index, count = $count) {
+    <div class="slot" tabindex="0" role="img" [attr.aria-label]="item.name + ': ' + (item.value | currency:'INR':'symbol':'1.0-2')"
+        [class.current]="item.name === current()" [class.at-start]="i < count / 4" [class.at-end]="i >= count * 3 / 4"
+        [style.--size.%]="item.value / largest() * 86">
+        @if (item.value > 0) {
+        <div class="plate"></div>
+        @if (!crowded() || isKey(item)) {
+        <span class="value" [class.key]="isKey(item)" aria-hidden="true">{{ short(item.value) }}</span>
+        }
+        }
+        <div class="tip"><strong>{{ item.value | currency:'INR':'symbol':'1.0-2' }}</strong> {{ item.name }}</div>
+        @if (i % labelStep() === 0) {
+        <span class="label" aria-hidden="true">{{ item.label }}</span>
+        }
+    </div>
+    }
+</div>

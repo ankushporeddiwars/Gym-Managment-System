@@ -1,0 +1,88 @@
+<div class="headerTitle">Personal Training</div>
+@if (plan(); as p) {
+<section class="sheet">
+    @if (editing()) {
+    <h2>Change the training of {{ p.memberName }}</h2>
+    <app-plan-form [userId]="p.userId" [plan]="p" (saved)="saved()" (closed)="editing.set(false)">
+        @if (!counts().used) { <button type="button" class="btn btn-danger ms-auto" [disabled]="busy()" (click)="remove()">Delete</button> }
+    </app-plan-form>
+    } @else {
+    <div class="top">
+        <h2>{{ p.memberName }} with {{ p.trainer }}</h2>
+        <span class="badge {{ badge[status()] }}">{{ status() }}</span>
+        <button type="button" class="btn btn-secondary ms-auto" (click)="editing.set(true)">Change</button>
+    </div>
+    <p class="msg">From {{ dayOf(p.startDate) | date:'dd/MM/yyyy' }} to {{ dayOf(p.endDate) | date:'dd/MM/yyyy' }}.@if (p.goal) {<span> Goal: {{ p.goal }}.</span>}</p>
+    <dl>
+        <div><dt>Used</dt><dd>{{ counts().used }}</dd></div>
+        <div><dt>Planned</dt><dd>{{ counts().planned }}</dd></div>
+        <div><dt>Still to plan</dt><dd>{{ counts().free }}</dd></div>
+        <div><dt>All sessions</dt><dd>{{ p.sessionCount }}</dd></div>
+    </dl>
+    <div class="bar" aria-hidden="true">
+        <i [style.width.%]="counts().used / p.sessionCount * 100"></i><i class="planned" [style.width.%]="counts().planned / p.sessionCount * 100"></i>
+    </div>
+    }
+</section>
+<div class="with-aside">
+    <div>
+        <section class="sheet">
+            <h2>Planned</h2>
+            <app-session-list [rows]="planned()" [members]="members.members()" (changed)="list.load()" emptyText="No session is planned." />
+        </section>
+        @if (used().length) {
+        <section class="sheet">
+            <h2>Used</h2>
+            <app-session-list [rows]="used()" (changed)="list.load()" />
+        </section>
+        }
+    </div>
+    <aside class="sheet beside">
+        <h2>Plan a session</h2>
+        @if (status() === 'Ended') {
+        <p class="msg">These sessions could be used until {{ dayOf(p.endDate) | date:'dd/MM/yyyy' }}. Press Change to give {{ p.memberName }} more time.</p>
+        } @else if (counts().free <= 0) {
+        <p class="msg">All {{ p.sessionCount }} sessions are used or planned. Press Change to add more.</p>
+        } @else {
+        <form [formGroup]="form" (ngSubmit)="addSession()" novalidate>
+            <div class="fields">
+                <div>
+                    <label for="date" class="matHeading">Date <strong>*</strong></label>
+                    <mat-form-field class="d-flex" appearance="outline">
+                        <input id="date" matInput formControlName="date" [matDatepicker]="picker" [min]="fromDay(p.startDate)" [max]="fromDay(p.endDate)" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                        <mat-datepicker #picker></mat-datepicker>
+                    </mat-form-field>
+                    @if (isWrong('date')) { <div class="field-error">Choose a day from {{ dayOf(p.startDate) | date:'dd/MM/yyyy' }} to {{ dayOf(p.endDate) | date:'dd/MM/yyyy' }}.</div> }
+                </div>
+                <div>
+                    <label for="start" class="matHeading">Starts at <strong>*</strong></label>
+                    <input id="start" type="time" class="form-control" formControlName="start" />
+                    @if (isWrong('start')) { <div class="field-error">Enter the time.</div> }
+                </div>
+                <fieldset class="choices">
+                    <legend class="matHeading">Minutes</legend>
+                    @for (minutes of lengths; track minutes) {
+                    <label><input type="radio" [value]="minutes" formControlName="minutes"><span>{{ minutes }}</span></label>
+                    }
+                </fieldset>
+            </div>
+            <div aria-live="polite">
+                @if (form.hasError('late')) { <div class="field-error">The session has to end by midnight.</div> }
+                @if (form.getError('clash'); as clash) { <div class="field-error">{{ clash }}</div> }
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary flex-fill" [disabled]="busy() || list.loading()">Plan session</button></div>
+        </form>
+        }
+    </aside>
+</div>
+<a class="msg" routerLink="/main/ptSessions">All personal training</a>
+} @else {
+<p class="msg sheet">
+    @if (list.failed()) {
+    The training could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    } @else if (list.loading()) { Loading… } @else {
+    There is no such training. <a routerLink="/main/ptSessions">All personal training</a>
+    }
+</p>
+}

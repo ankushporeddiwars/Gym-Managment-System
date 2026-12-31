@@ -7,7 +7,23 @@ import { DashboardComponent } from './main/dashboard/dashboard.component';
 import { UserRegistrationComponent } from './main/user-registration/user-registration.component';
 import { UserRenewalComponent } from './main/user-renewal/user-renewal.component';
 import { FindMembersComponent } from './main/find-members/find-members.component';
+import { FollowUpsComponent } from './main/follow-ups/follow-ups.component';
+import { FollowUpComponent } from './main/follow-ups/follow-up/follow-up.component';
 import { EnquiryComponent } from './main/enquiry/enquiry.component';
+import { ClassScheduleComponent } from './main/class-schedule/class-schedule.component';
+import { ClassBookingsComponent } from './main/class-bookings/class-bookings.component';
+import { PersonalTrainingComponent } from './main/personal-training/personal-training.component';
+import { TrainingPlanComponent } from './main/personal-training/training-plan/training-plan.component';
+import { WorkoutsComponent } from './main/workouts/workouts.component';
+import { WorkoutComponent } from './main/workouts/workout/workout.component';
+import { WorkoutFormComponent } from './main/workouts/workout-form/workout-form.component';
+import { DietsComponent } from './main/diets/diets.component';
+import { DietComponent } from './main/diets/diet/diet.component';
+import { DietFormComponent } from './main/diets/diet-form/diet-form.component';
+import { BodyProgressComponent } from './main/body-progress/body-progress.component';
+import { MemberProgressComponent } from './main/body-progress/member-progress/member-progress.component';
+import { CheckInComponent } from './main/check-in/check-in.component';
+import { AttendanceHistoryComponent } from './main/attendance-history/attendance-history.component';
 import { AllusersComponent } from './main/allusers/allusers.component';
 import { ExportDataComponent } from './main/export-data/export-data.component';
 import { SettingsComponent } from './main/settings/settings.component';
@@ -16,6 +32,7 @@ import { TrainerdetailsComponent } from './main/trainerdetails/trainerdetails.co
 import { CanActivated } from './account/guards/auth.guard';
 import { DeActivatedGuard } from './account/guards/deActivate.guard';
 import { AuthGuard } from './account/guards/guardWIthInterface';
+import { MembershipChangesComponent } from './main/membership-changes/membership-changes.component';
 import { PaymentsComponent } from './main/payments/payments.component';
 import { PendingFeesComponent } from './main/pending-fees/pending-fees.component';
 import { PlannedComponent } from './main/planned/planned.component';
@@ -59,10 +76,70 @@ export const routes: Routes = [
                 path: 'renewal/:userId', component: UserRenewalComponent
             },
             {
+                path: 'membershipChanges', component: MembershipChangesComponent   //opened from the menu, no member chosen yet
+            },
+            {
+                path: 'membershipChanges/:userId', component: MembershipChangesComponent
+            },
+            {
                 path: 'searchMembers', component: FindMembersComponent
             },
             {
                 path: 'enquiry', component: EnquiryComponent
+            },
+            {
+                path: 'followUps', component: FollowUpsComponent
+            },
+            {
+                path: 'followUps/:enquiryId', component: FollowUpComponent
+            },
+            {
+                path: 'checkIn', component: CheckInComponent
+            },
+            {
+                path: 'attendanceHistory', component: AttendanceHistoryComponent
+            },
+            {
+                path: 'classSchedule', component: ClassScheduleComponent
+            },
+            {
+                path: 'classBookings', component: ClassBookingsComponent
+            },
+            {
+                path: 'ptSessions', component: PersonalTrainingComponent
+            },
+            {
+                path: 'ptSessions/:planId', component: TrainingPlanComponent
+            },
+            {
+                path: 'workoutPlans', component: WorkoutsComponent
+            },
+            {
+                path: 'workoutPlans/new', component: WorkoutFormComponent
+            },
+            {
+                path: 'workoutPlans/:workoutId', component: WorkoutComponent
+            },
+            {
+                path: 'workoutPlans/:workoutId/edit', component: WorkoutFormComponent
+            },
+            {
+                path: 'dietPlans', component: DietsComponent
+            },
+            {
+                path: 'dietPlans/new', component: DietFormComponent
+            },
+            {
+                path: 'dietPlans/:dietId', component: DietComponent
+            },
+            {
+                path: 'dietPlans/:dietId/edit', component: DietFormComponent
+            },
+            {
+                path: 'bodyProgress', component: BodyProgressComponent
+            },
+            {
+                path: 'bodyProgress/:userId', component: MemberProgressComponent
             },
             {
                 path: 'allUsers', component: AllusersComponent

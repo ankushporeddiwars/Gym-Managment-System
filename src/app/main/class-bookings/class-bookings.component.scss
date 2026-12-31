@@ -1,0 +1,137 @@
+.days {
+    display: flex !important;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem;
+
+    > div {
+        display: grid;
+        flex: 1;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.4rem;
+    }
+
+    > .btn {
+        width: 2.4rem;
+        padding: 0;
+        font-size: 1.4rem !important;
+    }
+}
+
+.day,
+.class {
+    border: 1.5px solid transparent;
+    border-radius: 0.9rem;
+    background: none;
+    color: var(--gym-ink);
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--gym-action);
+    }
+}
+
+.day {
+    padding: 0.4rem 0;
+
+    small,
+    b {
+        display: block;
+        line-height: 1.25;
+    }
+
+    b {
+        font-size: 1.3rem;
+    }
+
+    &[aria-pressed='true'] {
+        background: var(--gym-action);
+        color: #ffffff;
+    }
+}
+
+.class {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--gym-page);
+    text-align: left;
+
+    &[aria-pressed='true'] {
+        border-color: var(--gym-action);
+        background: #ffffff;
+    }
+
+    span,
+    b,
+    i {
+        display: block;
+    }
+
+    b {
+        font-size: 1.1rem;
+    }
+
+    span {
+        color: var(--gym-muted);
+        font-size: 0.95rem;
+    }
+
+    // How full the class is
+    > i {
+        height: 0.4rem;
+        margin-top: 0.5rem;
+        border-radius: 0.2rem;
+        background: var(--gym-line);
+        overflow: hidden;
+
+        i {
+            height: 100%;
+            background: var(--gym-action);
+        }
+    }
+}
+
+.refused {
+    margin: 0.8rem 0 0;
+    color: var(--gym-red);
+
+    .btn {
+        margin-left: 0.5rem;
+    }
+}
+
+ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0;
+
+    + li {
+        border-top: 1px solid var(--gym-line);
+    }
+
+    b {
+        flex: 1 1 9rem;
+        font-weight: 600;
+    }
+}
+
+@media (max-width: 575px) {
+    .days {
+        gap: 0.2rem;
+        padding: 0.7rem 0.4rem;
+
+        > .btn {
+            width: 1.8rem;
+        }
+    }
+}

@@ -11,7 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, map } from 'rxjs';
 import { MemberList } from '../../../services/members/member-list';
-import { dayOf, matchesText, toDay } from '../../../services/members/member-status';
+import { initialsOf, dayOf, matchesText, toDay } from '../../../services/members/member-status';
 import { toDateOnly } from '../../../services/members/membership-dates';
 import { PaymentService } from '../../../services/payment/payment.service';
 import { PaymentMethod, paymentMethods } from '../../dataModels/models/IPayment';
@@ -36,6 +36,7 @@ export class PendingFeesComponent implements OnInit {
   readonly methods = paymentMethods;
   readonly today = new Date();
   readonly dayOf = dayOf;
+  readonly initialsOf = initialsOf;
 
   readonly search = signal('');
   /** Members who owe something, the earliest due date first. */

@@ -22,13 +22,28 @@ import { DietComponent } from './main/diets/diet/diet.component';
 import { DietFormComponent } from './main/diets/diet-form/diet-form.component';
 import { BodyProgressComponent } from './main/body-progress/body-progress.component';
 import { MemberProgressComponent } from './main/body-progress/member-progress/member-progress.component';
+import { ExpensesComponent } from './main/expenses/expenses.component';
+import { StaffComponent } from './main/staff/staff.component';
+import { StaffProfileComponent } from './main/staff/staff-profile/staff-profile.component';
+import { StaffFormComponent } from './main/staff/staff-form/staff-form.component';
+import { StaffAttendanceComponent } from './main/staff-attendance/staff-attendance.component';
+import { PayrollComponent } from './main/payroll/payroll.component';
+import { PayslipComponent } from './main/payroll/payslip/payslip.component';
+import { ProductsComponent } from './main/products/products.component';
+import { ProductPageComponent } from './main/products/product-page/product-page.component';
+import { ProductFormComponent } from './main/products/product-form/product-form.component';
+import { SalesComponent } from './main/sales/sales.component';
+import { SaleReceiptComponent } from './main/sales/sale-receipt/sale-receipt.component';
+import { MessagesComponent } from './main/messages/messages.component';
+import { CampaignsComponent } from './main/campaigns/campaigns.component';
+import { RemindersComponent } from './main/reminders/reminders.component';
+import { UserRolesComponent } from './main/user-roles/user-roles.component';
 import { CheckInComponent } from './main/check-in/check-in.component';
 import { AttendanceHistoryComponent } from './main/attendance-history/attendance-history.component';
 import { AllusersComponent } from './main/allusers/allusers.component';
 import { ExportDataComponent } from './main/export-data/export-data.component';
 import { SettingsComponent } from './main/settings/settings.component';
 import { PrintReceiptComponent } from './main/print-receipt/print-receipt.component';
-import { TrainerdetailsComponent } from './main/trainerdetails/trainerdetails.component';
 import { CanActivated } from './account/guards/auth.guard';
 import { DeActivatedGuard } from './account/guards/deActivate.guard';
 import { AuthGuard } from './account/guards/guardWIthInterface';
@@ -142,6 +157,60 @@ export const routes: Routes = [
                 path: 'bodyProgress/:userId', component: MemberProgressComponent
             },
             {
+                path: 'expenses', component: ExpensesComponent
+            },
+            {
+                path: 'staff', component: StaffComponent
+            },
+            {
+                path: 'staff/new', component: StaffFormComponent
+            },
+            {
+                path: 'staff/:staffId', component: StaffProfileComponent
+            },
+            {
+                path: 'staff/:staffId/edit', component: StaffFormComponent
+            },
+            {
+                path: 'staffAttendance', component: StaffAttendanceComponent
+            },
+            {
+                path: 'payroll', component: PayrollComponent
+            },
+            {
+                path: 'payroll/:salaryId', component: PayslipComponent
+            },
+            {
+                path: 'products', component: ProductsComponent
+            },
+            {
+                path: 'products/new', component: ProductFormComponent
+            },
+            {
+                path: 'products/:productId', component: ProductPageComponent
+            },
+            {
+                path: 'products/:productId/edit', component: ProductFormComponent
+            },
+            {
+                path: 'sales', component: SalesComponent
+            },
+            {
+                path: 'sales/:saleId', component: SaleReceiptComponent
+            },
+            {
+                path: 'messages', component: MessagesComponent
+            },
+            {
+                path: 'campaigns', component: CampaignsComponent
+            },
+            {
+                path: 'reminders', component: RemindersComponent
+            },
+            {
+                path: 'userRoles', component: UserRolesComponent
+            },
+            {
                 path: 'allUsers', component: AllusersComponent
             },
             {
@@ -163,7 +232,7 @@ export const routes: Routes = [
                 path: 'printReceipt/:paymentId', component: PrintReceiptComponent
             },
             {
-                path: 'trainerDetails', component: TrainerdetailsComponent
+                path: 'trainerDetails', redirectTo: 'staff'   //the old page, trainers are in the staff list now
             },
             // Menu entries that are not built yet
             ...Object.entries(plannedModules).map(([path, data]) => ({ path, component: PlannedComponent, data })),

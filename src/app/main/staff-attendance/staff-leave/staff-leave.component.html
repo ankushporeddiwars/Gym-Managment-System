@@ -1,0 +1,77 @@
+@if (open()) {
+<form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>New leave request</h2>
+    <div class="fields">
+        <div>
+            <label for="who" class="matHeading">Name <strong>*</strong></label>
+            <select id="who" class="form-control form-select" formControlName="staffId">
+                <option [ngValue]="null" disabled>Choose a person</option>
+                @for (person of people(); track person.staffId) { <option [ngValue]="person.staffId">{{ person.name }}</option> }
+            </select>
+            @if (isWrong('staffId')) { <div class="field-error">Choose who wants leave.</div> }
+        </div>
+        <div>
+            <label for="leaveFrom" class="matHeading">First day <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="leaveFrom" matInput formControlName="from" [matDatepicker]="fromPicker" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('from')) { <div class="field-error">Choose the first day.</div> }
+        </div>
+        <div>
+            <label for="leaveTo" class="matHeading">Last day <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="leaveTo" matInput formControlName="to" [matDatepicker]="toPicker" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('to')) { <div class="field-error">Choose the last day.</div> }
+            @else if (form.hasError('order')) { <div class="field-error">This is before the first day.</div> }
+        </div>
+        <fieldset class="choices wide">
+            <legend class="matHeading">Kind of leave</legend>
+            @for (kind of kinds; track kind) { <label><input type="radio" [value]="kind" formControlName="kind"><span>{{ kind }}</span></label> }
+        </fieldset>
+        <div class="wide">
+            <label for="reason" class="matHeading">Reason</label>
+            <input id="reason" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="reason" />
+        </div>
+    </div>
+    <div aria-live="polite">
+        @if (form.getError('clash'); as other) { <div class="field-error">There is already a leave from {{ other.from | date:'dd/MM/yyyy' }} to {{ other.to | date:'dd/MM/yyyy' }}.</div> }
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Save request</button>
+        <button type="button" class="btn btn-secondary" (click)="open.set(false)">Cancel</button>
+    </div>
+</form>
+}
+<section class="sheet">
+    <div class="tools">
+        <span class="msg">Only approved leave appears in the attendance.</span>
+        @if (!open()) { <button type="button" class="btn btn-primary ms-auto" (click)="open.set(true)">New leave request</button> }
+    </div>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Name</th><th>Days</th><th>Leave</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of rows(); track row.leave.leaveId) {
+                <tr>
+                    <td><b>{{ row.name }}</b></td>
+                    <td>{{ row.leave.from | date:'dd/MM/yyyy' }}@if (row.leave.to !== row.leave.from) { – {{ row.leave.to | date:'dd/MM/yyyy' }} }
+                        @if (row.days !== null) { <small>{{ row.days }} working {{ row.days === 1 ? 'day' : 'days' }}</small> }</td>
+                    <td>{{ row.leave.kind }}</td>
+                    <td>{{ row.leave.reason || '–' }}</td>
+                    <td><span class="badge {{ badge[row.leave.status] }}">{{ row.leave.status }}</span></td>
+                    <td class="actions">
+                        @if (row.leave.status !== 'Approved') { <button type="button" class="btn btn-primary btn-sm" [disabled]="busy()" [attr.aria-label]="'Approve the leave of ' + row.name" (click)="decide(row.leave, 'Approved')">Approve</button> }
+                        @if (row.leave.status !== 'Refused') { <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" [attr.aria-label]="'Refuse the leave of ' + row.name" (click)="decide(row.leave, 'Refused')">Refuse</button> }
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete the leave of ' + row.name" (click)="remove(row.leave, row.name)">Delete</button>
+                    </td>
+                </tr>
+                } @empty { <tr><td colspan="6">{{ list.loading() ? 'Loading…' : 'No leave requests yet.' }}</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</section>

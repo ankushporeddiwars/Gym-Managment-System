@@ -1,0 +1,39 @@
+<section class="sheet">
+    <div class="tools">
+        <button type="button" class="btn btn-secondary arrow" aria-label="Day before" (click)="move(-1)">‹</button>
+        <input #box type="date" class="form-control" aria-label="Day" [max]="today" [value]="day()" (change)="go(box.value)" />
+        <button type="button" class="btn btn-secondary arrow" aria-label="Next day" [disabled]="day() >= today" (click)="move(1)">›</button>
+        <h2 aria-live="polite">{{ day() | date:'EEEE' }}{{ day() === today ? ', today' : '' }}</h2>
+    </div>
+    @if (failed()) {
+    <p class="msg">The sales could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button></p>
+    } @else if (!sales().length) {
+    <p class="msg">{{ loading() ? 'Loading…' : 'Nothing was sold on this day.' }}</p>
+    } @else {
+    <dl>
+        <div><dt>{{ totals().count }} {{ totals().count === 1 ? 'sale' : 'sales' }}</dt><dd>{{ totals().amount | currency:'INR':'symbol':'1.0-2' }}</dd></div>
+        @for (row of totals().methods; track row.method) { <div><dt>{{ row.method }}</dt><dd>{{ row.amount | currency:'INR':'symbol':'1.0-2' }}</dd></div> }
+    </dl>
+    @if (pieces().length) { <p class="msg">Sold: @for (row of pieces(); track row.name) { {{ row.quantity }} × {{ row.name }}{{ $last ? '.' : ', ' }} }</p> }
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Time</th><th>Products</th><th>Buyer</th><th>Amount</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of sales(); track row.saleId) {
+                <tr [class.cancelled]="row.cancelled">
+                    <td>{{ row.soldAt | date:'HH:mm' }}<small>{{ row.receiptNo }}</small></td>
+                    <td class="items">{{ itemsOf(row) }}</td>
+                    <td>{{ row.memberName || '–' }}</td>
+                    <td><b>{{ row.amount | currency:'INR':'symbol':'1.0-2' }}</b><small>{{ row.method }}@if (row.discount) {, {{ row.discount | currency:'INR':'symbol':'1.0-2' }} off}</small></td>
+                    <td class="actions">
+                        <a class="btn btn-secondary btn-sm" [attr.aria-label]="'Receipt ' + row.receiptNo" [routerLink]="['/main/sales', row.saleId]">Receipt</a>
+                        @if (row.cancelled) { <span class="badge text-bg-secondary">Cancelled</span> }
+                        @else { <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Cancel sale ' + row.receiptNo" (click)="cancel(row)">Cancel</button> }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>

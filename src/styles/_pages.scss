@@ -16,6 +16,11 @@ body {
 }
 
 // ---- Page and cards ----
+// Texts that are only for screen readers stay inside, or the window gets a second scrollbar.
+.content {
+    position: relative;
+}
+
 .content > *:not(router-outlet) {
     display: block;
     animation: page-in 0.3s ease-out;

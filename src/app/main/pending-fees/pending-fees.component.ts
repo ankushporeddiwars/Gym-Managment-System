@@ -10,6 +10,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, map } from 'rxjs';
+import { MessageOffer } from '../../../services/messages/message-offer';
 import { MemberList } from '../../../services/members/member-list';
 import { initialsOf, dayOf, matchesText, toDay } from '../../../services/members/member-status';
 import { toDateOnly } from '../../../services/members/membership-dates';
@@ -31,6 +32,7 @@ export class PendingFeesComponent implements OnInit {
   readonly list = inject(MemberList);
   private readonly paymentService = inject(PaymentService);
   private readonly toastr = inject(ToastrService);
+  private readonly messageOffer = inject(MessageOffer);
   private readonly router = inject(Router);
 
   readonly methods = paymentMethods;
@@ -104,6 +106,7 @@ export class PendingFeesComponent implements OnInit {
       next: payment => {
         this.toastr.success('Payment saved');
         this.router.navigate(['/main/printReceipt', payment.id]);
+        this.messageOffer.show('Payment', m => m.userId === member.userId);
       },
       error: () => this.toastr.error('The payment could not be saved'),
     });

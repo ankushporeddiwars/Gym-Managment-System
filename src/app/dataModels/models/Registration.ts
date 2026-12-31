@@ -22,7 +22,8 @@ export interface IRegistration{
     RemaingAmtPayDate : Date
     PaymentMethod : PaymentMethod,
     PTDuration : number,
-    TrainerId : number
+    TrainerId : number,
+    MessagesOk : boolean
 }
 
 export interface IuserRegistrationDropDowns

@@ -1,0 +1,59 @@
+<div class="headerTitle">Users &amp; Roles</div>
+<fieldset class="choices part">
+    <legend class="visually-hidden">Show</legend>
+    <label><input type="radio" name="part" [checked]="part() === 'Users'" (change)="show('Users')"><span>Users</span></label>
+    <label><input type="radio" name="part" [checked]="part() === 'Templates'" (change)="show('Templates')"><span>Templates</span></label>
+</fieldset>
+<div #formBox>
+    @if (editingUser(); as u) {
+    <app-user-form [user]="u" [users]="users()" [templates]="templates()" [staff]="employed()" [locked]="!!u.appUserId && isLocked(u)" (saved)="saved()" (closed)="close()" />
+    }
+    @if (editingTemplate(); as t) {
+    <app-template-form [template]="t" [templates]="templates()" [users]="users()" (saved)="saved()" (closed)="close()" />
+    }
+</div>
+<section class="sheet">
+    @if (failed()) {
+    <p class="msg">The users could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button></p>
+    } @else if (!loaded()) {
+    <p class="msg">Loading…</p>
+    } @else if (part() === 'Users') {
+    @if (!editingUser()) { <button type="button" class="btn btn-primary" (click)="addUser()">New user</button> }
+    <ul>
+        @for (row of rows(); track row.user.appUserId) {
+        @let u = row.user;
+        <li [class.off]="!u.isActive">
+            <div class="who">
+                <b>{{ u.name }}</b>@if (row.isMe) { <span class="badge text-bg-info">You</span> }
+                @if (!u.isActive) { <span class="badge text-bg-secondary">Switched off</span> }
+                @if (row.hasLeft) { <span class="badge text-bg-warning">Left the gym, can still sign in</span> }
+                <small>{{ u.userName }}</small>
+            </div>
+            <div class="what"><b>{{ u.isAdmin ? 'Admin' : row.template ?? 'Own choice' }}</b><small>{{ u.isAdmin ? 'All pages' : pagesText(u.pages) }}</small></div>
+            <div class="buttons">
+                <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit ' + u.name" (click)="editUser(u)">Edit</button>
+                @if (!isLocked(u)) {
+                <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" [attr.aria-label]="(u.isActive ? 'Switch off ' : 'Switch on ') + u.name" (click)="turn(u)">{{ u.isActive ? 'Switch off' : 'Switch on' }}</button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete ' + u.name" (click)="removeUser(u)">Delete</button>
+                }
+            </div>
+        </li>
+        }
+    </ul>
+    } @else {
+    @if (!editingTemplate()) { <button type="button" class="btn btn-primary" (click)="editTemplate({ templateId: 0, name: '', pages: [] })">New template</button> }
+    <ul>
+        @for (t of templates(); track t.templateId) {
+        <li>
+            <div class="who"><b>{{ t.name }}</b><small>{{ t.pages.length }} {{ t.pages.length === 1 ? 'page' : 'pages' }}</small></div>
+            <div class="what"><small>{{ pagesText(t.pages) }}</small></div>
+            <div class="buttons">
+                <button type="button" class="btn btn-primary btn-sm" [attr.aria-label]="'New user from ' + t.name" (click)="addUser(t)">Use</button>
+                <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit ' + t.name" (click)="editTemplate(t)">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete ' + t.name" (click)="removeTemplate(t)">Delete</button>
+            </div>
+        </li>
+        } @empty { <li class="msg">No templates yet.</li> }
+    </ul>
+    }
+</section>

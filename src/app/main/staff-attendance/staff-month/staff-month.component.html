@@ -1,0 +1,48 @@
+<section class="sheet">
+    <div class="tools">
+        <button type="button" class="btn btn-secondary arrow" aria-label="Month before" (click)="move(-1)">‹</button>
+        <h2 aria-live="polite">{{ month() | date:'MMMM yyyy' }}</h2>
+        <button type="button" class="btn btn-secondary arrow" aria-label="Next month" [disabled]="isLatest()" (click)="move(1)">›</button>
+        <span class="legend">
+            @for (state of states; track state) { <span><i [attr.data-state]="state">{{ letters[state] }}</i> {{ state }}</span> }
+        </span>
+    </div>
+    @if (failed()) {
+    <p class="msg">The attendance could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button></p>
+    } @else if (loading() || list.loading()) {
+    <p class="msg">Loading…</p>
+    } @else if (rows().length) {
+    <h3>Totals</h3>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Name</th>@for (state of states; track state) { <th>{{ state }}</th> }<th>Late</th><th>Hours</th></tr></thead>
+            <tbody>
+                @for (row of rows(); track row.staff.staffId) {
+                <tr>
+                    <td><a [routerLink]="['/main/staff', row.staff.staffId]">{{ row.staff.name }}</a></td>
+                    @for (state of states; track state) { <td>{{ row.count[state] || '–' }}</td> }
+                    <td>{{ row.late || '–' }}</td>
+                    <td>{{ row.hours || '–' }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <h3>Every day</h3>
+    <div class="days">
+        <table>
+            <thead><tr><th>Name</th>@for (day of rows()[0].days; track day.day) { <th>{{ day.day | date:'d' }}</th> }</tr></thead>
+            <tbody>
+                @for (row of rows(); track row.staff.staffId) {
+                <tr>
+                    <th scope="row">{{ row.staff.name }}</th>
+                    @for (day of row.days; track day.day) {
+                    <td>@if (day.state) { <i [attr.data-state]="day.state" [title]="(day.day | date:'EEE d MMM') + ': ' + day.state">{{ letters[day.state] }}</i> }</td>
+                    }
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    } @else { <p class="msg">Nobody worked here in this month.</p> }
+</section>

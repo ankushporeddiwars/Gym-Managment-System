@@ -1,0 +1,49 @@
+<div class="headerTitle">Offers, Events &amp; Wishes</div>
+<fieldset class="choices part">
+    <legend class="visually-hidden">Show</legend>
+    @for (p of parts; track p.id) {
+    <label><input type="radio" name="part" [checked]="part() === p.id" (change)="show(p.id)"><span>{{ p.name }}</span></label>
+    }
+</fieldset>
+<div #formBox>
+    @if (editing(); as e) { <app-campaign-form [campaign]="e" [members]="list.members()" (saved)="saved()" (closed)="editing.set(null)" /> }
+</div>
+<section class="sheet">
+    @if (failed() || list.failed()) {
+    <p class="msg">This page could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load(); list.load()">Try again</button></p>
+    } @else if (loading() && !settings()) {
+    <p class="msg">Loading…</p>
+    } @else if (part() === 'Birthday') {
+    <h2>Birthdays in the next 30 days</h2>
+    <p class="msg">Birthday wishes are switched <b>{{ birthdayRule()?.isOn ? 'on' : 'off' }}</b>. <a routerLink="/main/reminders">Change the wish or switch it {{ birthdayRule()?.isOn ? 'off' : 'on' }}</a></p>
+    <ul>
+        @for (row of birthdays(); track row.member.userId) {
+        <li>
+            <div><b>{{ row.member.firstName }} {{ row.member.lastName }}</b><small>{{ row.day === today ? 'Today' : (row.day | date:'EEEE, d MMMM') }}</small></div>
+            @if (!canMessage(row.member)) { <span class="badge text-bg-secondary">Did not agree to messages</span> }
+        </li>
+        } @empty { <li class="msg">No birthdays.</li> }
+    </ul>
+    } @else {
+    @if (!editing()) { <button type="button" class="btn btn-primary" (click)="add()">New {{ part().toLowerCase() }}</button> }
+    <ul>
+        @for (row of shown(); track row.campaign.campaignId) {
+        @let c = row.campaign;
+        <li [class.over]="!row.next">
+            <div>
+                <b>{{ c.title }}</b>
+                <small>{{ row.next === today ? 'Today' : ((row.next ?? c.sendOn) | date:'EEEE, d MMMM yyyy') }}{{ c.yearly ? ', every year' : '' }} · {{ audienceName(c.audiences) }} · {{ c.channel }}</small>
+                @if (!row.next && c.kind === 'Festival') { <small>This date is over. Edit it to set the next one.</small> }
+            </div>
+            <div class="buttons">
+                @if (row.next) {
+                <label class="switch"><input #on type="checkbox" class="form-check-input" [checked]="c.isOn" [disabled]="busy()" [attr.aria-label]="'Send ' + c.title" (change)="turn(c, on.checked)" /> {{ c.isOn ? 'On' : 'Off' }}</label>
+                } @else { <span class="badge text-bg-secondary">Over</span> }
+                <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit ' + c.title" (click)="edit(c)">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete ' + c.title" (click)="remove(c)">Delete</button>
+            </div>
+        </li>
+        } @empty { <li class="msg">Nothing planned yet.</li> }
+    </ul>
+    }
+</section>

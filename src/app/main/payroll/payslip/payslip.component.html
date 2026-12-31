@@ -1,0 +1,36 @@
+<div class="headerTitle no-print">Payslip</div>
+<mat-card class="outer-mat-container">
+    <mat-card-content>
+        @if (salary(); as s) {
+        <section class="receipt">
+            <header>
+                @if (gym.logoUrl) { <img [src]="gym.logoUrl" alt="" /> }
+                <h1>{{ gym.name }}</h1>
+                @if (gym.address) { <div>{{ gym.address }}</div> }
+                @if (gym.phone) { <div>Phone: {{ gym.phone }}</div> }
+            </header>
+            <h2>Payslip {{ s.month + '-01' | date:'MMMM yyyy' }}</h2>
+            <dl>
+                <div><dt>Name</dt><dd>{{ s.staffName }}</dd></div>
+                <div><dt>Role</dt><dd>{{ s.role }}</dd></div>
+                <div><dt>Paid On</dt><dd>{{ s.paidOn | date:'dd/MM/yyyy' }}</dd></div>
+                <div><dt>Paid By</dt><dd>{{ s.method }}</dd></div>
+                <div><dt>Monthly Salary</dt><dd>{{ s.monthly | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+                @if (s.cutDays) { <div><dt>Days Not Paid ({{ s.cutDays }} of {{ s.workDays }})</dt><dd>–{{ s.cut | currency:'INR':'symbol':'1.2-2' }}</dd></div> }
+                @if (s.sessionAmount) { <div><dt>Personal Training ({{ s.sessions }} {{ s.sessions === 1 ? 'session' : 'sessions' }})</dt><dd>{{ s.sessionAmount | currency:'INR':'symbol':'1.2-2' }}</dd></div> }
+                @if (s.bonus) { <div><dt>Bonus</dt><dd>{{ s.bonus | currency:'INR':'symbol':'1.2-2' }}</dd></div> }
+                @if (s.deduction) { <div><dt>Advance or Other Deduction</dt><dd>–{{ s.deduction | currency:'INR':'symbol':'1.2-2' }}</dd></div> }
+                @if (s.note) { <div><dt>Note</dt><dd>{{ s.note }}</dd></div> }
+                <div class="amount"><dt>Amount Paid</dt><dd>{{ s.amount | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+            </dl>
+            <div class="signature">Authorised Signature</div>
+        </section>
+        <div class="buttons no-print">
+            <button type="button" class="btn btn-primary mx-1" (click)="print()">Print</button>
+            <a class="btn btn-secondary mx-1" routerLink="/main/payroll">Payroll</a>
+        </div>
+        } @else {
+        <p class="msg">{{ salary() === undefined ? 'Loading…' : 'This payslip could not be found.' }} <a routerLink="/main/payroll">Payroll</a></p>
+        }
+    </mat-card-content>
+</mat-card>

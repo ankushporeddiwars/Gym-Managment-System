@@ -1,0 +1,64 @@
+@let v = value();
+<form class="sheet" (submit)="$event.preventDefault(); save()" novalidate>
+    <h2>{{ v.appUserId ? 'Edit ' + user().name : 'New user' }}</h2>
+    <div class="fields">
+        <div>
+            <label for="staffId" class="matHeading">Staff member</label>
+            <select #person id="staffId" class="form-control form-select" (change)="chooseStaff(+person.value)">
+                <option value="0" [selected]="!v.staffId">Not in the staff list</option>
+                @for (s of staff(); track s.staffId) { <option [value]="s.staffId" [selected]="s.staffId === v.staffId">{{ s.name }}, {{ s.role }}</option> }
+            </select>
+        </div>
+        <div>
+            <label for="name" class="matHeading">Name <strong>*</strong></label>
+            <input #name id="name" class="form-control" maxlength="60" autocomplete="off" [value]="v.name" (input)="set({ name: name.value })" />
+            @if (tried() && !v.name.trim()) { <div class="field-error">Enter a name.</div> }
+        </div>
+        <div>
+            <label for="userName" class="matHeading">Username <strong>*</strong></label>
+            <input #userName id="userName" class="form-control" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" [value]="v.userName" (input)="set({ userName: userName.value })" />
+            @if ((tried() || v.userName.length > 2) && nameProblem()) { <div class="field-error">{{ nameProblem() }}</div> }
+        </div>
+        <div>
+            <label for="password" class="matHeading">{{ v.appUserId ? 'New password' : 'Password' }} @if (!v.appUserId) { <strong>*</strong> }</label>
+            <div class="password">
+                <input #pass id="password" class="form-control" autocomplete="new-password" [type]="showPassword() ? 'text' : 'password'" [placeholder]="v.appUserId ? 'Empty keeps the old one' : ''" [value]="password()" (input)="password.set(pass.value)" />
+                <button type="button" class="btn btn-secondary" [attr.aria-pressed]="showPassword()" aria-label="Show the password" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button>
+            </div>
+            @if ((tried() || password()) && passwordWrong()) { <div class="field-error">Use at least 8 characters.</div> }
+        </div>
+    </div>
+
+    <fieldset class="choices kind" [disabled]="locked()">
+        <legend class="matHeading">Access</legend>
+        <label><input type="radio" name="isAdmin" [checked]="!v.isAdmin" (change)="set({ isAdmin: false })"><span>Only chosen pages</span></label>
+        <label><input type="radio" name="isAdmin" [checked]="v.isAdmin" (change)="set({ isAdmin: true })"><span>Admin, sees everything</span></label>
+    </fieldset>
+    @if (locked()) { <p class="msg">This account must stay an admin, so that somebody can create users.</p> }
+    @else if (v.isAdmin) { <p class="msg">An admin sees all pages and can create, change and delete users.</p> }
+
+    @if (!v.isAdmin) {
+    @if (templates().length) {
+    <fieldset class="choices pills">
+        <legend class="matHeading">Start from a template</legend>
+        @for (t of templates(); track t.templateId) {
+        <label><input type="radio" name="template" [checked]="v.templateId === t.templateId" (change)="pick(t)" (click)="pick(t)"><span>{{ t.name }}{{ v.templateId === t.templateId && changed() ? ', changed' : '' }}</span></label>
+        }
+    </fieldset>
+    }
+    <div class="matHeading">Pages this user sees <strong>*</strong></div>
+    @if (tried() && !v.pages.length) { <div class="field-error">Tick at least one page.</div> }
+    <app-page-picker [pages]="v.pages" (pagesChange)="set({ pages: $event })" [off]="access.me()?.hiddenPages ?? []" />
+    <div class="template">
+        <label class="check"><input #also type="checkbox" class="form-check-input" [checked]="newTemplate() !== null" (change)="newTemplate.set(also.checked ? '' : null)" /> Save these pages as a new template</label>
+        @if (newTemplate() !== null) {
+        <input #templateName class="form-control" maxlength="40" aria-label="Name of the template" placeholder="e.g. Evening front desk" [value]="newTemplate()" (input)="newTemplate.set(templateName.value)" />
+        @if (tried() && templateProblem()) { <div class="field-error">{{ templateProblem() }}</div> }
+        }
+    </div>
+    }
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ v.appUserId ? 'Save' : 'Create user' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>

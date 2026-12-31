@@ -65,6 +65,12 @@
                     <label for="city" class="matHeading">City</label>
                     <input id="city" type="text" class="form-control" autocomplete="off" formControlName="city" />
                 </div>
+                <fieldset class="choices wide">
+                    <legend class="matHeading">Does the member agree to get messages by WhatsApp or text? <strong>*</strong></legend>
+                    <label><input type="radio" [value]="true" formControlName="messages"><span>Yes, send receipt and reminders</span></label>
+                    <label><input type="radio" [value]="false" formControlName="messages"><span>No</span></label>
+                    @if (isWrong('messages')) { <div class="field-error">Ask the member and choose Yes or No.</div> }
+                </fieldset>
             </div>
         </section>
 

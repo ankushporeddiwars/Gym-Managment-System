@@ -5,10 +5,12 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatMenuModule } from '@angular/material/menu';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { AccessService } from '../../../../services/access/access.service';
 import { LoginService } from '../../../../services/login/login.service';
 import { LoginServicebase } from '../../../../services/proxy-api/login-service.base';
+import { menuPageOf } from '../../../../services/access/access-rules';
 import { IconComponent } from '../icon/icon.component';
-import { menuPageOf, SidePanelComponent } from '../side-panel/side-panel.component';
+import { SidePanelComponent } from '../side-panel/side-panel.component';
 
 const savedChoice = 'side-panel';
 
@@ -28,6 +30,7 @@ export class SidebarComponent {
   private readonly observer = inject(BreakpointObserver);
   private readonly panel = viewChild.required(SidePanelComponent);
 
+  readonly me = inject(AccessService).me;
   readonly today = new Date();
   /** Name of the open page, as in the menu. */
   readonly title = signal(menuPageOf(this.router.url)?.displayName ?? '');

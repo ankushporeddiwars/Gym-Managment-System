@@ -1,0 +1,39 @@
+<div class="headerTitle no-print">Sales Counter</div>
+<mat-card class="outer-mat-container">
+    <mat-card-content>
+        @if (sale(); as s) {
+        <section class="receipt">
+            <header>
+                @if (gym.logoUrl) { <img [src]="gym.logoUrl" alt="" /> }
+                <h1>{{ gym.name }}</h1>
+                @if (gym.address) { <div>{{ gym.address }}</div> }
+                @if (gym.phone) { <div>Phone: {{ gym.phone }}</div> }
+            </header>
+            <h2>{{ s.cancelled ? 'Cancelled Sale' : 'Sales Receipt' }}</h2>
+            <dl>
+                <div><dt>Receipt No.</dt><dd>{{ s.receiptNo }}</dd></div>
+                <div><dt>Date</dt><dd>{{ s.soldAt | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+                @if (s.memberName) { <div><dt>Sold To</dt><dd>{{ s.memberName }}</dd></div> }
+                <div><dt>Paid By</dt><dd>{{ s.method }}</dd></div>
+            </dl>
+            <h2>Products</h2>
+            <dl>
+                @for (item of s.items; track $index) {
+                <div><dt>{{ item.name }}, {{ item.quantity }} × {{ item.price | currency:'INR':'symbol':'1.2-2' }}</dt><dd>{{ item.quantity * item.price | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+                }
+                @if (s.discount) {
+                <div><dt>Together</dt><dd>{{ subtotal() | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+                <div><dt>Discount</dt><dd>–{{ s.discount | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+                }
+                <div class="amount"><dt>{{ s.cancelled ? 'Amount Given Back' : 'Amount Paid' }}</dt><dd>{{ s.amount | currency:'INR':'symbol':'1.2-2' }}</dd></div>
+            </dl>
+        </section>
+        <div class="buttons no-print">
+            <button type="button" class="btn btn-primary mx-1" (click)="print()">Print</button>
+            <a class="btn btn-secondary mx-1" routerLink="/main/sales">Sales Counter</a>
+        </div>
+        } @else {
+        <p class="msg">{{ sale() === undefined ? 'Loading…' : 'This receipt could not be found.' }} <a routerLink="/main/sales">Sales Counter</a></p>
+        }
+    </mat-card-content>
+</mat-card>

@@ -14,6 +14,7 @@
     <a class="gym-button dark" routerLink="/main/pendingFees">Record payment</a>
     <button type="button" class="round account" aria-label="Account" [matMenuTriggerFor]="user"><app-icon name="user" /></button>
     <mat-menu #user="matMenu" xPosition="before">
+      @if (me(); as m) { <p class="who"><b>{{ m.name }}</b>{{ m.isAdmin ? 'Admin' : m.userName }}</p> }
       <button mat-menu-item (click)="logout()"><i class="material-icons">logout</i>Logout</button>
     </mat-menu>
   </header>

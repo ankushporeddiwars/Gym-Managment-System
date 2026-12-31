@@ -1,0 +1,51 @@
+<form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ expense() && !repeat() ? 'Edit expense' : 'New expense' }}</h2>
+    <div class="fields">
+        <div>
+            <label for="category" class="matHeading">Category <strong>*</strong></label>
+            <select id="category" class="form-control form-select" formControlName="category">
+                <option value="" disabled>Choose a category</option>
+                @for (name of categories; track name) { <option [value]="name">{{ name }}</option> }
+            </select>
+            @if (isWrong('category')) { <div class="field-error">Choose a category.</div> }
+            @if (form.value.category === 'Salaries') { <span class="msg">Salaries paid in Payroll are added by themselves. Do not enter them again.</span> }
+        </div>
+        <div>
+            <label for="amount" class="matHeading">Amount (₹) <strong>*</strong></label>
+            <input id="amount" type="number" min="1" step="0.01" class="form-control" formControlName="amount" />
+            @if (isWrong('amount')) { <div class="field-error">Enter an amount from 1, with two decimals at most.</div> }
+        </div>
+        <div>
+            <label for="paidOn" class="matHeading">Paid on <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="paidOn" matInput formControlName="date" [matDatepicker]="picker" [max]="today" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('date')) { <div class="field-error">Choose a day, not in the future.</div> }
+        </div>
+        <div>
+            <label for="paidTo" class="matHeading">Paid to</label>
+            <input id="paidTo" type="text" class="form-control" maxlength="80" autocomplete="off" list="payees" formControlName="paidTo" />
+            <datalist id="payees">@for (name of names(); track name) { <option [value]="name"></option> }</datalist>
+        </div>
+        <div>
+            <label for="billNo" class="matHeading">Bill number</label>
+            <input id="billNo" type="text" class="form-control" maxlength="40" autocomplete="off" formControlName="billNo" />
+        </div>
+        <div>
+            <label for="expenseNote" class="matHeading">Note</label>
+            <input id="expenseNote" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="note" />
+        </div>
+        <fieldset class="choices wide">
+            <legend class="matHeading">Paid by</legend>
+            @for (method of methods; track method) {
+            <label><input type="radio" [value]="method" formControlName="method"><span>{{ method }}</span></label>
+            }
+        </fieldset>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ expense() && !repeat() ? 'Save changes' : 'Save expense' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>

@@ -14,23 +14,34 @@ import { IPtPlan, SessionStatus } from '../dataModels/models/IPtPlan';
 import { IExercise, IWorkout, IWorkoutAssignment } from '../dataModels/models/IWorkout';
 import { IDiet, IDietAssignment } from '../dataModels/models/IDiet';
 import { IMeasurement } from '../dataModels/models/IMeasurement';
+import { IExpense } from '../dataModels/models/IExpense';
+import { IProduct, IStockChange } from '../dataModels/models/IProduct';
+import { ISale } from '../dataModels/models/ISale';
+import { ISalary } from '../dataModels/models/ISalary';
+import { salaryCount } from '../../services/staff/payroll';
+import { IStaffLeave, IStaffMark } from '../dataModels/models/IStaffAttendance';
+import { IStaff, IStaffDocument } from '../dataModels/models/IStaff';
 import { IVisit } from '../dataModels/models/IVisit';
 import { toTime } from '../../services/attendance/attendance-figures';
 import { IPackage } from '../dataModels/models/IPackage';
+import { IAccessTemplate, IAppUser, IMyAccess } from '../dataModels/models/IAppUser';
+import { allPages } from '../../services/access/access-rules';
+import { EventMessageKind, ICampaign, IMessage, IMessageSettings } from '../dataModels/models/IMessage';
+import { campaignTexts, dueMessages, eventMessage, startSettings, updateMessages } from '../../services/messages/message-rules';
 
 /** A day relative to today, so the sample data never gets old. */
 const daysFromToday = (days: number): string => toDay(addDays(new Date(), days));
 
 /** More members for the dashboard: id, name, gender, city, package, day it started and how many days it runs. */
 const moreUsers = ([
-  [4, 'Kiran', 'M', 'Pune', 1, -27, 30],
-  [5, 'Neha', 'F', 'Pune', 1, -17, 30],
+  [4, 'Kiran', 'M', 'Pune', 1, -27, 30, { dateOfBirth: '1998' + daysFromToday(0).slice(4) }],
+  [5, 'Neha', 'F', 'Pune', 1, -17, 30, { dateOfBirth: '1999' + daysFromToday(3).slice(4) }],
   [6, 'Arjun', 'M', 'Mumbai', 2, -64, 90],
   [7, 'Divya', 'F', 'Nagpur', 2, -40, 90, { remainingAmount: 1000, remaingAmtPayDate: daysFromToday(3) }],
   [8, 'Imran', 'M', 'Pune', 3, -200, 365],
   [9, 'Sara', 'F', 'Mumbai', 3, -90, 372, { freezeFrom: daysFromToday(-2), freezeTo: daysFromToday(4), freezeReason: 'Travel' }],
   [10, 'Vikram', 'M', 'Nashik', 1, 3, 30],
-  [11, 'Pooja', 'F', 'Pune', 1, -45, 30],
+  [11, 'Pooja', 'F', 'Pune', 1, -45, 30, { messagesOk: false }],
   [12, 'Rahul', 'M', 'Nagpur', 2, -220, 90],
   [13, 'Fatima', 'F', 'Mumbai', 3, -640, 365],
   [14, 'Joseph', 'M', 'Pune', 2, -80, 71, { cancelledOn: daysFromToday(-10), cancelReason: 'Moving away' }],
@@ -61,7 +72,7 @@ const defaultUsers = [
     packageId: 3, remainingAmount: 5000, remaingAmtPayDate: '2027-01-15'
   },
   ...moreUsers,
-];
+].map(user => ({ messagesOk: true, ...user }));
 
 const defaultPackages: IPackage[] = [
   { id: 1, package: 'Gym', duration: 1, months: '1 Month', fee: 1000, isActive: 1 },
@@ -284,18 +295,175 @@ const defaultMeasurements: IMeasurement[] = [
   ...sampleProgress(8, 40, 5, [68, 16, 96, 80, 93, 32, 53], [72.5, 15.2, 100, 81, 95, 34.5, 56]),
 ].map((m, i) => ({ ...m, measurementId: i + 1 }));
 
-// Members, payments, packages, enquiries, visits, classes, class bookings, training plans, exercises, workouts, diets and measurements are kept in the browser, so changes survive a reload.
+/** What the gym paid in this month and the 14 before it, without the salaries. */
+const defaultExpenses: IExpense[] = Array.from({ length: 15 }, (_, i) => 14 - i).flatMap(ago => {
+  const now = new Date();
+  const month = new Date(now.getFullYear(), now.getMonth() - ago, 1);
+  const row = (day: number, category: string, amount: number, paidTo: string, method: IExpense['method'], note = '') =>
+    ({ expenseId: 0, date: toDay(new Date(month.getFullYear(), month.getMonth(), day)), category, amount, paidTo, method, billNo: '', note });
+  const summer = [3, 4, 5].includes(month.getMonth()) ? 4200 : 0;
+  return [
+    row(1, 'Rent', 45000, 'Building Owner', 'Bank Transfer'),
+    row(5, 'Internet and phone', 1499, 'Sample Telecom', 'UPI'),
+    row(10, 'Electricity and water', 9200 + summer + ago * 137 % 1900, 'City Power', 'UPI'),
+    row(26, 'Cleaning', 4500, 'Clean Team', 'Cash'),
+    ...(ago % 3 === 0 ? [row(15, 'Marketing', 3500 + ago * 100, 'Print Shop', 'Card', 'Leaflets and banner')] : []),
+    ...(ago % 4 === 1 ? [row(18, 'Repairs', 2800 + ago * 150, 'Fix It Service', 'Cash', 'Treadmill belt')] : []),
+    ...(ago === 6 ? [row(20, 'Equipment', 38500, 'Sample Fitness Store', 'Card', 'Dumbbell set and rack')] : []),
+  ];
+}).filter(e => e.date <= daysFromToday(0)).map((e, i) => ({ ...e, expenseId: i + 1, billNo: `B-${String(i + 1).padStart(3, '0')}` }));
+
+const staffMember = (staffId: number, name: string, role: string, joined: number, salary: number, shifts: [number[], string, string][], left: number | null = null): IStaff => ({
+  staffId, name, role, contactNumber: 9000000100 + staffId, email: `${name.toLowerCase().replace(/ /g, '.')}@example.com`, address: `${staffId} Sample Street, Pune`,
+  emergencyContact: '', joinedOn: daysFromToday(joined), leftOn: left === null ? null : daysFromToday(left), salary, sessionPay: role === 'Trainer' ? 300 : null, note: '',
+  shifts: shifts.map(([days, start, end]) => ({ days, start, end }))
+});
+const defaultStaff: IStaff[] = [
+  staffMember(1, 'Coach Sam', 'Trainer', -700, 28000, [[[1, 2, 3, 4, 5, 6], '06:30', '11:00'], [[1, 2, 3, 4, 5], '15:30', '20:00']]),
+  staffMember(2, 'Coach Priya', 'Trainer', -520, 24000, [[[1, 3, 5], '06:30', '12:00'], [[7], '16:00', '19:00']]),
+  staffMember(3, 'Coach Rhea', 'Trainer', -260, 22000, [[[2, 4, 6], '10:30', '20:00']]),
+  staffMember(4, 'Nisha Sample', 'Front desk', -400, 18000, [[[1, 2, 3, 4, 5, 6], '06:00', '14:00']]),
+  staffMember(5, 'Farhan Sample', 'Front desk', -150, 18000, [[[1, 2, 3, 4, 5, 6], '14:00', '22:00']]),
+  staffMember(6, 'Lata Sample', 'Cleaner', -610, 12000, [[[1, 2, 3, 4, 5, 6, 7], '13:00', '16:00']]),
+  staffMember(7, 'Mohan Sample', 'Security', -330, 15000, [[[1, 2, 3, 4, 5, 6], '22:00', '06:00']]),
+  staffMember(8, 'Vikas Sample', 'Front desk', -800, 17000, [[[1, 2, 3, 4, 5, 6], '14:00', '22:00']], -151),
+];
+
+const defaultStaffLeaves: IStaffLeave[] = [
+  { leaveId: 1, staffId: 2, kind: 'Sick leave', from: daysFromToday(-13), to: daysFromToday(-10), reason: 'Fever', status: 'Approved' },
+  { leaveId: 2, staffId: 5, kind: 'Casual leave', from: daysFromToday(6), to: daysFromToday(8), reason: 'Family wedding', status: 'Requested' },
+  { leaveId: 3, staffId: 6, kind: 'Unpaid leave', from: daysFromToday(-30), to: daysFromToday(-29), reason: '', status: 'Refused' },
+];
+/** The last 75 days by the shifts, some late or absent. Yesterday one is missing, and today only one came so far. */
+const defaultStaffMarks: IStaffMark[] = defaultStaff.flatMap(staff => Array.from({ length: 76 }, (_, i) => 75 - i).flatMap((ago): IStaffMark[] => {
+  const date = addDays(new Date(), -ago);
+  const day = toDay(date);
+  const shifts = staff.shifts.filter(s => s.days.includes(date.getDay() || 7));
+  const away = defaultStaffLeaves.some(l => l.staffId === staff.staffId && l.status === 'Approved' && l.from <= day && l.to >= day);
+  if (!shifts.length || away || day < staff.joinedOn || (staff.leftOn && day > staff.leftOn) || (ago === 1 && staff.staffId === 6) || (ago === 0 && staff.staffId !== 4)) {
+    return [];
+  }
+  const luck = (staff.staffId * 17 + ago * 7) % 41;
+  const plus = (time: string, minutes: number) => {
+    const total = (Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + minutes + 1440) % 1440;
+    return [Math.floor(total / 60), total % 60].map(n => String(n).padStart(2, '0')).join(':');
+  };
+  const checkIn = plus(shifts[0].start, luck === 5 || luck === 20 ? 25 : luck % 9 - 4);
+  return [luck === 11 ? { staffId: staff.staffId, date: day, status: 'Absent', checkIn: null, checkOut: null }
+    : luck === 30 ? { staffId: staff.staffId, date: day, status: 'Half day', checkIn, checkOut: plus(checkIn, 180) }
+    : { staffId: staff.staffId, date: day, status: 'Present', checkIn, checkOut: ago ? plus(shifts[shifts.length - 1].end, luck % 7) : null }];
+}));
+
+/** The salaries of the 14 months before this one, each paid on the 3rd of the next month. Worked out when they are first needed. */
+let defaultSalaries: ISalary[] | undefined;
+const sampleSalaries = (): ISalary[] => defaultSalaries ??= Array.from({ length: 14 }, (_, i) => 14 - i).flatMap(ago => {
+  const now = new Date();
+  const month = new Date(now.getFullYear(), now.getMonth() - ago, 1);
+  const paidOn = toDay(new Date(month.getFullYear(), month.getMonth() + 1, 3));
+  return paidOn > toDay(now) ? [] : defaultStaff.flatMap((staff): Omit<ISalary, 'salaryId'>[] => {
+    const { monthly, workDays, cutDays, cut, sessions, sessionAmount, due } = salaryCount(staff, month, defaultStaffMarks, defaultStaffLeaves, defaultPtPlans);
+    return due <= 0 ? [] : [{
+      staffId: staff.staffId, staffName: staff.name, role: staff.role, month: toDay(month).slice(0, 7), monthly, workDays, cutDays, cut, sessions, sessionAmount,
+      bonus: 0, deduction: 0, amount: due, paidOn, method: 'Bank Transfer', note: ''
+    }];
+  });
+}).map((salary, i) => ({ ...salary, salaryId: i + 1 }));
+const salaryExpense = (salary: ISalary, expenseId: number): IExpense => ({
+  expenseId, date: salary.paidOn, category: 'Salaries', amount: salary.amount, paidTo: salary.staffName, method: salary.method, billNo: '',
+  note: `Salary of ${fromDay(salary.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`, salaryId: salary.salaryId
+});
+
+const sampleProduct = (productId: number, name: string, category: string, price: number, cost: number | null, stock: number, lowStock: number, expires: number | null = null, active = true): IProduct =>
+  ({ productId, name, category, code: `P-${100 + productId}`, price, cost, stock, lowStock, expiresOn: expires === null ? null : daysFromToday(expires), active });
+const defaultProducts: IProduct[] = [
+  sampleProduct(1, 'Whey Protein 1 kg', 'Protein and supplements', 2499, 1950, 14, 5, 210),
+  sampleProduct(2, 'Creatine 250 g', 'Protein and supplements', 899, 640, 4, 5, 300),
+  sampleProduct(3, 'Pre-Workout 300 g', 'Protein and supplements', 1299, 930, 6, 3, 18),
+  sampleProduct(4, 'Protein Bar', 'Snacks', 90, 62, 48, 20, 75),
+  sampleProduct(5, 'Water Bottle 1 l', 'Drinks', 20, 11, 9, 24),
+  sampleProduct(6, 'Energy Drink 250 ml', 'Drinks', 60, 42, 36, 12, 120),
+  sampleProduct(7, 'Shaker 700 ml', 'Accessories', 299, 170, 0, 4),
+  sampleProduct(8, 'Gym Gloves', 'Accessories', 449, 260, 11, 4),
+  sampleProduct(9, 'Gym T-Shirt', 'Clothing', 599, null, 22, 6),
+  sampleProduct(10, 'Skipping Rope, old model', 'Accessories', 199, 90, 0, 0, null, false),
+];
+/** Two or three sales on each of the last 41 days. */
+const defaultSales: ISale[] = Array.from({ length: 41 }, (_, i) => 40 - i).flatMap(ago =>
+  ['08:20', '18:45', '20:10'].slice(0, ago % 3 ? 2 : 3).map((time, i): Omit<ISale, 'saleId' | 'receiptNo'> => {
+    const luck = ago * 5 + i * 7;
+    const items = [[4, 5, 6, 5, 4, 1, 5, 8, 4, 6, 3][luck % 11], ...(luck % 4 === 0 ? [[7, 2, 9][luck % 3]] : [])].map(id => {
+      const { productId, name, price, cost } = defaultProducts[id - 1];
+      return { productId, name, price, cost, quantity: price < 100 ? 1 + luck % 3 : 1 };
+    });
+    const user = luck % 3 ? defaultUsers[luck % defaultUsers.length] : null;
+    return {
+      soldAt: `${daysFromToday(-ago)}T${time}:00`, userId: user?.userId ?? null, memberName: user ? `${user.firstName} ${user.lastName}` : '', items, discount: 0,
+      amount: items.reduce((sum, item) => sum + item.price * item.quantity, 0), method: paymentMethods[luck % 3], cancelled: false
+    };
+  })).filter(s => s.soldAt <= toTime(new Date())).map((s, i) => ({ ...s, saleId: i + 1, receiptNo: `S-${String(i + 1).padStart(4, '0')}` }));
+
+/** Every product: a first stock, a delivery, the sales, and some pieces that broke. It ends at the stock of today. */
+const defaultStockChanges: IStockChange[] = defaultProducts.flatMap((p, i) => {
+  const row = (date: string, kind: string, quantity: number, note = '') => ({ productId: p.productId, date, kind, quantity, note });
+  const later = [
+    ...(p.stock ? [row(daysFromToday(-25), 'Received', Math.ceil(p.stock / 2))] : []),
+    ...(p.stock && i % 3 === 0 ? [row(daysFromToday(-9), 'Damaged or lost', -1, 'Broken packet')] : []),
+    ...defaultSales.flatMap(s => s.items.filter(item => item.productId === p.productId).map(item => row(s.soldAt.slice(0, 10), 'Sold', -item.quantity, s.receiptNo))),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  let stockAfter = 0;
+  return [row(daysFromToday(-70), 'Opening stock', p.stock - later.reduce((sum, c) => sum + c.quantity, 0)), ...later]
+    .map(c => ({ ...c, stockAfter: stockAfter += c.quantity }));
+}).map((c, i) => ({ ...c, changeId: i + 1 }));
+
+/** Festivals that move have the date of 2027. Local calendars can differ by a day. */
+const defaultCampaigns: ICampaign[] = ([
+  ['Offer', '20% off when you come back this month', daysFromToday(0), false, true, ['Inactive members']],
+  ['Event', 'the yoga morning', daysFromToday(5), false, true, ['Active members']],
+  ['Festival', 'New Year', '2027-01-01', true, true, ['Active members', 'Inactive members']],
+  ['Festival', 'Republic Day', '2027-01-26', true, false, ['Active members']],
+  ['Festival', 'Holi', '2027-03-23', false, false, ['Active members']],
+  ['Festival', 'Independence Day', '2027-08-15', true, false, ['Active members']],
+  ['Festival', 'Raksha Bandhan', '2027-08-17', false, false, ['Active members']],
+  ['Festival', 'Ganesh Chaturthi', '2027-09-04', false, false, ['Active members']],
+  ['Festival', 'Dussehra', '2027-10-09', false, false, ['Active members']],
+  ['Festival', 'Diwali', '2027-10-29', false, true, ['Active members', 'Inactive members']],
+  ['Festival', 'Christmas', '2027-12-25', true, false, ['Active members']],
+] as [ICampaign['kind'], string, string, boolean, boolean, ICampaign['audiences']][])
+  .map(([kind, title, sendOn, yearly, isOn, audiences], i) => ({ campaignId: i + 1, kind, title, text: campaignTexts[kind], channel: 'WhatsApp', audiences, sendOn, yearly, isOn }));
+
+/** What would have gone out in the last two weeks. */
+const defaultMessages = (): IMessage[] => Array.from({ length: 14 }, (_, i) => daysFromToday(i - 14))
+  .flatMap(day => dueMessages(defaultUsers as any, defaultPackages, startSettings(), [], day))
+  .map((message, i) => ({ ...message, messageId: i + 1, status: 'Sent', doneAt: `${message.day}T10:00:00` }));
+
+const defaultTemplates: IAccessTemplate[] = ([
+  ['Front desk', ['registration', 'allUsers', 'searchMembers', 'renewal', 'membershipChanges', 'enquiry', 'followUps', 'checkIn', 'attendanceHistory',
+    'classSchedule', 'classBookings', 'payments', 'pendingFees', 'printReceipt', 'sales', 'messages']],
+  ['Trainer', ['checkIn', 'classSchedule', 'classBookings', 'ptSessions', 'workoutPlans', 'dietPlans', 'bodyProgress']],
+  ['Accountant', ['payments', 'pendingFees', 'printReceipt', 'expenses', 'payroll', 'products', 'sales']],
+  ['Manager', allPages],
+] as [string, string[]][]).map(([name, pages], i) => ({ templateId: i + 1, name, pages }));
+const defaultAppUsers: IAppUser[] = ([
+  ['admin', 'Gym Owner', null, 0], ['nisha', 'Nisha Sample', 4, 1], ['sam', 'Coach Sam', 1, 2], ['vikas', 'Vikas Sample', 8, 1],
+] as [string, string, number | null, number][]).map(([userName, name, staffId, template], i) => ({
+  appUserId: i + 1, userName, name, staffId, isAdmin: !template, isActive: true, templateId: template || null, pages: defaultTemplates[template - 1]?.pages ?? []
+}));
+
+// Members, payments, packages, enquiries, visits, classes, class bookings, training plans, exercises, workouts, diets, measurements, expenses, salaries, products, sales, messages and staff are kept in the browser, so changes survive a reload.
 // To start again from the defaults, delete "mock-users", "mock-payments", "mock-packages", "mock-enquiries",
 // "mock-visits", "mock-classes", "mock-class-bookings", "mock-pt-plans",
-// "mock-exercises", "mock-workouts", "mock-workout-assignments", "mock-diets", "mock-diet-assignments"
-// and "mock-measurements" from localStorage.
+// "mock-exercises", "mock-workouts", "mock-workout-assignments", "mock-diets", "mock-diet-assignments",
+// "mock-measurements", "mock-expenses", "mock-salaries", "mock-products", "mock-stock-changes", "mock-sales", "mock-messages",
+// "mock-message-settings", "mock-campaigns", "mock-app-users", "mock-access-templates", "mock-hidden-pages", "mock-staff", "mock-staff-documents",
+// "mock-staff-marks" and "mock-staff-leaves" from localStorage.
 const read = <T>(key: string, defaults: T[]): T[] => {
   const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
   return saved ? JSON.parse(saved) : defaults;
 };
 const readPackages = () => read('mock-packages', defaultPackages);
 const writePackages = (list: IPackage[]) => localStorage.setItem('mock-packages', JSON.stringify(list));
-const readUsers = () => read<any>('mock-users', defaultUsers);
+// whatsAppOk, audience and a missing channel come from a day before text messages were added.
+const readUsers = () => read<any>('mock-users', defaultUsers).map(({ whatsAppOk, ...u }) => ({ ...u, messagesOk: u.messagesOk ?? whatsAppOk }));
 const readPayments = () => read('mock-payments', defaultPayments);
 const readEnquiries = () => read('mock-enquiries', defaultEnquiries);
 const writeEnquiries = (list: IEnquiry[]) => localStorage.setItem('mock-enquiries', JSON.stringify(list));
@@ -323,6 +491,65 @@ const readDietAssignments = () => read('mock-diet-assignments', defaultDietAssig
 const writeDietAssignments = (list: IDietAssignment[]) => localStorage.setItem('mock-diet-assignments', JSON.stringify(list));
 const readMeasurements = () => read('mock-measurements', defaultMeasurements);
 const writeMeasurements = (list: IMeasurement[]) => localStorage.setItem('mock-measurements', JSON.stringify(list));
+const readExpenses = () => read('mock-expenses', [...defaultExpenses, ...sampleSalaries().map(s => salaryExpense(s, 1000 + s.salaryId))]);
+const writeExpenses = (list: IExpense[]) => localStorage.setItem('mock-expenses', JSON.stringify(list));
+const readSalaries = () => read('mock-salaries', sampleSalaries());
+const writeSalaries = (list: ISalary[]) => localStorage.setItem('mock-salaries', JSON.stringify(list));
+const readProducts = () => read('mock-products', defaultProducts);
+const writeProducts = (list: IProduct[]) => localStorage.setItem('mock-products', JSON.stringify(list));
+const readStockChanges = () => read('mock-stock-changes', defaultStockChanges);
+const writeStockChanges = (list: IStockChange[]) => localStorage.setItem('mock-stock-changes', JSON.stringify(list));
+const readSales = () => read('mock-sales', defaultSales);
+const writeSales = (list: ISale[]) => localStorage.setItem('mock-sales', JSON.stringify(list));
+/** Changes the stock of a product and writes it in the history. */
+const addStockChange = (productId: number, quantity: number, kind: string, date: string, note: string, change: Partial<IProduct> = {}) => {
+  const product = readProducts().find(p => p.productId === productId);
+  if (!product) {
+    return;
+  }
+  const stockAfter = product.stock + quantity;
+  const history = readStockChanges();
+  writeStockChanges([...history, { changeId: Math.max(0, ...history.map(c => c.changeId)) + 1, productId, date, kind, quantity, stockAfter, note }]);
+  writeProducts(readProducts().map(p => p.productId === productId ? { ...p, ...change, stock: stockAfter } : p));
+};
+const readCampaigns = (): ICampaign[] => read<any>('mock-campaigns', defaultCampaigns).map(({ audience, ...c }) => ({
+  channel: 'WhatsApp', ...c,
+  audiences: c.audiences ?? (audience === 'Former members' ? ['Inactive members'] : audience === 'All members' ? ['Active members', 'Inactive members'] : ['Active members'])
+}));
+const writeCampaigns = (list: ICampaign[]) => localStorage.setItem('mock-campaigns', JSON.stringify(list));
+/** Kept as a list of one. */
+const readMessageSettings = (): IMessageSettings => ({ ...startSettings(), ...read('mock-message-settings', [startSettings()])[0] });
+const writeMessages = (list: IMessage[]) => localStorage.setItem('mock-messages', JSON.stringify(list));
+/** With everything that is due by now. */
+const readMessages = (): IMessage[] => updateMessages(read('mock-messages', defaultMessages()).map(m => ({ ...m, channel: m.channel ?? 'WhatsApp' })), readMessageSettings(), toTime(new Date()),
+  day => dueMessages(readUsers(), readPackages(), readMessageSettings(), readCampaigns(), day));
+/** The message with the receipt, after a registration, renewal or payment. */
+const addEventMessage = (kind: EventMessageKind, userId: number, payment: IPayment | null) => {
+  const message = eventMessage(kind, readUsers().find(u => u.userId === userId), payment, readPackages(), readMessageSettings(), daysFromToday(0));
+  if (message) {
+    const list = readMessages();
+    writeMessages([...list, { ...message, messageId: Math.max(0, ...list.map(m => m.messageId)) + 1, status: 'To send', doneAt: null }]);
+  }
+};
+const readAppUsers = () => read('mock-app-users', defaultAppUsers);
+const writeAppUsers = (list: IAppUser[]) => localStorage.setItem('mock-app-users', JSON.stringify(list));
+const readTemplates = () => read('mock-access-templates', defaultTemplates);
+const writeTemplates = (list: IAccessTemplate[]) => localStorage.setItem('mock-access-templates', JSON.stringify(list));
+const findAppUser = (userName: string) => readAppUsers().find(u => u.userName.toLowerCase() === userName.trim().toLowerCase());
+/** The password is never kept here, so the sample login does not check it. */
+const withoutPassword = (body: object): any => {
+  const { password, ...user } = camelCase(body);
+  return user;
+};
+const readStaff = () => read('mock-staff', defaultStaff);
+const writeStaff = (list: IStaff[]) => localStorage.setItem('mock-staff', JSON.stringify(list));
+/** With the files. The browser has room for a few only, then adding one fails. */
+const readStaffDocuments = () => read('mock-staff-documents', [] as (IStaffDocument & { content: string })[]);
+const writeStaffDocuments = (list: (IStaffDocument & { content: string })[]) => localStorage.setItem('mock-staff-documents', JSON.stringify(list));
+const readStaffMarks = () => read('mock-staff-marks', defaultStaffMarks);
+const writeStaffMarks = (list: IStaffMark[]) => localStorage.setItem('mock-staff-marks', JSON.stringify(list));
+const readStaffLeaves = () => read('mock-staff-leaves', defaultStaffLeaves);
+const writeStaffLeaves = (list: IStaffLeave[]) => localStorage.setItem('mock-staff-leaves', JSON.stringify(list));
 const updateEnquiry = (id: number, change: (enquiry: IEnquiry) => object) =>
   writeEnquiries(readEnquiries().map(e => e.enquiryId === id ? { ...e, ...change(e) } : e));
 const updateUser = (userId: number, change: (user: any) => object) =>
@@ -363,9 +590,58 @@ const camelCaseAll = (value: any): any => Array.isArray(value) ? value.map(camel
  * `id` is the number at the end of the address, if there is one. `call` is the whole "METHOD path?query".
  */
 const mocks: Record<string, (body: any, id: number, call: string) => unknown> = {
-  'POST api/Authenticate/login': body => ({
-    user: { userName: JSON.parse(body).Username }, token: 'mock-token', refresh_Token: 'mock-refresh-token'
-  }),
+  'POST api/Authenticate/login': body => {
+    const userName = JSON.parse(body).Username;
+    return findAppUser(userName)?.isActive === false ? null
+      : { user: { userName }, token: 'mock-token', refresh_Token: 'mock-refresh-token' };
+  },
+  'GET api/AppUser/Me': (): IMyAccess => {
+    const userName = decodeURIComponent(document.cookie.match(/(?:^|; )user=([^;]*)/)?.[1] ?? '');
+    const user = findAppUser(userName);
+    if (user && !user.isActive) {
+      return { userName, name: user.name, isAdmin: false, pages: [], hiddenPages: [] };
+    }
+    // Any other name is the admin, so that nobody is locked out of the sample data.
+    return { userName, name: user?.name ?? userName, isAdmin: user?.isAdmin ?? true, pages: user?.pages ?? [], hiddenPages: read<string>('mock-hidden-pages', []) };
+  },
+  'GET api/AppUser': () => readAppUsers(),
+  'POST api/AppUser': body => {
+    const list = readAppUsers();
+    writeAppUsers([...list, { ...withoutPassword(body), appUserId: Math.max(0, ...list.map(u => u.appUserId)) + 1 }]);
+    return null;
+  },
+  'PUT api/AppUser/': (body, id) => {
+    writeAppUsers(readAppUsers().map(u => u.appUserId === id ? withoutPassword(body) : u));
+    return null;
+  },
+  'DELETE api/AppUser/': (_, id) => {
+    writeAppUsers(readAppUsers().filter(u => u.appUserId !== id));
+    return null;
+  },
+  'GET api/AccessTemplate': () => readTemplates(),
+  'POST api/AccessTemplate': body => {
+    const list = readTemplates();
+    const added = { templateId: Math.max(0, ...list.map(t => t.templateId)) + 1, name: body.Name, pages: body.Pages };
+    writeTemplates([...list, added]);
+    return added;
+  },
+  'PUT api/AccessTemplate/': (body, id) => {
+    const changed = { templateId: id, name: body.Name, pages: body.Pages };
+    writeTemplates(readTemplates().map(t => t.templateId === id ? changed : t));
+    if (body.UpdateUsers) {
+      writeAppUsers(readAppUsers().map(u => u.templateId === id && !u.isAdmin ? { ...u, pages: body.Pages } : u));
+    }
+    return changed;
+  },
+  'DELETE api/AccessTemplate/': (_, id) => {
+    writeTemplates(readTemplates().filter(t => t.templateId !== id));
+    writeAppUsers(readAppUsers().map(u => u.templateId === id ? { ...u, templateId: null } : u));
+    return null;
+  },
+  'PUT api/MenuSettings': body => {
+    localStorage.setItem('mock-hidden-pages', JSON.stringify(body.HiddenPages));
+    return null;
+  },
   'GET api/ShowAllUsers': () => readUsers(),
   'GET api/UserRegistration/GetUserDropDowns': () =>
     readPackages().filter(p => p.isActive).map(p => ({ ...p, packageType: p.id })),
@@ -373,7 +649,8 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
     const list = readUsers();
     const added: any = { ...camelCase(body), userId: Math.max(0, ...list.map(u => u.userId)) + 1 };
     localStorage.setItem('mock-users', JSON.stringify([...list, added]));
-    addPayment(added, { amount: body.Fees - body.RemainingAmount, method: body.PaymentMethod, purpose: 'Registration' });
+    const payment = addPayment(added, { amount: body.Fees - body.RemainingAmount, method: body.PaymentMethod, purpose: 'Registration' });
+    addEventMessage('Welcome', added.userId, payment);
     return added;
   },
   'GET api/UserRenewal': () => readUsers()[0],
@@ -391,8 +668,9 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
       remainingAmount: renewal.RemainingAmount,
       remaingAmtPayDate: renewal.RemaingAmtPayDate,
     })));
-    addPayment(readUsers().find(u => u.userId === renewal.UserId),
+    const payment = addPayment(readUsers().find(u => u.userId === renewal.UserId),
       { amount: renewal.PaidAmount, method: renewal.PaymentMethod, purpose: 'Renewal' });
+    addEventMessage('Renewed', renewal.UserId, payment);
     return renewal;
   },
   'POST api/Membership/Freeze': body => {
@@ -424,8 +702,10 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
     localStorage.setItem('mock-users', JSON.stringify(readUsers().map(u => u.userId !== paid.UserId ? u : {
       ...u, remainingAmount: u.remainingAmount - paid.Amount, remaingAmtPayDate: paid.RemaingAmtPayDate
     })));
-    return addPayment(readUsers().find(u => u.userId === paid.UserId),
+    const payment = addPayment(readUsers().find(u => u.userId === paid.UserId),
       { amount: paid.Amount, method: paid.Method, purpose: 'Pending Fees', note: paid.Note, date: paid.Date });
+    addEventMessage('Payment', paid.UserId, payment);
+    return payment;
   },
   'GET api/Enquiry': () => readEnquiries(),
   'POST api/Enquiry/FollowUp': body => {
@@ -453,6 +733,160 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
   'PUT api/Enquiry/': (body, id) => {
     updateEnquiry(id, () => camelCase(body));
     return body;
+  },
+  'GET api/StaffDocument/': (_, id) => ({ content: readStaffDocuments().find(d => d.documentId === id)!.content }),
+  'GET api/StaffDocument': (_body, _id, call) => {
+    const staffId = Number(new URLSearchParams(call.split('?')[1]).get('staffId'));
+    return readStaffDocuments().filter(d => d.staffId === staffId).map(({ content, ...rest }) => rest);
+  },
+  'POST api/StaffDocument': body => {
+    const list = readStaffDocuments();
+    const added: any = { ...camelCase(body), documentId: Math.max(0, ...list.map(d => d.documentId)) + 1 };
+    writeStaffDocuments([...list, added]);
+    return { documentId: added.documentId };
+  },
+  'DELETE api/StaffDocument/': (_, id) => {
+    writeStaffDocuments(readStaffDocuments().filter(d => d.documentId !== id));
+    return null;
+  },
+  'GET api/StaffAttendance': (_body, _id, call) => {
+    const query = new URLSearchParams(call.split('?')[1]);
+    return readStaffMarks().filter(m => m.date >= query.get('from')! && m.date <= query.get('to')!);
+  },
+  'PUT api/StaffAttendance': body => {
+    const mark = camelCase(body) as any;
+    writeStaffMarks([...readStaffMarks().filter(m => m.staffId !== mark.staffId || m.date !== mark.date), mark]);
+    return mark;
+  },
+  'DELETE api/StaffAttendance': (_body, _id, call) => {
+    const query = new URLSearchParams(call.split('?')[1]);
+    writeStaffMarks(readStaffMarks().filter(m => m.staffId !== Number(query.get('staffId')) || m.date !== query.get('date')));
+    return null;
+  },
+  'GET api/StaffLeave': () => readStaffLeaves(),
+  'POST api/StaffLeave': body => {
+    const list = readStaffLeaves();
+    const added: any = { ...camelCase(body), leaveId: Math.max(0, ...list.map(l => l.leaveId)) + 1 };
+    writeStaffLeaves([...list, added]);
+    return added;
+  },
+  'PUT api/StaffLeave/': (body, id) => {
+    writeStaffLeaves(readStaffLeaves().map(l => l.leaveId === id ? camelCase(body) as any : l));
+    return body;
+  },
+  'DELETE api/StaffLeave/': (_, id) => {
+    writeStaffLeaves(readStaffLeaves().filter(l => l.leaveId !== id));
+    return null;
+  },
+  'GET api/Staff': () => readStaff(),
+  'POST api/Staff': body => {
+    const list = readStaff();
+    const added = { ...camelCaseAll(body), staffId: Math.max(0, ...list.map(s => s.staffId)) + 1 };
+    writeStaff([...list, added]);
+    return added;
+  },
+  'PUT api/Staff/': (body, id) => {
+    writeStaff(readStaff().map(s => s.staffId === id ? camelCaseAll(body) : s));
+    return body;
+  },
+  'DELETE api/Staff/': (_, id) => {
+    writeStaff(readStaff().filter(s => s.staffId !== id));
+    writeStaffDocuments(readStaffDocuments().filter(d => d.staffId !== id));
+    return null;
+  },
+  'GET api/Sale/': (_, id) => readSales().find(s => s.saleId === id) ?? null,
+  'GET api/Sale': (_body, _id, call) => {
+    const query = new URLSearchParams(call.split('?')[1]);
+    return readSales().filter(s => s.soldAt.slice(0, 10) >= query.get('from')! && s.soldAt.slice(0, 10) <= query.get('to')!);
+  },
+  'POST api/Sale': body => {
+    const list = readSales();
+    const saleId = Math.max(0, ...list.map(s => s.saleId)) + 1;
+    const added: ISale = { ...camelCaseAll(body), saleId, receiptNo: `S-${String(saleId).padStart(4, '0')}`, cancelled: false };
+    added.items = added.items.map(item => ({ ...item, cost: readProducts().find(p => p.productId === item.productId)?.cost ?? null }));
+    writeSales([...list, added]);
+    added.items.forEach(item => addStockChange(item.productId, -item.quantity, 'Sold', added.soldAt.slice(0, 10), added.receiptNo));
+    return added;
+  },
+  'PUT api/Sale/Cancel/': (_, id) => {
+    const sale = readSales().find(s => s.saleId === id)!;
+    if (!sale.cancelled) {
+      writeSales(readSales().map(s => s.saleId === id ? { ...s, cancelled: true } : s));
+      sale.items.forEach(item => addStockChange(item.productId, item.quantity, 'Sale cancelled', daysFromToday(0), sale.receiptNo));
+    }
+    return null;
+  },
+  'GET api/ProductStock': (_body, _id, call) => {
+    const productId = Number(new URLSearchParams(call.split('?')[1]).get('productId'));
+    return readStockChanges().filter(c => c.productId === productId);
+  },
+  'POST api/ProductStock': body => {
+    const product = readProducts().find(p => p.productId === body.ProductId)!;
+    const quantity = body.Kind === 'Counted' ? body.Quantity - product.stock : body.Kind === 'Received' ? body.Quantity : -body.Quantity;
+    const cost = body.TotalCost === null ? {} : { cost: Math.round(body.TotalCost / body.Quantity * 100) / 100 };
+    addStockChange(body.ProductId, quantity, body.Kind, body.Date, [body.Supplier, body.Note].filter(Boolean).join(', '), cost);
+    if (body.ExpenseMethod) {
+      const expenses = readExpenses();
+      writeExpenses([...expenses, {
+        expenseId: Math.max(0, ...expenses.map(e => e.expenseId)) + 1, date: body.Date, category: 'Products for sale', amount: body.TotalCost,
+        paidTo: body.Supplier, method: body.ExpenseMethod, billNo: '', note: `${body.Quantity} × ${product.name}`
+      }]);
+    }
+    return null;
+  },
+  'GET api/Product': () => readProducts(),
+  'POST api/Product': body => {
+    const list = readProducts();
+    const { openingStock, ...product } = camelCase(body) as any;
+    const productId = Math.max(0, ...list.map(p => p.productId)) + 1;
+    writeProducts([...list, { ...product, productId, stock: 0 }]);
+    if (openingStock) {
+      addStockChange(productId, openingStock, 'Opening stock', daysFromToday(0), '');
+    }
+    return { productId };
+  },
+  'PUT api/Product/': (body, id) => {
+    const { openingStock, ...product } = camelCase(body) as any;
+    writeProducts(readProducts().map(p => p.productId === id ? { ...product, stock: p.stock } : p));
+    return null;
+  },
+  'DELETE api/Product/': (_, id) => {
+    writeProducts(readProducts().filter(p => p.productId !== id));
+    writeStockChanges(readStockChanges().filter(c => c.productId !== id));
+    return null;
+  },
+  'GET api/Salary/': (_, id) => readSalaries().find(s => s.salaryId === id) ?? null,
+  'GET api/Salary': (_body, _id, call) => readSalaries().filter(s => s.month === new URLSearchParams(call.split('?')[1]).get('month')),
+  'POST api/Salary': body => {
+    const list = readSalaries();
+    const added: any = { ...camelCase(body), salaryId: Math.max(0, ...list.map(s => s.salaryId)) + 1 };
+    const expenses = readExpenses();
+    writeSalaries([...list, added]);
+    writeExpenses([...expenses, salaryExpense(added, Math.max(0, ...expenses.map(e => e.expenseId)) + 1)]);
+    return added;
+  },
+  'DELETE api/Salary/': (_, id) => {
+    writeExpenses(readExpenses().filter(e => e.salaryId !== id));
+    writeSalaries(readSalaries().filter(s => s.salaryId !== id));
+    return null;
+  },
+  'GET api/Expense': (_body, _id, call) => {
+    const query = new URLSearchParams(call.split('?')[1]);
+    return readExpenses().filter(e => e.date >= query.get('from')! && e.date <= query.get('to')!);
+  },
+  'POST api/Expense': body => {
+    const list = readExpenses();
+    const added: any = { ...camelCase(body), expenseId: Math.max(0, ...list.map(e => e.expenseId)) + 1 };
+    writeExpenses([...list, added]);
+    return added;
+  },
+  'PUT api/Expense/': (body, id) => {
+    writeExpenses(readExpenses().map(e => e.expenseId === id ? camelCase(body) as any : e));
+    return body;
+  },
+  'DELETE api/Expense/': (_, id) => {
+    writeExpenses(readExpenses().filter(e => e.expenseId !== id));
+    return null;
   },
   'GET api/Measurement': (_body, _id, call) => {
     const userId = Number(new URLSearchParams(call.split('?')[1]).get('userId'));
@@ -642,6 +1076,40 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
   },
   'DELETE api/Package/': (_, id) => {
     writePackages(readPackages().filter(p => p.id !== id));
+    return null;
+  },
+  'GET api/MessageSettings': () => readMessageSettings(),
+  'PUT api/MessageSettings': body => {
+    localStorage.setItem('mock-message-settings', JSON.stringify([camelCaseAll(body)]));
+    return null;
+  },
+  'PUT api/MessageConsent/': (body, id) => {
+    updateUser(id, () => ({ messagesOk: body.Agreed }));
+    return null;
+  },
+  'GET api/Message': () => {
+    const list = readMessages();
+    writeMessages(list);
+    return list;
+  },
+  'PUT api/Message/Status': body => {
+    writeMessages(readMessages().map(m => body.MessageIds.includes(m.messageId)
+      ? { ...m, channel: body.Channel ?? m.channel, status: body.Status, doneAt: body.Status === 'To send' ? null : toTime(new Date()) } : m));
+    return null;
+  },
+  'GET api/Campaign': () => readCampaigns(),
+  'POST api/Campaign': body => {
+    const list = readCampaigns();
+    const added: any = { ...camelCase(body), campaignId: Math.max(0, ...list.map(c => c.campaignId)) + 1 };
+    writeCampaigns([...list, added]);
+    return added;
+  },
+  'PUT api/Campaign/': (body, id) => {
+    writeCampaigns(readCampaigns().map(c => c.campaignId === id ? camelCase(body) as any : c));
+    return null;
+  },
+  'DELETE api/Campaign/': (_, id) => {
+    writeCampaigns(readCampaigns().filter(c => c.campaignId !== id));
     return null;
   },
   'GET api/Master/GetAllMasters': () => ({ response: [] }),

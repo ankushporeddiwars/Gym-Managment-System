@@ -1,0 +1,67 @@
+<div class="headerTitle">Messages</div>
+@if (settings(); as s) {
+<p class="msg">
+    @if (s.mode === 'By hand') { Messages are prepared for you. "Send" opens WhatsApp or your text messages with the text ready, and you press send there. }
+    @else if (isSample) { <b>Sample data: nothing is really sent.</b> Your server must be connected to WhatsApp Business or an SMS service first. }
+    @else { Messages go out by themselves, the daily ones at {{ s.sendAt }}. }
+    <a routerLink="/main/reminders">Change what is sent</a>
+</p>
+}
+<fieldset class="choices part">
+    <legend class="visually-hidden">Show</legend>
+    <label><input type="radio" name="part" [checked]="part() === 'Open'" (change)="show('Open')"><span>To send {{ open().length || '' }}</span></label>
+    <label><input type="radio" name="part" [checked]="part() === 'Done'" (change)="show('Done')"><span>History</span></label>
+</fieldset>
+<section class="sheet">
+    @if (failed()) {
+    <p class="msg">The messages could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button></p>
+    } @else if (!messages().length && loading()) {
+    <p class="msg">Loading…</p>
+    } @else if (!kinds().length) {
+    <p class="msg">{{ part() === 'Open' ? 'All done. There is nothing to send.' : 'Nothing was sent yet.' }}</p>
+    } @else {
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search name or phone" aria-label="Search the messages" [value]="search()" (input)="search.set(box.value)" />
+        @if (part() === 'Open' && shown().length > 1) {
+        <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="skipShown()">Skip these {{ shown().length }}</button>
+        }
+    </div>
+    @if (kinds().length > 1) {
+    <fieldset class="choices pills">
+        <legend class="visually-hidden">Kind of message</legend>
+        <label><input type="radio" name="kind" [checked]="!kind()" (change)="kind.set(null)"><span>All</span></label>
+        @for (name of kinds(); track name) {
+        <label><input type="radio" name="kind" [checked]="kind() === name" (change)="kind.set(name)"><span>{{ name }}</span></label>
+        }
+    </fieldset>
+    }
+    <ul>
+        @for (m of shown(); track m.messageId) {
+        <li>
+            <div class="who">
+                <b>{{ m.memberName }}</b>
+                <small>{{ m.kind }}, {{ m.day === today ? 'today' : (m.day | date:'dd/MM/yyyy') }}</small>
+                <small>{{ m.channel }}</small>
+            </div>
+            <details>
+                <summary>{{ m.text }}</summary>
+                <p>{{ m.text }}</p>
+            </details>
+            <div class="buttons">
+                @if (m.status === 'To send') {
+                <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" [href]="link(m)" [attr.aria-label]="'Send to ' + m.memberName" (click)="mark([m], 'Sent')">Send</a>
+                } @else {
+                <span class="badge {{ badge[m.status] }}" [title]="m.error ?? ''">{{ m.status === 'Waiting' ? 'Goes out at ' + settings()?.sendAt : m.status }}</span>
+                }
+                @if (part() === 'Open') {
+                <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" [attr.aria-label]="'Skip the message to ' + m.memberName" (click)="mark([m], 'Skipped')">Skip</button>
+                } @else if (settings()?.mode === 'By hand' || m.status !== 'Sent') {
+                <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" [attr.aria-label]="'Put the message to ' + m.memberName + ' back'" (click)="mark([m], 'To send')">Put back</button>
+                }
+            </div>
+            @if (m.status === 'Failed' && m.error) { <div class="field-error">{{ m.error }}</div> }
+        </li>
+        } @empty { <li class="msg">No message matches your search.</li> }
+    </ul>
+    }
+</section>

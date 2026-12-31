@@ -51,7 +51,7 @@ export class MemberTableComponent implements AfterViewInit {
         : column === 'package' ? this.packageName(member)
           : column === 'status' ? memberStatus(member)
             : member[column as keyof IUsers] ?? '';
-      return typeof value === 'string' ? value.toLowerCase() : value;
+      return typeof value === 'string' ? value.toLowerCase() : Number(value);
     };
   }
 

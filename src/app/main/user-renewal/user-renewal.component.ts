@@ -11,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { ToastrService } from 'ngx-toastr';
 import { finalize, map } from 'rxjs';
 import { UserRenewalService } from '../../../services/Renewal/user-renewal.service';
+import { MessageOffer } from '../../../services/messages/message-offer';
 import { MemberList } from '../../../services/members/member-list';
 import { dayOf, matchesText, memberStatus } from '../../../services/members/member-status';
 import { fromDay, membershipEnd, renewalStart, toDateOnly } from '../../../services/members/membership-dates';
@@ -37,6 +38,7 @@ export class UserRenewalComponent implements OnInit {
   readonly list = inject(MemberList);
   private readonly renewalService = inject(UserRenewalService);
   private readonly toastr = inject(ToastrService);
+  private readonly messageOffer = inject(MessageOffer);
   private readonly router = inject(Router);
 
   readonly userId = toSignal(inject(ActivatedRoute).paramMap.pipe(map(params => params.get('userId'))));
@@ -137,6 +139,7 @@ export class UserRenewalComponent implements OnInit {
       next: () => {
         this.toastr.success(`${member.firstName} ${member.lastName} renewed`);
         this.router.navigate(['/main/renewal']);
+        this.messageOffer.show('Renewed', m => m.userId === member.userId);
       },
       error: () => this.toastr.error('The membership could not be renewed'),
     });

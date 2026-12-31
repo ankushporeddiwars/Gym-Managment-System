@@ -25,4 +25,6 @@ export interface IUsers {
     freezeReason?: string | null;
     cancelledOn?: string | null;
     cancelReason?: string | null;
+    /** The member agreed to get messages by WhatsApp or text message. */
+    messagesOk?: boolean;
 }

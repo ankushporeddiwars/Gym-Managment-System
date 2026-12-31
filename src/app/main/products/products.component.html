@@ -1,0 +1,49 @@
+<div class="headerTitle">Products &amp; Stock</div>
+@if (list.failed()) {
+<p class="msg sheet">The products could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<section class="sheet">
+    <div class="tools">
+        <fieldset class="choices">
+            <legend class="visually-hidden">Show</legend>
+            @for (item of parts(); track item.part) {
+            <label><input type="radio" name="part" [checked]="part() === item.part" (change)="part.set(item.part)"><span>{{ item.text }}</span></label>
+            }
+        </fieldset>
+        <a class="btn btn-primary ms-auto" routerLink="/main/products/new">Add product</a>
+    </div>
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search name or code" aria-label="Search the products" [value]="search()" (input)="search.set(box.value)" />
+        <select #kind class="form-control form-select" aria-label="Category" [value]="category()" (change)="category.set(kind.value)">
+            <option value="">All categories</option>
+            @for (name of categories(); track name) { <option [value]="name">{{ name }}</option> }
+        </select>
+        @if (shown().length) { <span class="msg">Stock bought for <b>{{ value() | currency:'INR':'symbol':'1.0-0' }}</b></span> }
+    </div>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>In stock</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.productId) {
+                <tr>
+                    <td><b><a [routerLink]="['/main/products', row.productId]">{{ row.name }}</a></b></td>
+                    <td>{{ row.category }}</td>
+                    <td>{{ row.price | currency:'INR':'symbol':'1.0-2' }}</td>
+                    <td>
+                        {{ row.stock }}
+                        @if (row.active) {
+                        @if (stockState(row); as state) { <span class="badge {{ state === 'Low stock' ? 'text-bg-warning' : 'text-bg-danger' }}">{{ state }}</span> }
+                        @if (expiryState(row); as state) { <span class="badge {{ state === 'Expired' ? 'text-bg-danger' : 'text-bg-warning' }}">{{ state === 'Expired' ? 'Expired' : 'Expires' }} {{ row.expiresOn | date:'dd/MM/yyyy' }}</span> }
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="4">{{ list.loading() ? 'Loading…' : search().trim() || category() ? 'No product matches.' : part() === 'Attention' ? 'Everything is in stock.' : part() === 'Old' ? 'Nothing here.' : 'No products yet. Add the first one.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+}

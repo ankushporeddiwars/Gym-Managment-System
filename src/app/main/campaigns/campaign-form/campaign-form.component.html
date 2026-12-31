@@ -1,0 +1,40 @@
+@let v = value();
+<form class="sheet" (submit)="$event.preventDefault(); save()" novalidate>
+    <h2>{{ v.campaignId ? 'Edit ' + campaign().title : 'New ' + v.kind.toLowerCase() }}</h2>
+    <div class="fields two">
+        <div>
+            <label for="title" class="matHeading">{{ v.kind === 'Festival' ? 'Festival' : 'What is it?' }} <strong>*</strong></label>
+            <input #title id="title" class="form-control" maxlength="100" autocomplete="off" [placeholder]="'e.g. ' + examples[v.kind]" [value]="v.title" (input)="set({ title: title.value })" />
+            @if (tried() && !v.title.trim()) { <div class="field-error">Enter a title.</div> }
+        </div>
+        <div>
+            <label for="sendOn" class="matHeading">Send on <strong>*</strong></label>
+            <input #day id="sendOn" type="date" class="form-control" [min]="v.yearly ? '' : today" [value]="v.sendOn" (change)="set({ sendOn: day.value })" />
+            @if (dateWrong()) { <div class="field-error">Choose today or a later day.</div> }
+        </div>
+        @if (v.kind === 'Festival') {
+        <label class="wide check"><input #yearly type="checkbox" class="form-check-input" [checked]="v.yearly" (change)="set({ yearly: yearly.checked })" />
+            Every year on the same date. Leave this off for festivals that move, such as Diwali.</label>
+        }
+        <fieldset>
+            <legend class="matHeading">Send to <strong>*</strong></legend>
+            @for (name of audiences; track name) {
+            <label class="check"><input #box type="checkbox" class="form-check-input" [checked]="v.audiences.includes(name)" (change)="choose(name, box.checked)" /> {{ name }} ({{ count(name) }})</label>
+            }
+            @if (!v.audiences.length) { <div class="field-error">Tick at least one group.</div> }
+        </fieldset>
+        <fieldset class="choices">
+            <legend class="matHeading">Send as</legend>
+            @for (name of channels; track name) {
+            <label><input type="radio" name="channel" [checked]="v.channel === name" (change)="set({ channel: name })"><span>{{ name }}</span></label>
+            }
+        </fieldset>
+        <p class="msg wide" aria-live="polite"><b>{{ reached() }}</b> {{ reached() === 1 ? 'member gets' : 'members get' }} it, as things are today.
+            @if (notAgreed()) { {{ notAgreed() }} did not agree to get messages. }</p>
+        <app-message-text class="wide" id="campaignText" [words]="words" [channel]="v.channel" [values]="{ title: v.title || examples[v.kind] }" [text]="v.text" (textChange)="set({ text: $event })" />
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ v.sendOn === today ? 'Save for today' : 'Save' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>

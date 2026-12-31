@@ -1,0 +1,47 @@
+.part {
+    margin-bottom: 1.2rem;
+}
+
+ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--gym-line);
+}
+
+.over > :first-child {
+    opacity: 0.7;
+}
+
+small {
+    display: block;
+    color: var(--gym-muted);
+}
+
+.buttons {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.switch {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 4.5rem;
+    min-height: 2.2rem;
+    cursor: pointer;
+
+    input {
+        margin: 0;
+    }
+}

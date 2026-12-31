@@ -1,0 +1,59 @@
+.top {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+
+    div {
+        flex: 1 1 14rem;
+    }
+
+    h2 {
+        margin: 0;
+        font: 700 1.4rem/1.2 var(--gym-font);
+    }
+
+    .badge {
+        margin-left: 0.6rem;
+    }
+}
+
+dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: 1rem 1.5rem;
+    margin: 0;
+}
+
+dt {
+    color: var(--gym-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.stock {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+small {
+    display: block;
+    color: var(--gym-muted);
+    white-space: normal;
+}
+
+@media (max-width: 640px) {
+    .table-box table tr > * {
+        padding-inline: 0.3rem;
+    }
+
+    .table-box table td:nth-child(2) {
+        white-space: normal;
+    }
+}

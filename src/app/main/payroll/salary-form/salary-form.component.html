@@ -1,0 +1,43 @@
+<form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>Salary of {{ row().name }}, {{ month() + '-01' | date:'MMMM yyyy' }}</h2>
+    <ul>
+        <li><span>Monthly salary</span><span>{{ count().monthly | currency:'INR':'symbol':'1.0-2' }}</span></li>
+        @if (count().cutDays) { <li><span>{{ count().cutDays }} of {{ count().workDays }} working days not paid<small>{{ row().reasons }}</small></span><span>–{{ count().cut | currency:'INR':'symbol':'1.0-0' }}</span></li> }
+        @if (count().sessionAmount) { <li><span>Personal training, {{ count().sessions }} {{ count().sessions === 1 ? 'session' : 'sessions' }}</span><span>{{ count().sessionAmount | currency:'INR':'symbol':'1.0-0' }}</span></li> }
+        <li aria-live="polite"><span>To pay</span><span>{{ total() | currency:'INR':'symbol':'1.0-2' }}</span></li>
+    </ul>
+    <div class="fields">
+        <div>
+            <label for="bonus" class="matHeading">Bonus (₹)</label>
+            <input id="bonus" type="number" min="0" step="0.01" class="form-control" formControlName="bonus" />
+            @if (isWrong('bonus')) { <div class="field-error">Enter an amount with two decimals at most, or nothing.</div> }
+        </div>
+        <div>
+            <label for="deduction" class="matHeading">Advance or other deduction (₹)</label>
+            <input id="deduction" type="number" min="0" step="0.01" class="form-control" formControlName="deduction" />
+            @if (isWrong('deduction')) { <div class="field-error">Enter an amount with two decimals at most, or nothing.</div> }
+            @else if (total() <= 0) { <div class="field-error">Nothing is left to pay.</div> }
+        </div>
+        <div>
+            <label for="salaryPaidOn" class="matHeading">Paid on <strong>*</strong></label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="salaryPaidOn" matInput formControlName="paidOn" [matDatepicker]="picker" [max]="today" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('paidOn')) { <div class="field-error">Choose a day, not in the future.</div> }
+        </div>
+        <fieldset class="choices wide">
+            <legend class="matHeading">Paid by</legend>
+            @for (method of methods; track method) { <label><input type="radio" [value]="method" formControlName="method"><span>{{ method }}</span></label> }
+        </fieldset>
+        <div class="wide">
+            <label for="salaryNote" class="matHeading">Note</label>
+            <input id="salaryNote" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="note" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Save as paid</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>

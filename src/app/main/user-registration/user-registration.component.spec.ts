@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { EnquiryService } from '../../../services/enquiry/enquiry.service';
 import { of, throwError } from 'rxjs';
+import { MessageOffer } from '../../../services/messages/message-offer';
 import { UserRegistrationComponent } from './user-registration.component';
 import { UserRegstrationService } from '../../../services/userRegistration/user-regstration.service';
 import { IRegistration, IuserRegistrationDropDowns } from '../../dataModels/models/Registration';
@@ -20,10 +21,12 @@ describe('UserRegistrationComponent', () => {
   let userService: jasmine.SpyObj<UserRegstrationService>;
   let toastrService: jasmine.SpyObj<ToastrService>;
   let enquiryService: jasmine.SpyObj<EnquiryService>;
+  let messageOffer: jasmine.SpyObj<MessageOffer>;
 
   beforeEach(async () => {
     userService = jasmine.createSpyObj('UserRegstrationService', ['saveNewUser', 'getUserRegistrationDropDowns']);
     enquiryService = jasmine.createSpyObj('EnquiryService', ['getEnquiries', 'markJoined']);
+    messageOffer = jasmine.createSpyObj('MessageOffer', ['show']);
     enquiryService.markJoined.and.returnValue(of(null));
     toastrService = jasmine.createSpyObj('ToastrService', ['success', 'error']);
     userService.getUserRegistrationDropDowns.and.returnValue(of(packages));
@@ -37,6 +40,7 @@ describe('UserRegistrationComponent', () => {
         { provide: UserRegstrationService, useValue: userService },
         { provide: ToastrService, useValue: toastrService },
         { provide: EnquiryService, useValue: enquiryService },
+        { provide: MessageOffer, useValue: messageOffer },
       ],
     }).compileComponents();
 
@@ -55,6 +59,7 @@ describe('UserRegistrationComponent', () => {
     packageId: 9,
     startMembership: new Date(2026, 0, 1),
     paymentMethod: 'UPI',
+    messages: true,
   });
   const saved = (): IRegistration => userService.saveNewUser.calls.mostRecent().args[0];
 
@@ -127,6 +132,25 @@ describe('UserRegistrationComponent', () => {
     expect(saved().RemaingAmtPayDate).toBeNull();
     expect(toastrService.success).toHaveBeenCalledWith('User registered successfully');
     expect(component.newUserRegistrationForm.value.userName).toBeNull();
+  });
+
+  it('offers the welcome message only when the member agreed', () => {
+    fillValid();
+    component.newUserRegistrationForm.controls.messages.setValue(null);
+    component.SaveDetails();
+    expect(userService.saveNewUser).not.toHaveBeenCalled();
+    component.newUserRegistrationForm.controls.messages.setValue(false);
+    component.SaveDetails();
+    expect(saved().MessagesOk).toBeFalse();
+    expect(messageOffer.show).not.toHaveBeenCalled();
+    fillValid();
+    component.SaveDetails();
+    expect(saved().MessagesOk).toBeTrue();
+    expect(messageOffer.show).toHaveBeenCalledTimes(1);
+    const [kind, isFor] = messageOffer.show.calls.mostRecent().args;
+    expect(kind).toBe('Welcome');
+    expect(isFor({ contactNumber: 1234567890 } as any)).toBeTrue();
+    expect(isFor({ contactNumber: 9 } as any)).toBeFalse();
   });
 
   it('checks pending fees and dates against each other', () => {

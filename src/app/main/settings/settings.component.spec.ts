@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { themes } from '../../../config/themes';
+import { AccessService } from '../../../services/access/access.service';
 import { savedTheme } from '../../../services/theme/theme.service';
 import { SettingsComponent } from './settings.component';
 
@@ -9,7 +10,7 @@ describe('SettingsComponent', () => {
 
   beforeEach(() => {
     localStorage.removeItem(savedTheme);
-    TestBed.configureTestingModule({ imports: [SettingsComponent] });
+    TestBed.configureTestingModule({ imports: [SettingsComponent], providers: [{ provide: AccessService, useValue: { me: () => null } }] });
     fixture = TestBed.createComponent(SettingsComponent);
     fixture.detectChanges();
     choices = Array.from(fixture.nativeElement.querySelectorAll('input[type=radio]'));

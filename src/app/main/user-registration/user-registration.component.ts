@@ -23,6 +23,7 @@ import { finalize, Observable, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { membershipEnd, toDateOnly } from '../../../services/members/membership-dates';
 import { EnquiryService } from '../../../services/enquiry/enquiry.service';
+import { MessageOffer } from '../../../services/messages/message-offer';
 import { IEnquiry } from '../../dataModels/models/IEnquiry';
 import { MembershipCardComponent } from '../shared/membership-card/membership-card.component';
 import { dayMonthDates } from '../shared/day-month-date-adapter';
@@ -80,6 +81,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
     paymentMethod: new FormControl<PaymentMethod>('Cash', { nonNullable: true }),
     pendingFees: new FormControl<number | null>(null, Validators.min(0)),
     pendingAmtPayingDate: new FormControl<Date | null>(null),
+    messages: new FormControl<boolean | null>(null, Validators.required),
     // uploadImage : new FormControl(''),
   }, { validators: membershipRules });
 
@@ -101,6 +103,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
 
   private readonly route = inject(ActivatedRoute);
   private readonly enquiryService = inject(EnquiryService);
+  private readonly messageOffer = inject(MessageOffer);
   /** The enquiry of the person who is registered now, when the page was opened from there. */
   readonly enquiry = signal<IEnquiry | null>(null);
 
@@ -205,6 +208,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
       // No trainer yet: these are set when the Personal Training page is built.
       PTDuration: 0,
       TrainerId: 0,
+      MessagesOk: form.messages === true,
     };
 
     this.busy.set(true);
@@ -213,6 +217,9 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
         this.toasterService.success('User registered successfully');
         this.closeEnquiry();
         this.resetForm();
+        if (users.MessagesOk) {
+          this.messageOffer.show('Welcome', m => Number(m.contactNumber) === users.ContactNumber);
+        }
       },
       error: (err: HttpErrorResponse) => {
         console.log(err.message);

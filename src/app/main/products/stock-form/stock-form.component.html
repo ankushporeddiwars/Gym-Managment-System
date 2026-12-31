@@ -1,0 +1,50 @@
+<h2>Change the stock</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div>
+        <label for="stockKind" class="matHeading">What happened</label>
+        <select id="stockKind" class="form-control form-select" formControlName="kind">
+            @for (kind of kinds; track kind) { <option [value]="kind">{{ kind }}</option> }
+        </select>
+    </div>
+    <div>
+        <label for="quantity" class="matHeading">{{ form.value.kind === 'Counted' ? 'Pieces on the shelf' : 'Pieces' }} <strong>*</strong></label>
+        <input id="quantity" type="number" min="0" step="1" class="form-control" formControlName="quantity" />
+        @if (isWrong('quantity')) { <div class="field-error">Enter a whole number.</div> }
+        @else if (form.hasError('none')) { <div class="field-error">Enter at least 1.</div> }
+        @else if (form.hasError('tooMany')) { <div class="field-error">Only {{ product().stock }} in stock.</div> }
+    </div>
+    <div>
+        <label for="stockDate" class="matHeading">Date <strong>*</strong></label>
+        <mat-form-field class="d-flex" appearance="outline">
+            <input id="stockDate" matInput formControlName="date" [matDatepicker]="picker" [max]="today" placeholder="dd/mm/yyyy">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+        @if (isWrong('date')) { <div class="field-error">Choose a day, not in the future.</div> }
+    </div>
+    @if (form.value.kind === 'Received') {
+    <div>
+        <label for="totalCost" class="matHeading">Cost of all pieces (₹)</label>
+        <input id="totalCost" type="number" min="0" step="0.01" class="form-control" formControlName="totalCost" />
+        @if (isWrong('totalCost')) { <div class="field-error">Enter an amount with two decimals at most, or nothing.</div> }
+    </div>
+    @if (form.value.totalCost) {
+    <div>
+        <label for="supplier" class="matHeading">Bought from</label>
+        <input id="supplier" type="text" class="form-control" maxlength="80" autocomplete="off" formControlName="supplier" />
+    </div>
+    <div>
+        <label for="stockMethod" class="matHeading">Add to Expenses</label>
+        <select id="stockMethod" class="form-control form-select" formControlName="method">
+            @for (method of methods; track method) { <option [value]="method">Yes, paid by {{ method }}</option> }
+            <option value="">No, I enter it myself</option>
+        </select>
+    </div>
+    }
+    }
+    <div>
+        <label for="stockNote" class="matHeading">Note</label>
+        <input id="stockNote" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="note" />
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="busy()">Save</button>
+</form>

@@ -7,6 +7,7 @@ import { PendingFeesComponent } from './pending-fees.component';
 import { AllUserService } from '../../../services/allUsers/all-user.service';
 import { PackageService } from '../../../services/package/package.service';
 import { PaymentService } from '../../../services/payment/payment.service';
+import { MessageOffer } from '../../../services/messages/message-offer';
 
 const members = [
   { userId: 1, firstName: 'Asha', lastName: 'Rao', remainingAmount: 0 },
@@ -14,6 +15,8 @@ const members = [
   { userId: 3, firstName: 'Meera', lastName: 'Das', remainingAmount: 1500, remaingAmtPayDate: '2020-01-01' },
   { userId: 4, firstName: 'Old', lastName: 'Record' },
 ] as any[];
+
+const offer = jasmine.createSpy('offer');
 
 describe('PendingFeesComponent', () => {
   let fixture: ComponentFixture<PendingFeesComponent>;
@@ -32,6 +35,7 @@ describe('PendingFeesComponent', () => {
         { provide: AllUserService, useValue: { getAllUserDetails: () => of(members) } },
         { provide: PackageService, useValue: { getPackages: () => of([]) } },
         { provide: PaymentService, useValue: service },
+        { provide: MessageOffer, useValue: { show: offer } },
         { provide: ToastrService, useValue: jasmine.createSpyObj('ToastrService', ['success', 'error']) },
       ]
     });

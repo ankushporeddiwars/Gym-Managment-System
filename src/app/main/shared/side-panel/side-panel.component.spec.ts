@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { menuPageOf, SidePanelComponent } from './side-panel.component';
+import { of } from 'rxjs';
+import { AccessService } from '../../../../services/access/access.service';
+import { AppUserService } from '../../../../services/access/app-user.service';
+import { IMyAccess } from '../../../dataModels/models/IAppUser';
+import { SidePanelComponent } from './side-panel.component';
 
 @Component({ standalone: true, template: '' })
 class EmptyComponent { }
@@ -10,14 +14,20 @@ describe('SidePanelComponent', () => {
   let fixture: ComponentFixture<SidePanelComponent>;
   let page: HTMLElement;
   let router: Router;
+  let me: IMyAccess;
   const unfolded = () => Array.from(page.querySelectorAll('[aria-expanded=true]')).map(e => e.textContent!.trim());
   const group = (name: string) => Array.from(page.querySelectorAll('button')).find(b => b.textContent!.includes(name))!;
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [SidePanelComponent],
-      providers: [provideRouter([{ path: '**', component: EmptyComponent }])]
+      providers: [
+        provideRouter([{ path: '**', component: EmptyComponent }]),
+        { provide: AppUserService, useValue: { getMyAccess: () => of(me) } },
+      ]
     });
+    me = { userName: 'admin', name: 'Owner', isAdmin: true, pages: [], hiddenPages: [] };
+    TestBed.inject(AccessService).load().subscribe();
     router = TestBed.inject(Router);
     await router.navigateByUrl('/main/renewal/3');
     fixture = TestBed.createComponent(SidePanelComponent);
@@ -25,9 +35,14 @@ describe('SidePanelComponent', () => {
     fixture.detectChanges();
   });
 
-  it('finds the menu page of an address', () => {
-    expect(menuPageOf('/main/renewal/3?x=1')!.displayName).toBe('User Renewal');
-    expect(menuPageOf('/main/pay')).toBeUndefined();
+  it('shows and finds only the pages of the user', () => {
+    me = { ...me, isAdmin: false, pages: ['renewal', 'sales'] };
+    TestBed.inject(AccessService).reload().subscribe();
+    fixture.detectChanges();
+    expect(Array.from(page.querySelectorAll('nav a')).map(a => a.getAttribute('href'))).toEqual(['/main/renewal', '/main/sales']);
+    expect(page.querySelector('.brand')!.getAttribute('href')).toBe('/main/renewal');
+    fixture.componentInstance.search.set('pay');
+    expect(fixture.componentInstance.found()).toEqual([]);
   });
 
   it('unfolds the group of the open page, and only one group at a time', async () => {

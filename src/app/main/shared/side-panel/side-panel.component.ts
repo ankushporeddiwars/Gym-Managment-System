@@ -3,16 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { gymSettings } from '../../../../config/gym-settings';
-import { menuItems } from '../../../../config/menu-items';
+import { AccessService } from '../../../../services/access/access.service';
+import { menuPageOf } from '../../../../services/access/access-rules';
 import { MenuModel } from '../../../dataModels/common/common';
 import { IconComponent } from '../icon/icon.component';
 import { MenuListItemComponent } from '../menu-list-item/menu-list-item.component';
-
-/** The page of the menu that belongs to an address: "/main/renewal/3" is a page of "/main/renewal". */
-export function menuPageOf(url: string): MenuModel | undefined {
-  const path = url.split(/[?#]/)[0] + '/';
-  return menuItems.flatMap(item => item.children ?? [item]).find(page => page.route && path.startsWith(page.route + '/'));
-}
 
 /** The left menu. As a rail it shows only icons, and opens by itself under the pointer or the keyboard. */
 @Component({
@@ -38,7 +33,10 @@ export class SidePanelComponent {
   private readonly searchBox = viewChild.required<ElementRef<HTMLInputElement>>('box');
 
   readonly gym = gymSettings;
-  readonly menu = menuItems;
+  private readonly access = inject(AccessService);
+  /** Only what this user can see. */
+  readonly menu = this.access.menu;
+  readonly home = computed(() => this.access.home() ?? '/main/dashboard');
   /** The pointer or the keyboard is in the panel. */
   readonly peek = signal(false);
   /** Group of the open page. */
@@ -49,7 +47,7 @@ export class SidePanelComponent {
   readonly search = signal('');
   readonly found = computed(() => {
     const text = this.search().trim().toLowerCase();
-    return !text ? [] : this.menu.flatMap(item => (item.children ?? [item]).map(page => ({ page, group: item })))
+    return !text ? [] : this.menu().flatMap(item => (item.children ?? [item]).map(page => ({ page, group: item })))
       .filter(({ page, group }) => `${page.displayName} ${group.displayName}`.toLowerCase().includes(text));
   });
 
@@ -91,7 +89,7 @@ export class SidePanelComponent {
   /** Unfolds the group of the page that was opened. */
   private follow(): void {
     const page = menuPageOf(this.router.url);
-    const group = this.menu.find(item => page && item.children?.includes(page));
+    const group = this.menu().find(item => page && item.children?.includes(page));
     this.here.set(group?.menuId ?? null);
     this.unfolded.set(group?.menuId ?? null);
     this.search.set('');

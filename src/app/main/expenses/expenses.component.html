@@ -1,0 +1,78 @@
+<div class="headerTitle">Expenses</div>
+<div #formBox>
+    @if (editing(); as e) { <app-expense-form [expense]="e.expense" [repeat]="e.repeat" [names]="names()" (saved)="saved($event)" (closed)="editing.set(null)" /> }
+</div>
+<section class="sheet">
+    <div class="year">
+        <button type="button" class="btn btn-secondary" aria-label="Year before" (click)="move(-1)">‹</button>
+        <h2 aria-live="polite">{{ year() }}</h2>
+        <button type="button" class="btn btn-secondary" aria-label="Next year" [disabled]="isLatest()" (click)="move(1)">›</button>
+        @if (!editing()) { <button type="button" class="btn btn-primary ms-auto" (click)="show(null)">New expense</button> }
+    </div>
+    @if (failed()) {
+    <p class="msg">Expenses could not be loaded.
+        <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+    </p>
+    } @else if (expenses().length) {
+    <dl>
+        @if (month()) { <div><dt>{{ month() + '-01' | date:'MMMM' }}</dt><dd>{{ total() | currency:'INR':'symbol':'1.0-0' }}</dd></div> }
+        <div><dt>Whole year</dt><dd>{{ yearTotal() | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+        <div><dt>Average a month</dt><dd>{{ average() | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+    </dl>
+    <app-year-chart [months]="months()" [(chosen)]="month" />
+    } @else {
+    <p class="msg">{{ loading() ? 'Loading…' : 'No expenses in this year.' }}</p>
+    }
+</section>
+
+@if (expenses().length && !failed()) {
+<section class="sheet">
+    <h2>{{ month() ? (month() + '-01' | date:'MMMM yyyy') : 'Whole year ' + year() }}</h2>
+    @for (row of categories(); track row.category) {
+    <button type="button" class="kind" [attr.aria-pressed]="category() === row.category" (click)="toggle(row.category)">
+        <span>{{ row.category }}</span>
+        <span class="track"><span [style.width.%]="row.amount / categories()[0].amount * 100"></span></span>
+        <b>{{ row.amount | currency:'INR':'symbol':'1.0-0' }}</b>
+        <span class="share">{{ row.share }} %</span>
+    </button>
+    } @empty { <p class="msg">Nothing was spent in this month.</p> }
+    @if (categories().length > 1) { <p class="msg hint">Choose a category to see only its expenses below.</p> }
+</section>
+@if (ofPeriod().length) {
+<section class="sheet">
+    <h2>{{ category() ?? 'All expenses' }}</h2>
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search paid to, bill or note" aria-label="Search the expenses" [value]="search()" (input)="search.set(box.value)" />
+        @if (category()) { <button type="button" class="btn btn-secondary" (click)="toggle(category()!)">Show all categories</button> }
+        <span class="msg">{{ shown().length }} {{ shown().length === 1 ? 'expense' : 'expenses' }}, <b>{{ shownTotal() | currency:'INR':'symbol':'1.0-2' }}</b></span>
+    </div>
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Paid on</th><th>Category</th><th>Paid to</th><th>Amount</th><th>Paid by</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.expenseId) {
+                <tr>
+                    <td>{{ row.date | date:'dd/MM/yyyy' }}</td>
+                    <td><b>{{ row.category }}</b>@if (row.note) { <small>{{ row.note }}</small> }</td>
+                    <td>{{ row.paidTo || '–' }}@if (row.billNo) { <small>Bill {{ row.billNo }}</small> }</td>
+                    <td>{{ row.amount | currency:'INR':'symbol':'1.0-2' }}</td>
+                    <td>{{ row.method }}</td>
+                    <td class="actions">
+                        @if (row.salaryId) {
+                        <a class="btn btn-secondary btn-sm" [attr.aria-label]="'Payslip of ' + row.paidTo" [routerLink]="['/main/payroll', row.salaryId]">Payslip</a>
+                        } @else {
+                        <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Enter ' + row.category + ' again with a new date'" (click)="show(row, true)">Repeat</button>
+                        <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit ' + row.category + ' of ' + (row.date | date:'dd/MM/yyyy')" (click)="show(row)">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Delete ' + row.category + ' of ' + (row.date | date:'dd/MM/yyyy')" (click)="remove(row)">Delete</button>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="6">No expense matches your search.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+}
+}

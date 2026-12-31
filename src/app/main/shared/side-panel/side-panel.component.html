@@ -1,4 +1,4 @@
-<a class="brand" routerLink="/main/dashboard" [attr.aria-label]="gym.name + ', to the dashboard'">
+<a class="brand" [routerLink]="home()" [attr.aria-label]="gym.name + ', to the first page'">
     @if (gym.logoUrl) {
     <img [src]="gym.logoUrl" alt="">
     } @else {
@@ -19,7 +19,7 @@
         <span>{{ result.page.displayName }}@if (result.group !== result.page) {<small>{{ result.group.displayName }}</small>}</span></a>
     } @empty { <p>No page with that name.</p> }
     } @else {
-    @for (item of menu; track item.menuId) {
+    @for (item of menu(); track item.menuId) {
     <app-menu-list-item [item]="item" [here]="here() === item.menuId" [expanded]="unfolded() === item.menuId" (toggled)="toggle(item)" />
     }
     }

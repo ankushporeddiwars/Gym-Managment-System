@@ -1,0 +1,75 @@
+<div class="headerTitle">Products &amp; Stock</div>
+@if (list.failed()) {
+<p class="msg sheet">The products could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button></p>
+} @else if (list.loading()) {
+<p class="msg sheet">Loading…</p>
+} @else if (missing()) {
+<p class="msg sheet">This product does not exist. <a routerLink="/main/products">All products</a></p>
+} @else {
+<form class="sheet" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ id() ? 'Edit product' : 'New product' }}</h2>
+    <div class="fields">
+        <div>
+            <label for="productName" class="matHeading">Name and size <strong>*</strong></label>
+            <input id="productName" type="text" class="form-control" maxlength="80" autocomplete="off" formControlName="name" />
+            @if (isWrong('name')) { <div class="field-error">{{ form.controls.name.hasError('known') ? 'There is a product with this name already.' : 'Enter the name.' }}</div> }
+        </div>
+        <div>
+            <label for="productCategory" class="matHeading">Category <strong>*</strong></label>
+            <select id="productCategory" class="form-control form-select" formControlName="category">
+                <option value="" disabled>Choose a category</option>
+                @for (name of categories; track name) { <option [value]="name">{{ name }}</option> }
+            </select>
+            @if (isWrong('category')) { <div class="field-error">Choose a category.</div> }
+        </div>
+        <div>
+            <label for="code" class="matHeading">Barcode or code</label>
+            <input id="code" type="text" class="form-control" maxlength="40" autocomplete="off" formControlName="code" />
+            @if (form.controls.code.getError('known'); as other) { <div class="field-error">{{ other }} has this code.</div> }
+        </div>
+        <div>
+            <label for="price" class="matHeading">Price (₹) <strong>*</strong></label>
+            <input id="price" type="number" min="0" step="0.01" class="form-control" formControlName="price" />
+            @if (isWrong('price')) { <div class="field-error">Enter the price, with two decimals at most.</div> }
+        </div>
+        <div>
+            <label for="cost" class="matHeading">Bought for, one piece (₹)</label>
+            <input id="cost" type="number" min="0" step="0.01" class="form-control" formControlName="cost" />
+            @if (isWrong('cost')) { <div class="field-error">Enter an amount with two decimals at most, or nothing.</div> }
+            @else if (form.value.cost && form.value.price !== null && form.value.price! < form.value.cost) { <span class="msg">This is more than the price.</span> }
+        </div>
+        @if (!id()) {
+        <div>
+            <label for="openingStock" class="matHeading">In stock now <strong>*</strong></label>
+            <input id="openingStock" type="number" min="0" step="1" class="form-control" formControlName="openingStock" />
+            @if (isWrong('openingStock')) { <div class="field-error">Enter a whole number.</div> }
+        </div>
+        }
+        <div>
+            <label for="lowStock" class="matHeading">Warn me when this many are left <strong>*</strong></label>
+            <input id="lowStock" type="number" min="0" step="1" class="form-control" formControlName="lowStock" />
+            @if (isWrong('lowStock')) { <div class="field-error">Enter a whole number.</div> }
+        </div>
+        <div>
+            <label for="expiresOn" class="matHeading">Earliest expiry date</label>
+            <mat-form-field class="d-flex" appearance="outline">
+                <input id="expiresOn" matInput formControlName="expiresOn" [matDatepicker]="picker" placeholder="dd/mm/yyyy">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+            @if (isWrong('expiresOn')) { <div class="field-error">This is not a date.</div> }
+        </div>
+        @if (id()) {
+        <fieldset class="choices wide">
+            <legend class="matHeading">Sold at the counter</legend>
+            <label><input type="radio" [value]="true" formControlName="active"><span>Sold now</span></label>
+            <label><input type="radio" [value]="false" formControlName="active"><span>Not sold any more</span></label>
+        </fieldset>
+        }
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ id() ? 'Save changes' : 'Add product' }}</button>
+        <a class="btn btn-secondary" [routerLink]="id() ? ['/main/products', id()] : ['/main/products']">Cancel</a>
+    </div>
+</form>
+}

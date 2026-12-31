@@ -8,6 +8,7 @@ import { AllUserService } from '../../../services/allUsers/all-user.service';
 import { PackageService } from '../../../services/package/package.service';
 import { UserRenewalService } from '../../../services/Renewal/user-renewal.service';
 import { IRenewal } from '../../dataModels/models/IRenewal';
+import { MessageOffer } from '../../../services/messages/message-offer';
 
 const packages = [
   { id: 1, package: 'Gym', duration: 1, months: '1 Month', fee: 1000, isActive: 1 },
@@ -19,6 +20,8 @@ const members = [
   { userId: 2, firstName: 'Ravi', lastName: 'Shah', packageId: 1, remainingAmount: 1500, startDate: '2020-01-01', endDate: '2020-12-31T00:00:00' },
   { userId: 3, firstName: 'Meera', lastName: 'Das', packageId: 3, startDate: '2020-01-01', endDate: '2021-12-31T00:00:00' },
 ];
+
+const offer = jasmine.createSpy('offer');
 
 describe('UserRenewalComponent', () => {
   let fixture: ComponentFixture<UserRenewalComponent>;
@@ -40,6 +43,7 @@ describe('UserRenewalComponent', () => {
         { provide: AllUserService, useValue: { getAllUserDetails: () => of(members) } },
         { provide: PackageService, useValue: { getPackages: () => of(packages) } },
         { provide: UserRenewalService, useValue: service },
+        { provide: MessageOffer, useValue: { show: offer } },
         { provide: ToastrService, useValue: toastr },
       ]
     });
@@ -69,6 +73,7 @@ describe('UserRenewalComponent', () => {
       Fees: 9000, PaidAmount: 9000, RemainingAmount: 0, RemaingAmtPayDate: null, PaymentMethod: 'Cash'
     });
     expect(navigate).toHaveBeenCalledWith(['/main/renewal']);
+    expect(offer).toHaveBeenCalledWith('Renewed', jasmine.any(Function));
   });
 
   it('adds older pending fees and needs a date for what is left', () => {

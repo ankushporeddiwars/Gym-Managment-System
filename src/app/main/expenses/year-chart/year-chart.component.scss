@@ -1,0 +1,94 @@
+.chart {
+    display: flex;
+    margin-top: 2.4rem;
+}
+
+// The whole height reacts to the pointer, so small columns are easy to reach.
+button {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--gym-ink);
+    font-size: 0.9rem;
+
+    &:disabled {
+        color: var(--gym-muted);
+        opacity: 0.6;
+    }
+
+    &:not(:disabled):hover,
+    &:focus-visible {
+        background: var(--gym-page);
+
+        .tip {
+            display: block;
+        }
+    }
+
+    &[aria-pressed='true'] .name {
+        font-weight: 800;
+    }
+
+    &:nth-child(-n + 3) .tip {
+        left: 0;
+        transform: none;
+    }
+
+    &:nth-last-child(-n + 3) .tip {
+        right: 0;
+        left: auto;
+        transform: none;
+    }
+}
+
+.area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 11rem;
+    border-bottom: 1px solid var(--gym-line);
+}
+
+.column {
+    width: min(60%, 2.4rem);
+    border-radius: 0.25rem 0.25rem 0 0;
+    background: var(--gym-main);
+}
+
+.faded .column {
+    background: color-mix(in srgb, var(--gym-main) 35%, white);
+}
+
+.name {
+    display: block;
+    padding-top: 0.3rem;
+}
+
+.tip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.2rem);
+    z-index: 2;
+    padding: 0.3rem 0.6rem;
+    transform: translateX(-50%);
+    border-radius: 0.4rem;
+    background: var(--gym-ink);
+    color: #ffffff;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+@media (max-width: 575px) {
+    .area {
+        height: 8rem;
+    }
+
+    button {
+        font-size: 0.75rem;
+    }
+}

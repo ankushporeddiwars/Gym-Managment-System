@@ -1,0 +1,57 @@
+<div class="headerTitle">Payroll</div>
+<div #formBox>
+    @if (paying(); as row) { <app-salary-form [row]="row" [month]="key()" (saved)="saved()" (closed)="paying.set(null)" /> }
+</div>
+<section class="sheet">
+    <div class="tools">
+        <button type="button" class="btn btn-secondary arrow" aria-label="Month before" (click)="move(-1)">‹</button>
+        <h2 aria-live="polite">{{ month() | date:'MMMM yyyy' }}</h2>
+        <button type="button" class="btn btn-secondary arrow" aria-label="Next month" [disabled]="isLatest()" (click)="move(1)">›</button>
+    </div>
+    @if (failed()) {
+    <p class="msg">The salaries could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button></p>
+    } @else if (!rows().length) {
+    <p class="msg">{{ loading() ? 'Loading…' : 'Nobody worked here in this month.' }}</p>
+    } @else {
+    <dl>
+        <div><dt>Still to pay</dt><dd>{{ toPay() | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+        <div><dt>Paid</dt><dd>{{ paid() | currency:'INR':'symbol':'1.0-2' }}</dd></div>
+    </dl>
+    @if (isLatest() && open().length) { <p class="msg">This month is not marked to the end yet. Days still to come count as worked.</p> }
+    <div class="table-box">
+        <table>
+            <thead><tr><th>Name</th><th>Monthly salary</th><th>Days not paid</th><th>Personal training</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody>
+                @for (row of rows(); track row.staffId) {
+                @let sum = row.paid ?? row.count!;
+                <tr>
+                    <td>@if (row.staff) { <a [routerLink]="['/main/staff', row.staffId]">{{ row.name }}</a> } @else { <b>{{ row.name }}</b> }<small>{{ row.role }}</small></td>
+                    <td>{{ sum.monthly ? (sum.monthly | currency:'INR':'symbol':'1.0-2') : '–' }}</td>
+                    <td>@if (sum.cutDays) { {{ sum.cutDays }} of {{ sum.workDays }}, –{{ sum.cut | currency:'INR':'symbol':'1.0-0' }}
+                        @if (!row.paid) { <small>{{ row.reasons }}</small> } } @else { – }
+                        @if (!row.paid && row.count!.notMarked) { <small class="warn">{{ row.count!.notMarked }} not marked, counted as paid</small> }
+                    </td>
+                    <td>@if (sum.sessionAmount) { {{ sum.sessionAmount | currency:'INR':'symbol':'1.0-0' }}<small>{{ sum.sessions }} {{ sum.sessions === 1 ? 'session' : 'sessions' }}</small> } @else { – }</td>
+                    <td>
+                        @if (row.paid) {
+                        <b>{{ row.paid.amount | currency:'INR':'symbol':'1.0-2' }}</b><small><span class="badge text-bg-success">Paid {{ row.paid.paidOn | date:'dd/MM/yyyy' }}</span></small>
+                        } @else { <b>{{ row.count!.due | currency:'INR':'symbol':'1.0-0' }}</b> }
+                    </td>
+                    <td class="actions">
+                        @if (row.paid) {
+                        <a class="btn btn-secondary btn-sm" [attr.aria-label]="'Payslip of ' + row.name" [routerLink]="['/main/payroll', row.paid.salaryId]">Payslip</a>
+                        <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" [attr.aria-label]="'Undo the payment of ' + row.name" (click)="undo(row)">Undo</button>
+                        } @else if (isUnknown(row)) {
+                        <a class="btn btn-secondary btn-sm" [attr.aria-label]="'Enter the salary of ' + row.name" [routerLink]="['/main/staff', row.staffId, 'edit']">Enter salary</a>
+                        } @else {
+                        <button type="button" class="btn btn-primary btn-sm" [attr.aria-label]="'Pay ' + row.name" (click)="pay(row)">Pay</button>
+                        }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="msg hint">Absent days, half days and unpaid leave are taken off. Every payment also appears in <a routerLink="/main/expenses">Expenses</a>, so do not enter it there again.</p>
+    }
+</section>

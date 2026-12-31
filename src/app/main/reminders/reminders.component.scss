@@ -1,0 +1,79 @@
+.modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.8rem;
+
+    span {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        height: 100%;
+        padding: 0.9rem 1.1rem;
+        border-radius: 1rem;
+    }
+
+    small {
+        color: inherit;
+        font-weight: 500;
+    }
+}
+
+.way {
+    margin-top: 1rem;
+}
+
+.time {
+    max-width: 14rem;
+    margin: 1rem 0;
+}
+
+article {
+    padding: 1rem 0;
+    border-top: 1px solid var(--gym-line);
+
+    .pills {
+        margin: 0.8rem 0 0 2.1rem;
+    }
+
+    app-message-text {
+        margin-top: 1rem;
+    }
+}
+
+.head {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+
+    .btn {
+        flex: none;
+    }
+}
+
+.switch {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    cursor: pointer;
+
+    input {
+        flex: none;
+        margin: 0;
+    }
+}
+
+small {
+    display: block;
+    color: var(--gym-muted);
+}
+
+h3 {
+    font: 700 1.05rem/1.2 var(--gym-font);
+}
+
+.people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.9rem 1.2rem;
+}

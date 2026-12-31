@@ -6,6 +6,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LoginServicebase } from '../../../services/proxy-api/login-service.base';
+import { AccessService } from '../../../services/access/access.service';
 import { LoginService } from '../../../services/login/login.service';
 import { LoginCredentials } from '../../dataModels/loginCredentials';
 import { gymSettings } from '../../../config/gym-settings';
@@ -44,6 +45,7 @@ export class LoginComponent implements OnDestroy {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('barCanvas');
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('barStage');
   private readonly zone = inject(NgZone);
+  private readonly access = inject(AccessService);
   private scene?: BarbellScene;
   private destroyed = false;
 
@@ -76,6 +78,7 @@ export class LoginComponent implements OnDestroy {
             this.submitted.set(false);
             this.loginForm.reset();
             this.setAuthToken(res);
+            this.access.clear();
             this.router.navigate(['/main/dashboard']);
           } else {
             this.loginError.set('That username and password do not match. Check both and try again.');

@@ -1,0 +1,110 @@
+<div class="headerTitle">Staff</div>
+@if (list.failed()) {
+<p class="msg sheet">The staff could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button></p>
+} @else if (list.loading()) {
+<p class="msg sheet">Loading…</p>
+} @else if (missing()) {
+<p class="msg sheet">This person is not in the staff list. <a routerLink="/main/staff">All staff</a></p>
+} @else {
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="sheet">
+        <h2>{{ id() ? 'Edit staff' : 'New staff' }}</h2>
+        <div class="fields">
+            <div>
+                <label for="staffName" class="matHeading">Name <strong>*</strong></label>
+                <input id="staffName" type="text" class="form-control" maxlength="60" autocomplete="off" formControlName="name" />
+                @if (isWrong('name')) { <div class="field-error">{{ form.controls.name.hasError('known') ? 'Somebody has this name already. Add a surname or a letter.' : 'Enter the name.' }}</div> }
+                @else if (form.value.role === 'Trainer') { <small class="msg">Write it as in the class schedule, so their classes appear in the profile.</small> }
+            </div>
+            <div>
+                <label for="role" class="matHeading">Role <strong>*</strong></label>
+                <select id="role" class="form-control form-select" formControlName="role">
+                    <option value="" disabled>Choose a role</option>
+                    @for (role of roles; track role) { <option [value]="role">{{ role }}</option> }
+                </select>
+                @if (isWrong('role')) { <div class="field-error">Choose a role.</div> }
+            </div>
+            <div>
+                <label for="staffPhone" class="matHeading">Phone <strong>*</strong></label>
+                <input id="staffPhone" type="tel" class="form-control" maxlength="15" autocomplete="off" formControlName="contactNumber" />
+                @if (isWrong('contactNumber')) { <div class="field-error">Enter the phone number, 7 to 15 digits.</div> }
+            </div>
+            <div>
+                <label for="staffEmail" class="matHeading">Email</label>
+                <input id="staffEmail" type="email" class="form-control" maxlength="100" autocomplete="off" formControlName="email" />
+                @if (isWrong('email')) { <div class="field-error">This is not an email address.</div> }
+            </div>
+            <div>
+                <label for="joinedOn" class="matHeading">Joined on <strong>*</strong></label>
+                <mat-form-field class="d-flex" appearance="outline">
+                    <input id="joinedOn" matInput formControlName="joinedOn" [matDatepicker]="joinedPicker" placeholder="dd/mm/yyyy">
+                    <mat-datepicker-toggle matSuffix [for]="joinedPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #joinedPicker></mat-datepicker>
+                </mat-form-field>
+                @if (isWrong('joinedOn')) { <div class="field-error">Choose the first working day.</div> }
+            </div>
+            <div>
+                <label for="salary" class="matHeading">Monthly salary (₹)</label>
+                <input id="salary" type="number" min="0" class="form-control" formControlName="salary" />
+                @if (isWrong('salary')) { <div class="field-error">Enter an amount from 0, or nothing.</div> }
+            </div>
+            @if (form.value.role === 'Trainer') {
+            <div>
+                <label for="sessionPay" class="matHeading">For each personal training session (₹)</label>
+                <input id="sessionPay" type="number" min="0" class="form-control" formControlName="sessionPay" />
+                @if (isWrong('sessionPay')) { <div class="field-error">Enter an amount up to 100,000, or nothing.</div> }
+                @else { <span class="msg">Added to the salary in Payroll.</span> }
+            </div>
+            }
+            <div>
+                <label for="emergency" class="matHeading">Call in an emergency</label>
+                <input id="emergency" type="text" class="form-control" maxlength="100" autocomplete="off" formControlName="emergencyContact" placeholder="Name and phone" />
+            </div>
+            @if (id()) {
+            <div>
+                <label for="leftOn" class="matHeading">Last working day</label>
+                <mat-form-field class="d-flex" appearance="outline">
+                    <input id="leftOn" matInput formControlName="leftOn" [matDatepicker]="leftPicker" placeholder="Only when they leave">
+                    <mat-datepicker-toggle matSuffix [for]="leftPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #leftPicker></mat-datepicker>
+                </mat-form-field>
+                @if (isWrong('leftOn')) { <div class="field-error">Enter a day as dd/mm/yyyy, or nothing.</div> }
+                @else if (form.hasError('order')) { <div class="field-error">This is before the first working day.</div> }
+            </div>
+            }
+            <div class="wide">
+                <label for="staffAddress" class="matHeading">Address</label>
+                <input id="staffAddress" type="text" class="form-control" maxlength="200" autocomplete="off" formControlName="address" />
+            </div>
+            <div class="wide">
+                <label for="staffNote" class="matHeading">Note</label>
+                <input id="staffNote" type="text" class="form-control" maxlength="300" autocomplete="off" formControlName="note" />
+            </div>
+        </div>
+    </section>
+    <section class="sheet" formArrayName="shifts">
+        <h2>Shifts of the week</h2>
+        @for (shift of shifts.controls; track shift; let i = $index) {
+        <div class="shift" [formGroupName]="i">
+            <fieldset class="choices">
+                <legend class="matHeading">Days</legend>
+                @for (name of weekDays; track name) {
+                <label><input type="checkbox" [attr.aria-label]="name" [checked]="shift.controls.days.value.includes($index + 1)" (change)="toggle(i, $index + 1)"><span>{{ name.slice(0, 3) }}</span></label>
+                }
+            </fieldset>
+            <div><label [for]="'start' + i" class="matHeading">From</label><input [id]="'start' + i" type="time" class="form-control" formControlName="start" /></div>
+            <div><label [for]="'end' + i" class="matHeading">To</label><input [id]="'end' + i" type="time" class="form-control" formControlName="end" /></div>
+            <button type="button" class="btn btn-danger" [attr.aria-label]="'Remove shift ' + (i + 1)" (click)="shifts.removeAt(i)">Remove</button>
+            @if (shift.invalid && shift.touched) { <div class="field-error">Choose the days, and two different times.</div> }
+            @else if (shift.value.end && shift.value.start && shift.value.end < shift.value.start) { <small class="msg">Ends on the next day.</small> }
+        </div>
+        } @empty { <p class="msg">No fixed shifts.</p> }
+        <div aria-live="polite">@if (shifts.getError('clash'); as clash) { <div class="field-error">{{ clash }}</div> }</div>
+        <button type="button" class="btn btn-secondary btn-sm buttons" (click)="addShift()">Add shift</button>
+    </section>
+    <div class="form-actions mb-4">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ id() ? 'Save changes' : 'Add to the staff' }}</button>
+        <a class="btn btn-secondary" [routerLink]="id() ? ['/main/staff', id()] : ['/main/staff']">Cancel</a>
+    </div>
+</form>
+}

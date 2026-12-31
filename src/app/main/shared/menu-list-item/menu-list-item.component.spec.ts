@@ -28,7 +28,13 @@ describe('MenuListItemComponent', () => {
   });
 
   it('marks pages that are not built yet', () => {
-    expect(open('Store').querySelectorAll('small').length).toBe(2);
-    expect(fixture.componentInstance.item().children!.every(page => page.soon)).toBeTrue();
+    const menu = open('Store');
+    // Not the real marks, because those disappear when the pages are built.
+    const store = fixture.componentInstance.item();
+    fixture.componentRef.setInput('item', { ...store, children: store.children!.map((page, i) => ({ ...page, soon: i === 1 })) });
+    fixture.detectChanges();
+    const links = menu.querySelectorAll('.fold a');
+    expect(links[0].querySelector('small')).toBeNull();
+    expect(links[1].querySelector('small')).not.toBeNull();
   });
 });

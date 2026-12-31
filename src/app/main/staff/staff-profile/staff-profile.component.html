@@ -1,0 +1,57 @@
+<div class="headerTitle">Staff</div>
+@if (person(); as p) {
+<section class="sheet top">
+    <div class="who" [attr.data-initials]="initials()">
+        <div>
+            <h2>{{ p.name }}</h2>
+            <span class="msg">{{ p.role }}</span>
+            @if (left()) { <span class="badge text-bg-secondary">Left</span> } @else if (onShift()) { <span class="badge text-bg-success">On shift now</span> }
+        </div>
+    </div>
+    <a class="btn btn-primary" [routerLink]="['/main/staff', p.staffId, 'edit']">Edit</a>
+    <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="remove()">Delete</button>
+</section>
+<div class="with-aside">
+    <div>
+        <section class="sheet">
+            <dl>
+                <div><dt>Phone</dt><dd><a [href]="'tel:' + p.contactNumber">{{ p.contactNumber }}</a></dd></div>
+                <div><dt>Email</dt><dd>@if (p.email) { <a [href]="'mailto:' + p.email">{{ p.email }}</a> } @else { – }</dd></div>
+                <div><dt>Joined on</dt><dd>{{ p.joinedOn | date:'dd/MM/yyyy' }}</dd></div>
+                @if (p.leftOn) { <div><dt>Last working day</dt><dd>{{ p.leftOn | date:'dd/MM/yyyy' }}</dd></div> }
+                <div><dt>Monthly salary</dt><dd>{{ p.salary === null ? '–' : (p.salary | currency:'INR':'symbol':'1.0-2') }}</dd></div>
+                @if (p.sessionPay) { <div><dt>For each training session</dt><dd>{{ p.sessionPay | currency:'INR':'symbol':'1.0-2' }}</dd></div> }
+                <div><dt>In an emergency</dt><dd>{{ p.emergencyContact || '–' }}</dd></div>
+                <div><dt>Address</dt><dd>{{ p.address || '–' }}</dd></div>
+                @if (p.note) { <div><dt>Note</dt><dd>{{ p.note }}</dd></div> }
+            </dl>
+        </section>
+        <section class="sheet">
+            <h2>Shifts <small>{{ hours() }} hours a week</small></h2>
+            <ul>
+                @for (day of week(); track day.name) { <li><b>{{ day.name }}</b><span>{{ day.shifts.join(' and ') || 'Off' }}</span></li> }
+            </ul>
+        </section>
+        @if (classes().length) {
+        <section class="sheet">
+            <h2>Classes</h2>
+            <ul>@for (c of classes(); track c.classId) { <li><b>{{ c.name }}</b><span>{{ c.when }}</span></li> }</ul>
+        </section>
+        }
+        @if (members().length) {
+        <section class="sheet">
+            <h2>Personal training</h2>
+            <ul>@for (m of members(); track m.planId) { <li><a [routerLink]="['/main/ptSessions', m.planId]">{{ m.memberName }}</a><span>{{ m.goal }}</span></li> }</ul>
+        </section>
+        }
+    </div>
+    <aside class="sheet beside"><app-staff-documents [staffId]="p.staffId" /></aside>
+</div>
+<a class="msg" routerLink="/main/staff">All staff</a>
+} @else {
+<p class="msg sheet">
+    @if (list.failed()) {
+    The profile could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+    } @else if (list.loading()) { Loading… } @else { This person is not in the staff list. <a routerLink="/main/staff">All staff</a> }
+</p>
+}

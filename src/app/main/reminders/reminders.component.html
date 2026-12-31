@@ -1,0 +1,74 @@
+<div class="headerTitle">Automatic Reminders</div>
+@if (settings(); as s) {
+<section class="sheet">
+    <h2>How messages are sent</h2>
+    <fieldset class="choices modes" [disabled]="busy()">
+        <legend class="visually-hidden">How messages are sent</legend>
+        @for (mode of modes; track mode.id) {
+        <label><input type="radio" name="mode" [checked]="s.mode === mode.id" (change)="save({ mode: mode.id })"><span><b>{{ mode.name }}</b><small>{{ mode.detail }}</small></span></label>
+        }
+    </fieldset>
+    <fieldset class="choices way" [disabled]="busy()">
+        <legend class="matHeading">Send as</legend>
+        @for (name of channels; track name) {
+        <label><input type="radio" name="channel" [checked]="s.channel === name" (change)="save({ channel: name })"><span>{{ name }}</span></label>
+        }
+    </fieldset>
+    @if (s.mode === 'Automatic') {
+    <div class="time">
+        <label for="sendAt" class="matHeading">Time of the daily messages</label>
+        <input #time id="sendAt" type="time" class="form-control" min="08:00" max="21:00" [value]="s.sendAt" (change)="time.value ? save({ sendAt: time.value }) : time.value = s.sendAt" />
+    </div>
+    @if (isSample) { <p class="msg"><b>Sample data: nothing is really sent.</b> Your server must be connected to {{ s.channel === 'WhatsApp' ? 'WhatsApp Business' : 'an SMS service' }} first.</p> }
+    }
+</section>
+
+<section class="sheet">
+    <h2>What is sent</h2>
+    @for (rule of rules(); track rule.kind) {
+    @let info = infos[rule.kind];
+    <article>
+        <div class="head">
+            <label class="switch"><input #on type="checkbox" class="form-check-input" [checked]="rule.isOn" [disabled]="busy()" (change)="change(rule, { isOn: on.checked })" />
+                <span><b>{{ info.title }}</b><small>{{ info.when }}</small></span></label>
+            @if (editing() !== rule.kind) { <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Change the text of ' + info.title" (click)="edit(rule)">Change text</button> }
+        </div>
+        @if (rule.isOn && info.days.length) {
+        <fieldset class="choices pills" [disabled]="busy()">
+            <legend class="visually-hidden">Days of {{ info.title }}</legend>
+            @for (day of info.days; track day) {
+            <label><input #box type="checkbox" [checked]="rule.days.includes(day)" (change)="toggleDay(rule, day, box)"><span>{{ dayName(day) }}</span></label>
+            }
+        </fieldset>
+        }
+        @if (editing() === rule.kind) {
+        <app-message-text id="ruleText" [words]="info.words" [channel]="s.channel" [(text)]="text" />
+        <div class="form-actions">
+            <button type="button" class="btn btn-primary" [disabled]="busy() || !canSave(rule)" (click)="saveText(rule)">Save text</button>
+            <button type="button" class="btn btn-secondary" (click)="text.set(info.start.text)">Original text</button>
+            <button type="button" class="btn btn-secondary" (click)="editing.set(null)">Cancel</button>
+        </div>
+        }
+    </article>
+    }
+</section>
+
+<section class="sheet">
+    <h2>Who gets messages</h2>
+    @if (list.failed()) {
+    <p class="msg">Members could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button></p>
+    } @else {
+    <p class="msg"><b>{{ agreed() }}</b> of {{ list.members().length }} members agreed to get messages. Only they get any. Untick a member who asks you to stop.</p>
+    <div class="tools"><input #find type="search" class="form-control" placeholder="Search a member" aria-label="Search a member" [value]="search()" (input)="search.set(find.value)" /></div>
+    @if (!search().trim() && people().length) { <h3>Did not agree yet</h3> }
+    <div class="people">
+        @for (m of people(); track m.userId) {
+        <label class="switch"><input #ok type="checkbox" class="form-check-input" [checked]="m.messagesOk" [disabled]="busy()" (change)="agree(m, ok)" />
+            <span>{{ m.firstName }} {{ m.lastName }}<small>{{ m.contactNumber }}</small></span></label>
+        } @empty { <p class="msg">{{ search().trim() ? 'No member matches your search.' : 'Everybody agreed.' }}</p> }
+    </div>
+    }
+</section>
+} @else if (failed()) {
+<section class="sheet"><p class="msg">The settings could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button></p></section>
+} @else { <section class="sheet"><p class="msg">Loading…</p></section> }

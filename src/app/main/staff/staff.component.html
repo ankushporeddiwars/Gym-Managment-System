@@ -1,0 +1,66 @@
+<div class="headerTitle">Staff</div>
+@if (list.failed()) {
+<p class="msg sheet">The staff could not be loaded.
+    <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button>
+</p>
+} @else {
+<section class="sheet">
+    <div class="tools">
+        <fieldset class="choices">
+            <legend class="visually-hidden">Show</legend>
+            @for (item of parts(); track item.part) {
+            <label><input type="radio" name="part" [checked]="part() === item.part" (change)="part.set(item.part)"><span>{{ item.text }}</span></label>
+            }
+        </fieldset>
+        <a class="btn btn-primary ms-auto" routerLink="/main/staff/new">Add staff</a>
+    </div>
+    <div class="tools">
+        <input #box type="search" class="form-control" placeholder="Search name, role or phone" aria-label="Search the staff" [value]="search()" (input)="search.set(box.value)" />
+        <select #roleBox class="form-control form-select" aria-label="Role" [value]="role()" (change)="role.set(roleBox.value)">
+            <option value="">All roles</option>
+            @for (name of roles(); track name) { <option [value]="name">{{ name }}</option> }
+        </select>
+    </div>
+    <div class="table-box">
+        @if (part() === 'Shifts') {
+        <table>
+            <thead><tr><th>Name</th>@for (name of weekDays; track name) { <th [class.today]="$index + 1 === weekDay">{{ name.slice(0, 3) }}</th> }<th>Hours</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.staffId) {
+                <tr>
+                    <td><a [routerLink]="['/main/staff', row.staffId]">{{ row.name }}</a></td>
+                    @for (name of weekDays; track name) {
+                    <td [class.today]="$index + 1 === weekDay">@for (s of shiftsOn(row, $index + 1); track $index) { <span>{{ shiftText(s) }}</span> } @empty { – }</td>
+                    }
+                    <td>{{ weekHours(row) }}</td>
+                </tr>
+                } @empty { <tr><td colspan="9">{{ list.loading() ? 'Loading…' : 'Nobody matches.' }}</td></tr> }
+            </tbody>
+        </table>
+        } @else {
+        <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>{{ part() === 'Left' ? 'Last working day' : 'Today' }}</th></tr></thead>
+            <tbody>
+                @for (row of shown(); track row.staffId) {
+                <tr>
+                    <td><b [attr.data-initials]="initials(row.name)"><a [routerLink]="['/main/staff', row.staffId]">{{ row.name }}</a></b></td>
+                    <td>{{ row.role }}</td>
+                    <td><a [href]="'tel:' + row.contactNumber">{{ row.contactNumber }}</a></td>
+                    <td>
+                        @if (part() === 'Left') { {{ row.leftOn | date:'dd/MM/yyyy' }} }
+                        @else if (startsLater(row.joinedOn)) { Starts on {{ row.joinedOn | date:'dd/MM/yyyy' }} }
+                        @else {
+                        @for (s of shiftsOn(row, weekDay); track $index) { <span>{{ shiftText(s) }}</span> } @empty { <span>No shift</span> }
+                        @if (isOnShift(row)) { <span class="badge text-bg-success">On shift now</span> }
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="4">{{ list.loading() ? 'Loading…' : search().trim() || role() ? 'Nobody matches.' : part() === 'Left' ? 'Nobody left.' : 'No staff yet. Add the first one.' }}</td></tr>
+                }
+            </tbody>
+        </table>
+        }
+    </div>
+</section>
+}

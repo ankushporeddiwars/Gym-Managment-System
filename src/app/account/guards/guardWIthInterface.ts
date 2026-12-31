@@ -1,10 +1,12 @@
 //Below is the old approch that was implemented using Interface
 
 import { Injectable } from '@angular/core';
-import {CanActivate, CanActivateChild, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { catchError, map, Observable, of } from 'rxjs';
+import { AccessService } from '../../../services/access/access.service';
+import { canOpen, homeOf, menuPageOf } from '../../../services/access/access-rules';
 import { LoginService } from '../../../services/login/login.service';
 import { ToastrService } from 'ngx-toastr';
-import { stat } from 'fs';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +15,8 @@ export class AuthGuard implements CanActivate,CanActivateChild{
   isLoggedIn = false;
   constructor(private loginService: LoginService,
     private router: Router,
-    private toastrService :ToastrService) {
+    private toastrService :ToastrService,
+    private access: AccessService) {
   }
 
   canActivate(): boolean {
@@ -28,13 +31,32 @@ export class AuthGuard implements CanActivate,CanActivateChild{
     }
   }
 
-canActivateChild(): boolean {
+  /** Signed in, and allowed to see this page. Otherwise the first own page opens. */
+  canActivateChild(_: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | boolean | UrlTree {
     this.isLoggedIn = this.loginService.getCookieValue('token') ? true : false;
-    if (this.isLoggedIn) {
-      return true; // Grant access to child routes
-    } else {
-      this.router.navigate(['/login']); // Redirect to login
-      return false;
+    const login = this.router.parseUrl('/login');
+    if (!this.isLoggedIn) {
+      return login;
     }
+    return this.access.load().pipe(
+      map(me => {
+        if (canOpen(state.url, me)) {
+          return true;
+        }
+        const home = homeOf(me);
+        if (!home) {
+          this.toastrService.error('You do not have access to any page. Ask your admin.');
+          return login;
+        }
+        // After signing in the dashboard is tried first. That needs no message.
+        if (!state.url.startsWith('/main/dashboard')) {
+          this.toastrService.error(`You do not have access to ${menuPageOf(state.url)!.displayName}`);
+        }
+        return this.router.parseUrl(home);
+      }),
+      catchError(() => {
+        this.toastrService.error('Your access could not be loaded. Please sign in again.');
+        return of(login);
+      }));
   }
 }

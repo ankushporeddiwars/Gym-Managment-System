@@ -7,6 +7,7 @@ import { finalize, map } from 'rxjs';
 import { WorkoutList } from '../../../../services/workouts/workout-list';
 import { WorkoutService } from '../../../../services/workouts/workout.service';
 import { ISaveWorkout, IWorkout, IWorkoutDay, IWorkoutItem, levels, muscles, workoutGoals } from '../../../dataModels/models/IWorkout';
+import { problemText } from '../../../../services/server-problem';
 
 const text = (value: string) => new FormControl(value, { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)] });
 const wholeNumber = (value: number, min: number, max: number) =>
@@ -108,7 +109,7 @@ export class WorkoutFormComponent implements OnInit {
         const id = this.id() || answer?.workoutId;
         this.router.navigate(id ? ['/main/workoutPlans', id] : ['/main/workoutPlans']);
       },
-      error: () => this.toastr.error('The plan could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The plan could not be saved')),
     });
   }
 

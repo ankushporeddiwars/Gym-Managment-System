@@ -21,6 +21,7 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
 import { PlanFormComponent } from '../plan-form/plan-form.component';
 import { SessionListComponent } from '../session-list/session-list.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** The sessions of one member with one trainer: what is used, what is left, and planning the next one. */
 @Component({
@@ -95,7 +96,7 @@ export class TrainingPlanComponent implements OnInit {
           this.form.reset({ date: null, start, minutes });
           this.list.load();
         },
-        error: () => this.toastr.error('The session could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The session could not be saved')),
       });
   }
 
@@ -119,7 +120,7 @@ export class TrainingPlanComponent implements OnInit {
           this.toastr.success('Training deleted');
           this.router.navigate(['/main/ptSessions']);
         },
-        error: () => this.toastr.error('The training could not be deleted'),
+        error: problem => this.toastr.error(problemText(problem, 'The training could not be deleted')),
       });
     });
   }

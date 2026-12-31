@@ -5,7 +5,7 @@ import { MemberList } from '../../../services/members/member-list';
 import { matchesText } from '../../../services/members/member-status';
 import { dayName, ruleInfos, ruleKinds, toSaveSettings, unknownWords } from '../../../services/messages/message-rules';
 import { MessageService } from '../../../services/messages/message.service';
-import { isMockApiOn } from '../../interceptor/mock-api.interceptor';
+import { problemText } from '../../../services/server-problem';
 import { channels, IMessageRule, IMessageSettings, RuleKind, SendMode } from '../../dataModels/models/IMessage';
 import { IUsers } from '../../dataModels/models/IUser';
 import { MessageTextComponent } from '../messages/message-text/message-text.component';
@@ -27,10 +27,9 @@ export class RemindersComponent implements OnInit {
   readonly infos = ruleInfos;
   readonly dayName = dayName;
   readonly channels = channels;
-  readonly isSample = isMockApiOn();
-  readonly modes: { id: SendMode; name: string; detail: string }[] = [
-    { id: 'By hand', name: 'By hand, free', detail: 'The messages are prepared every day. You press send on your own phone or in WhatsApp.' },
-    { id: 'Automatic', name: 'Automatic', detail: 'They go out by themselves. This needs a WhatsApp Business or SMS account, which charges for each message.' }
+  readonly modes: { id: SendMode; name: string; detail: string; isReady: boolean }[] = [
+    { id: 'By hand', name: 'By hand, free', detail: 'The messages are prepared every day. You press send on your own phone or in WhatsApp.', isReady: true },
+    { id: 'Automatic', name: 'Automatic, not available yet', detail: 'They will go out by themselves. This needs a WhatsApp Business or SMS account, which charges for each message.', isReady: false }
   ];
 
   readonly settings = signal<IMessageSettings | null>(null);
@@ -70,9 +69,9 @@ export class RemindersComponent implements OnInit {
         this.toastr.success('Saved');
         done?.();
       },
-      error: () => {
+      error: problem => {
         this.settings.set(before);
-        this.toastr.error('The change could not be saved');
+        this.toastr.error(problemText(problem, 'The change could not be saved'));
       },
     });
   }
@@ -113,9 +112,9 @@ export class RemindersComponent implements OnInit {
         this.toastr.success(`${member.firstName} ${member.lastName} ${agreed ? 'gets messages' : 'gets no more messages'}`);
         this.list.load();
       },
-      error: () => {
+      error: problem => {
         box.checked = !agreed;
-        this.toastr.error('The change could not be saved');
+        this.toastr.error(problemText(problem, 'The change could not be saved'));
       },
     });
   }

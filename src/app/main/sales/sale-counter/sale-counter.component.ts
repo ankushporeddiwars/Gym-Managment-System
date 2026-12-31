@@ -15,6 +15,7 @@ import { IProduct } from '../../../dataModels/models/IProduct';
 import { ISale } from '../../../dataModels/models/ISale';
 import { IUsers } from '../../../dataModels/models/IUser';
 import { MemberPickerComponent } from '../../shared/member-picker/member-picker.component';
+import { problemText } from '../../../../services/server-problem';
 
 const money = () => new FormControl<number | null>(null, [Validators.min(0), Validators.max(10_000_000), Validators.pattern(/^\d+(\.\d{1,2})?$/)]);
 
@@ -154,7 +155,7 @@ export class SaleCounterComponent implements OnInit {
         this.clear();
         this.box()?.nativeElement.focus();
       },
-      error: () => this.toastr.error('The sale could not be saved. Check the stock and try again.'),
+      error: problem => this.toastr.error(problemText(problem, 'The sale could not be saved. Check the stock and try again.')),
     });
   }
 

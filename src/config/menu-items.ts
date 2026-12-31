@@ -61,6 +61,7 @@ export const menuItems: MenuModel[] = [
         planned('offers')),
     group('Settings', 'settings',
         page('Gym Settings', 'setting'),
+        page('Gym Website', 'website'),
         planned('branches'),
         page('Users & Roles', 'userRoles')),
 ];

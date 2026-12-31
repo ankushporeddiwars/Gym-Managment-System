@@ -8,6 +8,7 @@ import { plansWith } from '../../../../services/workouts/workout-plan';
 import { WorkoutService } from '../../../../services/workouts/workout.service';
 import { IExercise, muscles } from '../../../dataModels/models/IWorkout';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** The exercises that plans are made of. The page around it provides `WorkoutList`. */
 @Component({
@@ -92,7 +93,7 @@ export class ExerciseLibraryComponent {
         this.open.set(false);
         this.list.load();
       },
-      error: () => this.toastr.error('The exercise could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The exercise could not be saved')),
     });
   }
 

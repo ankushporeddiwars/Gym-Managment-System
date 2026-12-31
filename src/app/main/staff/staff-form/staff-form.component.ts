@@ -16,6 +16,7 @@ import { shiftClash } from '../../../../services/staff/staff-plan';
 import { StaffService } from '../../../../services/staff/staff.service';
 import { ISaveStaff, IShift, IStaff, staffRoles } from '../../../dataModels/models/IStaff';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
+import { problemText } from '../../../../services/server-problem';
 
 const text = (...validators: any[]) => new FormControl('', { nonNullable: true, validators });
 const shiftForm = (shift: IShift) => new FormGroup({
@@ -125,7 +126,7 @@ export class StaffFormComponent implements OnInit {
         const id = this.id() || answer?.staffId;
         this.router.navigate(id ? ['/main/staff', id] : ['/main/staff']);
       },
-      error: () => this.toastr.error(`${staff.Name} could not be saved`),
+      error: problem => this.toastr.error(problemText(problem, `${staff.Name} could not be saved`)),
     });
   }
 

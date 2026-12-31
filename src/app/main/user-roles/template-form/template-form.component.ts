@@ -4,6 +4,7 @@ import { finalize } from 'rxjs';
 import { AppUserService } from '../../../../services/access/app-user.service';
 import { IAccessTemplate, IAppUser } from '../../../dataModels/models/IAppUser';
 import { PagePickerComponent } from '../page-picker/page-picker.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Adds or changes a template. */
 @Component({
@@ -86,7 +87,7 @@ export class TemplateFormComponent {
           this.toastr.success(`${this.name().trim()} saved`);
           this.saved.emit();
         },
-        error: () => this.toastr.error('The template could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The template could not be saved')),
       });
   }
 }

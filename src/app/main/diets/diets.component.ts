@@ -9,6 +9,7 @@ import { DietService } from '../../../services/diets/diet.service';
 import { MemberList } from '../../../services/members/member-list';
 import { dayOf } from '../../../services/members/member-status';
 import { foodTypes, IDietAssignment } from '../../dataModels/models/IDiet';
+import { problemText } from '../../../services/server-problem';
 
 /** The diet plans, and the members who follow one. */
 @Component({
@@ -65,7 +66,7 @@ export class DietsComponent implements OnInit {
         this.list.assignments.update(all => all.filter(a => a.assignmentId !== assignment.assignmentId));
         this.toastr.success(`${assignment.memberName} no longer has a diet plan`);
       },
-      error: () => this.toastr.error('The plan could not be removed'),
+      error: problem => this.toastr.error(problemText(problem, 'The plan could not be removed')),
     });
   }
 }

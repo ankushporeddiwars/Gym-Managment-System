@@ -1,0 +1,59 @@
+<div class="content">
+    <section class="sheet">
+        @if (sentBy()) {
+        <div role="status">
+            <h2>Thank you, {{ sentBy() }}!</h2>
+            <p>{{ gym().name }} has your enquiry and will contact you soon.</p>
+            <button type="button" class="btn btn-secondary" (click)="sentBy.set('')">Send another one</button>
+        </div>
+        } @else {
+        <h2>Send an enquiry</h2>
+        <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+            <div class="fields">
+                <div>
+                    <label for="firstName" class="matHeading">First name <strong>*</strong></label>
+                    <input id="firstName" class="form-control" autocomplete="given-name" formControlName="firstName" />
+                    @if (isWrong('firstName')) { <div class="field-error">Enter your first name.</div> }
+                </div>
+                <div>
+                    <label for="lastName" class="matHeading">Last name</label>
+                    <input id="lastName" class="form-control" autocomplete="family-name" formControlName="lastName" />
+                </div>
+                <div>
+                    <label for="phone" class="matHeading">Phone number <strong>*</strong></label>
+                    <input id="phone" type="tel" class="form-control" autocomplete="tel" formControlName="phone" />
+                    @if (isWrong('phone')) { <div class="field-error">Enter 7 to 15 digits.</div> }
+                </div>
+                <div>
+                    <label for="email" class="matHeading">Email</label>
+                    <input id="email" type="email" class="form-control" autocomplete="email" formControlName="email" />
+                    @if (isWrong('email')) { <div class="field-error">Enter an address like name&#64;example.com.</div> }
+                </div>
+                <div>
+                    <label for="goal" class="matHeading">Your goal</label>
+                    <select id="goal" class="form-control form-select" formControlName="goal">
+                        <option value="">Choose</option>
+                        @for (goal of goals; track goal) { <option [value]="goal">{{ goal }}</option> }
+                    </select>
+                </div>
+                @if (gym().packages.length) {
+                <div>
+                    <label for="package" class="matHeading">Package</label>
+                    <select id="package" class="form-control form-select" formControlName="packageId">
+                        <option [ngValue]="null">Not sure yet</option>
+                        @for (p of gym().packages; track p.id) { <option [ngValue]="p.id">{{ p.package }}, {{ p.months }}</option> }
+                    </select>
+                </div>
+                }
+                <div class="wide">
+                    <label for="note" class="matHeading">Your question</label>
+                    <textarea id="note" class="form-control" rows="3" maxlength="500" formControlName="note"></textarea>
+                </div>
+            </div>
+            @if (failed()) { <div class="field-error" role="alert">Your enquiry could not be sent. Please try again or call us.</div> }
+            <div class="form-actions"><button type="submit" class="btn btn-primary" [disabled]="busy()">{{ busy() ? 'Sending…' : 'Send enquiry' }}</button></div>
+            <p class="msg">{{ gym().name }} uses these details only to answer you.</p>
+        </form>
+        }
+    </section>
+</div>

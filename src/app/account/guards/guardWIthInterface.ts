@@ -2,9 +2,10 @@
 
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { catchError, map, Observable, of } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { AccessService } from '../../../services/access/access.service';
 import { canOpen, homeOf, menuPageOf } from '../../../services/access/access-rules';
+import { GymService } from '../../../services/gym/gym.service';
 import { LoginService } from '../../../services/login/login.service';
 import { ToastrService } from 'ngx-toastr';
 
@@ -16,7 +17,8 @@ export class AuthGuard implements CanActivate,CanActivateChild{
   constructor(private loginService: LoginService,
     private router: Router,
     private toastrService :ToastrService,
-    private access: AccessService) {
+    private access: AccessService,
+    private gym: GymService) {
   }
 
   canActivate(): boolean {
@@ -38,8 +40,8 @@ export class AuthGuard implements CanActivate,CanActivateChild{
     if (!this.isLoggedIn) {
       return login;
     }
-    return this.access.load().pipe(
-      map(me => {
+    return forkJoin([this.access.load(), this.gym.load()]).pipe(
+      map(([me]) => {
         if (canOpen(state.url, me)) {
           return true;
         }

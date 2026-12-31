@@ -1,4 +1,7 @@
-/** Everything on the login page that changes from one gym to another. */
+/**
+ * Texts of the login page, and the gym on receipts, messages and in the side panel.
+ * name, logoUrl, address and phone are replaced after signing in by those of the gym, see src/services/gym/gym.service.ts.
+ */
 export interface GymSettings {
     /** Shown at the top of the login page and in the browser tab. */
     name: string;

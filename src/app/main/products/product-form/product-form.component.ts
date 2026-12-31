@@ -14,6 +14,7 @@ import { ProductList } from '../../../../services/products/product-list';
 import { ProductService } from '../../../../services/products/product.service';
 import { ISaveProduct, productCategories } from '../../../dataModels/models/IProduct';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
+import { problemText } from '../../../../services/server-problem';
 
 const twoDecimals = Validators.pattern(/^\d+(\.\d{1,2})?$/);
 const pieces = (value: number | null) => new FormControl(value, [Validators.required, Validators.min(0), Validators.max(100_000), Validators.pattern(/^\d+$/)]);
@@ -90,7 +91,7 @@ export class ProductFormComponent implements OnInit {
         const id = this.id() || answer?.productId;
         this.router.navigate(id ? ['/main/products', id] : ['/main/products']);
       },
-      error: () => this.toastr.error(`${product.Name} could not be saved`),
+      error: problem => this.toastr.error(problemText(problem, `${product.Name} could not be saved`)),
     });
   }
 

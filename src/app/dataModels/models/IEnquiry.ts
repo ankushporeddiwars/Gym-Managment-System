@@ -2,7 +2,7 @@ export const contactTypes = ['Call', 'WhatsApp', 'Visit', 'Trial'] as const;
 export type ContactType = typeof contactTypes[number];
 
 export const goals = ['Lose weight', 'Build muscle', 'Stay fit', 'Group classes', 'Personal training', 'Other'] as const;
-export const sources = ['Walk-in', 'Phone call', 'Friend', 'Instagram', 'Facebook', 'Google', 'Other'] as const;
+export const sources = ['Walk-in', 'Phone call', 'Friend', 'Instagram', 'Facebook', 'Google', 'Website', 'Other'] as const;
 
 export const outcomes = ['Interested', 'Needs time', 'No answer', 'Not interested'] as const;
 export type Outcome = typeof outcomes[number];

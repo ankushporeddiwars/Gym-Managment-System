@@ -6,6 +6,7 @@ import { AccessService } from '../../../../services/access/access.service';
 import { allPages, alwaysOn } from '../../../../services/access/access-rules';
 import { AppUserService } from '../../../../services/access/app-user.service';
 import { PagePickerComponent } from '../../user-roles/page-picker/page-picker.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Switches pages off for the whole gym, such as the store when there is none. */
 @Component({
@@ -46,7 +47,7 @@ export class MenuSettingsComponent {
           this.draft.set(null);
           this.toastr.success('Menu saved');
         },
-        error: () => this.toastr.error('The menu could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The menu could not be saved')),
       });
   }
 }

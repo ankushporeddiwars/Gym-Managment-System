@@ -8,6 +8,7 @@ import { PackageServiceBase } from '../../../../../services/proxy-api/package-se
 import { PackageService } from '../../../../../services/package/package.service';
 import { IPackage } from '../../../../dataModels/models/IPackage';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../../../services/server-problem';
 
 @Component({
   selector: 'app-package',
@@ -116,7 +117,7 @@ export class PackageComponent implements OnInit {
             }
             this.load();
           },
-          error: () => this.toastr.error('The package could not be deleted'),
+          error: problem => this.toastr.error(problemText(problem, 'The package could not be deleted')),
         });
     });
   }
@@ -141,7 +142,7 @@ export class PackageComponent implements OnInit {
           done();
           this.load();
         },
-        error: () => this.toastr.error('The package could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The package could not be saved')),
       });
   }
 

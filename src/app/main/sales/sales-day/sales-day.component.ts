@@ -10,6 +10,7 @@ import { piecesSold, salesTotals } from '../../../../services/sales/sale-figures
 import { SaleService } from '../../../../services/sales/sale.service';
 import { ISale } from '../../../dataModels/models/ISale';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Everything that was sold on one day, and how it was paid. */
 @Component({
@@ -88,7 +89,7 @@ export class SalesDayComponent implements OnInit, OnDestroy {
           this.toastr.success(`Sale ${sale.receiptNo} cancelled`);
           this.load();
         },
-        error: () => this.toastr.error('The sale could not be cancelled'),
+        error: problem => this.toastr.error(problemText(problem, 'The sale could not be cancelled')),
       });
     });
   }

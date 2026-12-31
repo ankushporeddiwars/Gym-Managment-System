@@ -1,0 +1,131 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    background: var(--gym-page);
+    color: var(--gym-ink);
+    font-family: var(--gym-font);
+}
+
+header,
+main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 4vw, 2rem);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.2rem;
+}
+
+.intro {
+    max-width: 40rem;
+    margin: clamp(1rem, 6vw, 4rem) 0 1.5rem;
+}
+
+h1 {
+    margin: 0 0 1.2rem;
+    font: 800 clamp(2.6rem, 8vw, 5rem) / 0.95 var(--gym-font);
+    font-stretch: 75%;
+}
+
+label {
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+
+#search {
+    height: 3.6rem;
+    background: #ffffff;
+    font-size: 1.15rem !important;
+}
+
+.note {
+    color: var(--gym-muted);
+}
+
+ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.3rem;
+    background: #ffffff;
+    color: var(--gym-ink);
+    transition: transform 0.2s;
+
+    &:hover {
+        transform: translateY(-0.2rem);
+    }
+
+    &:focus-within {
+        outline: 3px solid var(--gym-main);
+    }
+}
+
+.cover {
+    display: flex;
+    align-items: flex-end;
+    height: 11rem;
+    padding: 1rem;
+    background: linear-gradient(120deg, var(--gym-ink), var(--gym-main)) center / cover;
+
+    img {
+        max-width: 5rem;
+        max-height: 3rem;
+    }
+}
+
+.text {
+    padding: 1.1rem 1.3rem 1.3rem;
+
+    p {
+        margin: 0.2rem 0 0.4rem;
+    }
+
+    small {
+        color: var(--gym-muted);
+    }
+}
+
+h2 {
+    margin: 0;
+    font: 700 1.35rem/1.2 var(--gym-font);
+
+    a {
+        color: inherit;
+        text-decoration: none;
+        outline: none;
+
+        // The whole card opens the gym.
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+        }
+    }
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    margin-top: 2.5rem;
+
+    h2 {
+        width: 100%;
+    }
+
+    > a {
+        color: var(--gym-main);
+    }
+}

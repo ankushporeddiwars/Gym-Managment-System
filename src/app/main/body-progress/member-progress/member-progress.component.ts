@@ -13,6 +13,7 @@ import { IMeasurement, measures } from '../../../dataModels/models/IMeasurement'
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { MeasurementFormComponent } from '../measurement-form/measurement-form.component';
 import { ProgressChartComponent } from '../progress-chart/progress-chart.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** The measurements of one member: the newest numbers, a chart of the chosen one, and all of them in a table. */
 @Component({
@@ -107,7 +108,7 @@ export class MemberProgressComponent implements OnInit {
           this.toastr.success('Measurement deleted');
           this.saved();
         },
-        error: () => this.toastr.error('The measurement could not be deleted'),
+        error: problem => this.toastr.error(problemText(problem, 'The measurement could not be deleted')),
       });
     });
   }

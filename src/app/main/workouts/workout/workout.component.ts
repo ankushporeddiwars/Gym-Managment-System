@@ -13,6 +13,7 @@ import { WorkoutService } from '../../../../services/workouts/workout.service';
 import { IUsers } from '../../../dataModels/models/IUser';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { Follower, PlanMembersComponent } from '../../shared/plan-members/plan-members.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** One workout plan: its days, and the members who follow it. */
 @Component({
@@ -67,7 +68,7 @@ export class WorkoutComponent implements OnInit {
           this.planMembers()?.reset();
           this.list.load();
         },
-        error: () => this.toastr.error('The plan could not be assigned'),
+        error: problem => this.toastr.error(problemText(problem, 'The plan could not be assigned')),
       });
   }
 
@@ -81,7 +82,7 @@ export class WorkoutComponent implements OnInit {
         this.list.assignments.update(all => all.filter(a => a.assignmentId !== follower.assignmentId));
         this.toastr.success(`${follower.memberName} no longer has this plan`);
       },
-      error: () => this.toastr.error('The plan could not be removed'),
+      error: problem => this.toastr.error(problemText(problem, 'The plan could not be removed')),
     });
   }
 
@@ -101,7 +102,7 @@ export class WorkoutComponent implements OnInit {
           this.toastr.success('Plan deleted');
           this.router.navigate(['/main/workoutPlans']);
         },
-        error: () => this.toastr.error('The plan could not be deleted'),
+        error: problem => this.toastr.error(problemText(problem, 'The plan could not be deleted')),
       });
     });
   }

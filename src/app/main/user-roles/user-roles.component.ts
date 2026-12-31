@@ -12,6 +12,7 @@ import { IStaff } from '../../dataModels/models/IStaff';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { TemplateFormComponent } from './template-form/template-form.component';
 import { UserFormComponent } from './user-form/user-form.component';
+import { problemText } from '../../../services/server-problem';
 
 /** Who can sign in, what they see, and the templates to create the next user. Only for admins. */
 @Component({
@@ -145,7 +146,7 @@ export class UserRolesComponent implements OnInit {
         this.toastr.success(message);
         this.saved();
       },
-      error: () => this.toastr.error('The change could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The change could not be saved')),
     });
   }
 }

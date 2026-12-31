@@ -9,6 +9,7 @@ import { DietList } from '../../../../services/diets/diet-list';
 import { knownFoods } from '../../../../services/diets/diet-plan';
 import { DietService } from '../../../../services/diets/diet.service';
 import { dietGoals, foodTypes, IDiet, IFoodItem, IMeal, ISaveDiet } from '../../../dataModels/models/IDiet';
+import { problemText } from '../../../../services/server-problem';
 
 const text = (value: string) => new FormControl(value, { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)] });
 /** May stay empty when nobody knows the number. */
@@ -125,7 +126,7 @@ export class DietFormComponent implements OnInit {
         const id = this.id() || answer?.dietId;
         this.router.navigate(id ? ['/main/dietPlans', id] : ['/main/dietPlans']);
       },
-      error: () => this.toastr.error('The plan could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The plan could not be saved')),
     });
   }
 

@@ -46,8 +46,8 @@ $error: #b3162b;
   gap: 16px;
 }
 
-.name { font-size: 20px; font-weight: 700; }
-.logo { max-height: 56px; max-width: 60%; }
+.name { color: inherit; font-size: 20px; font-weight: 700; }
+.logo { max-height: 56px; max-width: 100%; }
 
 .stage {
   flex: 1 1 0;

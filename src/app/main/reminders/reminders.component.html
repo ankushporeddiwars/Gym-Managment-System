@@ -5,7 +5,7 @@
     <fieldset class="choices modes" [disabled]="busy()">
         <legend class="visually-hidden">How messages are sent</legend>
         @for (mode of modes; track mode.id) {
-        <label><input type="radio" name="mode" [checked]="s.mode === mode.id" (change)="save({ mode: mode.id })"><span><b>{{ mode.name }}</b><small>{{ mode.detail }}</small></span></label>
+        <label><input type="radio" name="mode" [checked]="s.mode === mode.id" [disabled]="!mode.isReady" (change)="save({ mode: mode.id })"><span><b>{{ mode.name }}</b><small>{{ mode.detail }}</small></span></label>
         }
     </fieldset>
     <fieldset class="choices way" [disabled]="busy()">
@@ -19,7 +19,6 @@
         <label for="sendAt" class="matHeading">Time of the daily messages</label>
         <input #time id="sendAt" type="time" class="form-control" min="08:00" max="21:00" [value]="s.sendAt" (change)="time.value ? save({ sendAt: time.value }) : time.value = s.sendAt" />
     </div>
-    @if (isSample) { <p class="msg"><b>Sample data: nothing is really sent.</b> Your server must be connected to {{ s.channel === 'WhatsApp' ? 'WhatsApp Business' : 'an SMS service' }} first.</p> }
     }
 </section>
 

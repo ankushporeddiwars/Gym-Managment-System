@@ -1,0 +1,43 @@
+<header>
+    <b>Gym finder</b>
+    <a class="gym-button" routerLink="/login">Gym login</a>
+</header>
+<main class="content">
+    <div class="intro">
+        @if (city) {
+        <h1>Gyms in {{ cityName() }}</h1>
+        <a class="gym-button" routerLink="/">Search all gyms</a>
+        } @else {
+        <h1>Find your gym</h1>
+        <label for="search">Name, city or area</label>
+        <input #box id="search" type="search" class="form-control" autocomplete="off" [value]="search()" (input)="type(box.value)" />
+        }
+    </div>
+    @if (gyms(); as list) {
+    <p class="note" aria-live="polite">@if (list.length) { {{ list.length }} {{ list.length === 1 ? 'gym' : 'gyms' }} } @else if (city) { No gym here yet. } @else { No gym found for “{{ search() }}”. Try only the city, or a part of the name. }</p>
+    <ul>
+        @for (gym of list; track gym.code) {
+        <li [attr.data-theme]="gym.theme">
+            <div class="cover" [style.background-image]="gym.cover ? 'url(&quot;' + gym.cover + '&quot;)' : null">
+                @if (gym.logo) { <img [src]="gym.logo" alt="" /> }
+            </div>
+            <div class="text">
+                <h2><a [routerLink]="['/gym', gym.code]">{{ gym.name }}</a></h2>
+                <p>{{ placeOf(gym) }}</p>
+                @if (gym.features.length) { <small>{{ gym.features.slice(0, 4).join(', ') }}</small> }
+            </div>
+        </li>
+        }
+    </ul>
+    @if (cities().length) {
+    <nav aria-label="Gyms by city">
+        <h2>Gyms by city</h2>
+        @for (c of cities(); track c.slug) { <a [routerLink]="['/gyms', c.slug]">{{ c.name }} ({{ c.count }})</a> }
+    </nav>
+    }
+    } @else if (failed()) {
+    <p class="note" role="alert">The gyms could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="retry()">Try again</button></p>
+    } @else {
+    <p class="note">Loading…</p>
+    }
+</main>

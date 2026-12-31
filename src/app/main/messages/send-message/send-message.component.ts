@@ -4,6 +4,7 @@ import { ToastrService } from 'ngx-toastr';
 import { messageLink } from '../../../../services/messages/message-rules';
 import { MessageService } from '../../../../services/messages/message.service';
 import { Channel, channels, IMessage } from '../../../dataModels/models/IMessage';
+import { problemText } from '../../../../services/server-problem';
 
 /** Shows a prepared message. One press opens it in WhatsApp. */
 @Component({
@@ -40,7 +41,7 @@ export class SendMessageComponent {
 
   sent(channel: Channel): void {
     this.service.setStatus([this.message.messageId], 'Sent', channel).subscribe({
-      error: () => this.toastr.error('The message could not be marked as sent'),
+      error: problem => this.toastr.error(problemText(problem, 'The message could not be marked as sent')),
     });
     this.ref.close();
   }

@@ -12,6 +12,7 @@ import { dayOf, initialsOf } from '../../../../services/members/member-status';
 import { toDateOnly } from '../../../../services/members/membership-dates';
 import { ContactType, contactTypes, lostReasons, Outcome, outcomes } from '../../../dataModels/models/IEnquiry';
 import { NextStepComponent, nextStepForm } from '../../shared/next-step/next-step.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** One enquiry: its history, and a form for the contact that just took place. */
 @Component({
@@ -99,7 +100,7 @@ export class FollowUpComponent implements OnInit {
         this.toastr.success(lost ? 'Enquiry closed' : 'Follow up saved');
         this.router.navigate(['/main/followUps']);
       },
-      error: () => this.toastr.error('The follow up could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The follow up could not be saved')),
     });
   }
 }

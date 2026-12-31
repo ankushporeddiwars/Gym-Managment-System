@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { of, throwError } from 'rxjs';
 import { AccessService } from '../../../services/access/access.service';
 import { AppUserService } from '../../../services/access/app-user.service';
+import { GymService } from '../../../services/gym/gym.service';
 import { LoginService } from '../../../services/login/login.service';
 import { StaffService } from '../../../services/staff/staff.service';
 import { AuthGuard } from '../../account/guards/guardWIthInterface';
@@ -55,6 +56,7 @@ describe('Users and roles', () => {
         ]),
         { provide: AppUserService, useValue: service },
         { provide: StaffService, useValue: { getStaff: () => of(staff) } },
+        { provide: GymService, useValue: { load: () => of(null) } },
         { provide: LoginService, useValue: { getCookieValue: () => token } },
         { provide: ToastrService, useValue: toastr },
       ]

@@ -7,6 +7,7 @@ import { MessageService } from '../../../../services/messages/message.service';
 import { Audience, audiences, channels, ICampaign } from '../../../dataModels/models/IMessage';
 import { IUsers } from '../../../dataModels/models/IUser';
 import { MessageTextComponent } from '../../messages/message-text/message-text.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Adds or changes an offer, event, festival or announcement. Only a title is needed, the rest is filled in. */
 @Component({
@@ -81,7 +82,7 @@ export class CampaignFormComponent {
           this.toastr.success(`${value.title.trim()} saved`);
           this.saved.emit();
         },
-        error: () => this.toastr.error('It could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'It could not be saved')),
       });
   }
 }

@@ -12,6 +12,7 @@ import { ProductService } from '../../../../services/products/product.service';
 import { IStockChange } from '../../../dataModels/models/IProduct';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { StockFormComponent } from '../stock-form/stock-form.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** One product, its stock and everything that changed the stock. */
 @Component({
@@ -84,7 +85,7 @@ export class ProductPageComponent implements OnInit {
           this.toastr.success(`${product.name} was deleted`);
           this.router.navigate(['/main/products']);
         },
-        error: () => this.toastr.error(`${product.name} could not be deleted`),
+        error: problem => this.toastr.error(problemText(problem, `${product.name} could not be deleted`)),
       });
     });
   }

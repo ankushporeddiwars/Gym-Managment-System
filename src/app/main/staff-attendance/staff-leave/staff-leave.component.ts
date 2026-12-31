@@ -17,6 +17,7 @@ import { hasLeft } from '../../../../services/staff/staff-plan';
 import { ISaveStaffLeave, IStaffLeave, leaveKinds, LeaveStatus } from '../../../dataModels/models/IStaffAttendance';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Writes down leave requests, and approves or refuses them. The page around it provides the lists. */
 @Component({
@@ -102,7 +103,7 @@ export class StaffLeaveComponent {
         then?.();
         this.list.load();
       },
-      error: () => this.toastr.error('This could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'This could not be saved')),
     });
   }
 

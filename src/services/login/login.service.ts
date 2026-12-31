@@ -5,6 +5,7 @@ import { LoginCredentials } from '../../app/dataModels/loginCredentials';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
+import { gymCookie } from '../gym/gym.service';
 import { environment } from '../../config/api-endpoint-settings';
 
 @Injectable({
@@ -27,8 +28,12 @@ export class LoginService extends LoginServicebase {
   }
 
   public override LogOut(): void {
-    this.router.navigate(['/login']);
-    this.cookieService.deleteAll('/', 'localhost');
+    const code = this.cookieService.get(gymCookie);
+    this.router.navigate(code ? ['/gym', code, 'login'] : ['/login']);
+    // Those of the gym only: the seller can be signed in as well.
+    for (const name of [gymCookie, 'user', 'legalEntityId', 'token', 'refreshToken']) {
+      this.cookieService.delete(name, '/');
+    }
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('masters');
     }

@@ -6,6 +6,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { JwtAuthInterceptor } from './interceptor/jwt-auth.interceptor';
+import { GymCodeInterceptor } from './interceptor/gym-code.interceptor';
 import { MockApiInterceptor } from './interceptor/mock-api.interceptor';
 import { provideToastr } from 'ngx-toastr';
 
@@ -18,7 +19,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideAnimations(),
     provideToastr(),
-    provideHttpClient(withInterceptors([MockApiInterceptor, JwtAuthInterceptor])),
+    provideHttpClient(withInterceptors([GymCodeInterceptor, MockApiInterceptor, JwtAuthInterceptor])),
     provideHttpClient(withFetch()),
   ]
 };

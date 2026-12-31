@@ -1,0 +1,157 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    background: var(--gym-page);
+    color: var(--gym-ink);
+    font: 400 1.05rem/1.55 var(--gym-font);
+}
+
+.wide,
+header {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 2rem);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.6rem;
+}
+
+.name {
+    color: inherit;
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    img {
+        max-width: 10rem;
+        max-height: 3rem;
+    }
+}
+
+.hero {
+    display: grid;
+    align-items: end;
+    min-height: min(38rem, 76vh);
+    padding: 3rem 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--gym-ink) 92%, transparent), color-mix(in srgb, var(--gym-ink) 15%, transparent) 75%), var(--cover) center / cover, var(--gym-ink);
+    color: #ffffff;
+
+    &.plain {
+        min-height: 24rem;
+        background: linear-gradient(120deg, var(--gym-ink), var(--gym-main));
+    }
+
+    > .wide {
+        width: 100%;
+    }
+}
+
+h1 {
+    max-width: 14em;
+    margin: 0 0 0.8rem;
+    font: 800 clamp(2.8rem, 8vw, 6rem) / 0.95 var(--gym-font);
+    font-stretch: 75%;
+    overflow-wrap: anywhere;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.light {
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
+section.wide {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+
+    &:last-child {
+        padding-bottom: 4rem;
+    }
+}
+
+h2 {
+    margin: 0 0 1rem;
+    font: 700 clamp(1.6rem, 3vw, 2.1rem) / 1.15 var(--gym-font);
+}
+
+.split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+}
+
+.about {
+    max-width: 38em;
+    white-space: pre-line;
+}
+
+dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--gym-line);
+}
+
+dd {
+    margin: 0;
+    text-align: right;
+}
+
+ul {
+    display: grid;
+    gap: 0.8rem 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.features {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+
+    li {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+    }
+
+    app-icon {
+        color: var(--gym-main);
+    }
+}
+
+.prices {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+
+    li {
+        display: grid;
+        gap: 0.1rem;
+        padding: 1.3rem;
+        border-radius: 1.2rem;
+        background: #ffffff;
+    }
+
+    strong {
+        margin: 0.6rem 0 0.9rem;
+        font-size: 2.1rem;
+        font-stretch: 75%;
+        line-height: 1;
+    }
+}
+
+address a {
+    color: var(--gym-main);
+}
+
+.empty {
+    padding-top: 18vh;
+}

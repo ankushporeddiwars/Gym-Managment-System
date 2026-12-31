@@ -1,5 +1,5 @@
-// TEMPORARY: answers API calls with sample data so pages can be built without the backend.
-// Turn it off with `useMockApi: false` in src/config/api-endpoint-settings.ts.
+// Answers API calls with sample data, to try the pages without a server.
+// Turn it on with `useMockApi: true` in src/config/api-endpoint-settings.ts.
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { isDevMode } from '@angular/core';
 import { delay, of } from 'rxjs';
@@ -24,6 +24,10 @@ import { IStaff, IStaffDocument } from '../dataModels/models/IStaff';
 import { IVisit } from '../dataModels/models/IVisit';
 import { toTime } from '../../services/attendance/attendance-figures';
 import { IPackage } from '../dataModels/models/IPackage';
+import { IClient } from '../dataModels/models/IClient';
+import { IGymProfile, IPublicGym } from '../dataModels/models/IGym';
+import { cleanCode, placeOf } from '../../services/gym/gym-page';
+import { gymHeader } from './gym-code.interceptor';
 import { IAccessTemplate, IAppUser, IMyAccess } from '../dataModels/models/IAppUser';
 import { allPages } from '../../services/access/access-rules';
 import { EventMessageKind, ICampaign, IMessage, IMessageSettings } from '../dataModels/models/IMessage';
@@ -449,58 +453,93 @@ const defaultAppUsers: IAppUser[] = ([
   appUserId: i + 1, userName, name, staffId, isAdmin: !template, isActive: true, templateId: template || null, pages: defaultTemplates[template - 1]?.pages ?? []
 }));
 
+const defaultGyms: IGymProfile[] = [
+  {
+    code: 'explore-gym', name: 'Explore Gym', headline: 'Load the bar.', logo: '', cover: '/assets/gym-cover.jpg',
+    about: 'A gym for beginners and for people who have trained for years. Coaches show you every exercise in your first week and write a plan with you.\n\nCome by for a free trial visit.',
+    photos: [{ url: '/assets/gym-cover.jpg', caption: 'Strength area' }, { url: '/assets/gym-login-still.webp', caption: 'Our plates' }],
+    features: ['Cardio machines', 'Free weights', 'Personal training', 'Group classes', 'Yoga', 'Lockers', 'Showers', 'Parking'],
+    address: '12 Sample Street', city: 'Mumbai', phone: '9000000100', email: 'hello@explore-gym.example', instagram: '', facebook: '',
+    hours: [{ days: 'Monday to Saturday', time: '6 AM to 10 PM' }, { days: 'Sunday', time: '7 AM to 1 PM' }], theme: 'blue', showPrices: true, isPublished: true
+  },
+  {
+    code: 'iron-temple', name: 'Iron Temple', headline: 'Old school strength.', logo: '', cover: '',
+    about: 'A small gym with heavy weights and no waiting.', photos: [], features: ['Free weights', 'Strength machines', 'Drinking water', 'Women only hours'],
+    address: '4 Example Road', city: 'Pune', phone: '9000000200', email: '', instagram: '', facebook: '',
+    hours: [{ days: 'Every day', time: '5 AM to 11 PM' }], theme: 'orange', showPrices: true, isPublished: true
+  },
+];
+
+// Every gym has its own data. The first one keeps the plain names below, the others have their code in it: "mock-iron-temple:users".
+const firstGym = defaultGyms[0].code;
+const defaultClients: IClient[] = defaultGyms.map((gym, i) => ({
+  code: gym.code, name: gym.name, city: gym.city, contactName: ['Gym Owner', 'Temple Owner'][i], phone: gym.phone, email: gym.email, adminUserName: 'admin',
+  paidUntil: [daysFromToday(60), daysFromToday(-5)][i], note: '', isActive: true, createdOn: daysFromToday([-400, -20][i]), memberCount: 0
+}));
+/** The gym of the call that is being answered. */
+let gymCode = firstGym;
+const keyOf = (key: string) => gymCode === firstGym || ['mock-gyms', 'mock-clients'].includes(key) ? key : key.replace('mock-', `mock-${gymCode}:`);
+const save = (key: string, value: string) => localStorage.setItem(keyOf(key), value);
+/** What a new gym starts with. Everything else is empty. */
+const starters = ['mock-gyms', 'mock-clients', 'mock-packages', 'mock-exercises', 'mock-message-settings', 'mock-app-users', 'mock-access-templates'];
+
 // Members, payments, packages, enquiries, visits, classes, class bookings, training plans, exercises, workouts, diets, measurements, expenses, salaries, products, sales, messages and staff are kept in the browser, so changes survive a reload.
 // To start again from the defaults, delete "mock-users", "mock-payments", "mock-packages", "mock-enquiries",
 // "mock-visits", "mock-classes", "mock-class-bookings", "mock-pt-plans",
 // "mock-exercises", "mock-workouts", "mock-workout-assignments", "mock-diets", "mock-diet-assignments",
 // "mock-measurements", "mock-expenses", "mock-salaries", "mock-products", "mock-stock-changes", "mock-sales", "mock-messages",
-// "mock-message-settings", "mock-campaigns", "mock-app-users", "mock-access-templates", "mock-hidden-pages", "mock-staff", "mock-staff-documents",
+// "mock-message-settings", "mock-campaigns", "mock-gyms", "mock-clients", "mock-app-users", "mock-access-templates", "mock-hidden-pages", "mock-staff", "mock-staff-documents",
 // "mock-staff-marks" and "mock-staff-leaves" from localStorage.
 const read = <T>(key: string, defaults: T[]): T[] => {
-  const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
-  return saved ? JSON.parse(saved) : defaults;
+  const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(keyOf(key));
+  return saved ? JSON.parse(saved) : gymCode === firstGym || starters.includes(key) ? defaults : [];
 };
+const readGyms = () => read('mock-gyms', defaultGyms);
+const findGym = (code: string) => readGyms().find(g => g.code === cleanCode(code));
+const readClients = () => read('mock-clients', defaultClients);
+const writeClients = (list: IClient[]) => save('mock-clients', JSON.stringify(list));
+const isSwitchedOff = (code: string) => readClients().find(c => c.code === code)?.isActive === false;
 const readPackages = () => read('mock-packages', defaultPackages);
-const writePackages = (list: IPackage[]) => localStorage.setItem('mock-packages', JSON.stringify(list));
+const writePackages = (list: IPackage[]) => save('mock-packages', JSON.stringify(list));
 // whatsAppOk, audience and a missing channel come from a day before text messages were added.
 const readUsers = () => read<any>('mock-users', defaultUsers).map(({ whatsAppOk, ...u }) => ({ ...u, messagesOk: u.messagesOk ?? whatsAppOk }));
 const readPayments = () => read('mock-payments', defaultPayments);
 const readEnquiries = () => read('mock-enquiries', defaultEnquiries);
-const writeEnquiries = (list: IEnquiry[]) => localStorage.setItem('mock-enquiries', JSON.stringify(list));
+const writeEnquiries = (list: IEnquiry[]) => save('mock-enquiries', JSON.stringify(list));
 const readVisits = () => read('mock-visits', defaultVisits);
-const writeVisits = (list: IVisit[]) => localStorage.setItem('mock-visits', JSON.stringify(list));
+const writeVisits = (list: IVisit[]) => save('mock-visits', JSON.stringify(list));
 const readClasses = () => read('mock-classes', defaultClasses);
-const writeClasses = (list: IGymClass[]) => localStorage.setItem('mock-classes', JSON.stringify(list));
+const writeClasses = (list: IGymClass[]) => save('mock-classes', JSON.stringify(list));
 const readClassBookings = () => read('mock-class-bookings', defaultClassBookings);
-const writeClassBookings = (list: IClassBooking[]) => localStorage.setItem('mock-class-bookings', JSON.stringify(list));
+const writeClassBookings = (list: IClassBooking[]) => save('mock-class-bookings', JSON.stringify(list));
 const readPtPlans = () => read('mock-pt-plans', defaultPtPlans);
-const writePtPlans = (list: IPtPlan[]) => localStorage.setItem('mock-pt-plans', JSON.stringify(list));
+const writePtPlans = (list: IPtPlan[]) => save('mock-pt-plans', JSON.stringify(list));
 const updatePtPlans = (change: (plan: IPtPlan) => object) => {
   writePtPlans(readPtPlans().map(plan => ({ ...plan, ...change(plan) })));
   return null;
 };
 const readExercises = () => read('mock-exercises', defaultExercises);
-const writeExercises = (list: IExercise[]) => localStorage.setItem('mock-exercises', JSON.stringify(list));
+const writeExercises = (list: IExercise[]) => save('mock-exercises', JSON.stringify(list));
 const readWorkouts = () => read('mock-workouts', defaultWorkouts);
-const writeWorkouts = (list: IWorkout[]) => localStorage.setItem('mock-workouts', JSON.stringify(list));
+const writeWorkouts = (list: IWorkout[]) => save('mock-workouts', JSON.stringify(list));
 const readWorkoutAssignments = () => read('mock-workout-assignments', defaultWorkoutAssignments);
-const writeWorkoutAssignments = (list: IWorkoutAssignment[]) => localStorage.setItem('mock-workout-assignments', JSON.stringify(list));
+const writeWorkoutAssignments = (list: IWorkoutAssignment[]) => save('mock-workout-assignments', JSON.stringify(list));
 const readDiets = () => read('mock-diets', defaultDiets);
-const writeDiets = (list: IDiet[]) => localStorage.setItem('mock-diets', JSON.stringify(list));
+const writeDiets = (list: IDiet[]) => save('mock-diets', JSON.stringify(list));
 const readDietAssignments = () => read('mock-diet-assignments', defaultDietAssignments);
-const writeDietAssignments = (list: IDietAssignment[]) => localStorage.setItem('mock-diet-assignments', JSON.stringify(list));
+const writeDietAssignments = (list: IDietAssignment[]) => save('mock-diet-assignments', JSON.stringify(list));
 const readMeasurements = () => read('mock-measurements', defaultMeasurements);
-const writeMeasurements = (list: IMeasurement[]) => localStorage.setItem('mock-measurements', JSON.stringify(list));
+const writeMeasurements = (list: IMeasurement[]) => save('mock-measurements', JSON.stringify(list));
 const readExpenses = () => read('mock-expenses', [...defaultExpenses, ...sampleSalaries().map(s => salaryExpense(s, 1000 + s.salaryId))]);
-const writeExpenses = (list: IExpense[]) => localStorage.setItem('mock-expenses', JSON.stringify(list));
+const writeExpenses = (list: IExpense[]) => save('mock-expenses', JSON.stringify(list));
 const readSalaries = () => read('mock-salaries', sampleSalaries());
-const writeSalaries = (list: ISalary[]) => localStorage.setItem('mock-salaries', JSON.stringify(list));
+const writeSalaries = (list: ISalary[]) => save('mock-salaries', JSON.stringify(list));
 const readProducts = () => read('mock-products', defaultProducts);
-const writeProducts = (list: IProduct[]) => localStorage.setItem('mock-products', JSON.stringify(list));
+const writeProducts = (list: IProduct[]) => save('mock-products', JSON.stringify(list));
 const readStockChanges = () => read('mock-stock-changes', defaultStockChanges);
-const writeStockChanges = (list: IStockChange[]) => localStorage.setItem('mock-stock-changes', JSON.stringify(list));
+const writeStockChanges = (list: IStockChange[]) => save('mock-stock-changes', JSON.stringify(list));
 const readSales = () => read('mock-sales', defaultSales);
-const writeSales = (list: ISale[]) => localStorage.setItem('mock-sales', JSON.stringify(list));
+const writeSales = (list: ISale[]) => save('mock-sales', JSON.stringify(list));
 /** Changes the stock of a product and writes it in the history. */
 const addStockChange = (productId: number, quantity: number, kind: string, date: string, note: string, change: Partial<IProduct> = {}) => {
   const product = readProducts().find(p => p.productId === productId);
@@ -516,10 +555,10 @@ const readCampaigns = (): ICampaign[] => read<any>('mock-campaigns', defaultCamp
   channel: 'WhatsApp', ...c,
   audiences: c.audiences ?? (audience === 'Former members' ? ['Inactive members'] : audience === 'All members' ? ['Active members', 'Inactive members'] : ['Active members'])
 }));
-const writeCampaigns = (list: ICampaign[]) => localStorage.setItem('mock-campaigns', JSON.stringify(list));
+const writeCampaigns = (list: ICampaign[]) => save('mock-campaigns', JSON.stringify(list));
 /** Kept as a list of one. */
 const readMessageSettings = (): IMessageSettings => ({ ...startSettings(), ...read('mock-message-settings', [startSettings()])[0] });
-const writeMessages = (list: IMessage[]) => localStorage.setItem('mock-messages', JSON.stringify(list));
+const writeMessages = (list: IMessage[]) => save('mock-messages', JSON.stringify(list));
 /** With everything that is due by now. */
 const readMessages = (): IMessage[] => updateMessages(read('mock-messages', defaultMessages()).map(m => ({ ...m, channel: m.channel ?? 'WhatsApp' })), readMessageSettings(), toTime(new Date()),
   day => dueMessages(readUsers(), readPackages(), readMessageSettings(), readCampaigns(), day));
@@ -531,10 +570,10 @@ const addEventMessage = (kind: EventMessageKind, userId: number, payment: IPayme
     writeMessages([...list, { ...message, messageId: Math.max(0, ...list.map(m => m.messageId)) + 1, status: 'To send', doneAt: null }]);
   }
 };
-const readAppUsers = () => read('mock-app-users', defaultAppUsers);
-const writeAppUsers = (list: IAppUser[]) => localStorage.setItem('mock-app-users', JSON.stringify(list));
+const readAppUsers = () => read('mock-app-users', gymCode === firstGym ? defaultAppUsers : defaultAppUsers.filter(u => u.isAdmin));
+const writeAppUsers = (list: IAppUser[]) => save('mock-app-users', JSON.stringify(list));
 const readTemplates = () => read('mock-access-templates', defaultTemplates);
-const writeTemplates = (list: IAccessTemplate[]) => localStorage.setItem('mock-access-templates', JSON.stringify(list));
+const writeTemplates = (list: IAccessTemplate[]) => save('mock-access-templates', JSON.stringify(list));
 const findAppUser = (userName: string) => readAppUsers().find(u => u.userName.toLowerCase() === userName.trim().toLowerCase());
 /** The password is never kept here, so the sample login does not check it. */
 const withoutPassword = (body: object): any => {
@@ -542,18 +581,18 @@ const withoutPassword = (body: object): any => {
   return user;
 };
 const readStaff = () => read('mock-staff', defaultStaff);
-const writeStaff = (list: IStaff[]) => localStorage.setItem('mock-staff', JSON.stringify(list));
+const writeStaff = (list: IStaff[]) => save('mock-staff', JSON.stringify(list));
 /** With the files. The browser has room for a few only, then adding one fails. */
 const readStaffDocuments = () => read('mock-staff-documents', [] as (IStaffDocument & { content: string })[]);
-const writeStaffDocuments = (list: (IStaffDocument & { content: string })[]) => localStorage.setItem('mock-staff-documents', JSON.stringify(list));
+const writeStaffDocuments = (list: (IStaffDocument & { content: string })[]) => save('mock-staff-documents', JSON.stringify(list));
 const readStaffMarks = () => read('mock-staff-marks', defaultStaffMarks);
-const writeStaffMarks = (list: IStaffMark[]) => localStorage.setItem('mock-staff-marks', JSON.stringify(list));
+const writeStaffMarks = (list: IStaffMark[]) => save('mock-staff-marks', JSON.stringify(list));
 const readStaffLeaves = () => read('mock-staff-leaves', defaultStaffLeaves);
-const writeStaffLeaves = (list: IStaffLeave[]) => localStorage.setItem('mock-staff-leaves', JSON.stringify(list));
+const writeStaffLeaves = (list: IStaffLeave[]) => save('mock-staff-leaves', JSON.stringify(list));
 const updateEnquiry = (id: number, change: (enquiry: IEnquiry) => object) =>
   writeEnquiries(readEnquiries().map(e => e.enquiryId === id ? { ...e, ...change(e) } : e));
 const updateUser = (userId: number, change: (user: any) => object) =>
-  localStorage.setItem('mock-users', JSON.stringify(readUsers().map(u => u.userId === userId ? { ...u, ...change(u) } : u)));
+  save('mock-users', JSON.stringify(readUsers().map(u => u.userId === userId ? { ...u, ...change(u) } : u)));
 const dayBefore = (day: string) => new Date(Date.parse(day.slice(0, 10)) - 86_400_000).toISOString();
 /** Adds a payment to the history. `user` is the member after the payment. */
 const addPayment = (user: any, payment: Pick<IPayment, 'amount' | 'method' | 'purpose' | 'note'> & { date?: string }) => {
@@ -574,7 +613,7 @@ const addPayment = (user: any, payment: Pick<IPayment, 'amount' | 'method' | 'pu
     packageName: bought ? `${bought.package} (${bought.months})` : '',
     balance: user.remainingAmount,
   };
-  localStorage.setItem('mock-payments', JSON.stringify([...list, added]));
+  save('mock-payments', JSON.stringify([...list, added]));
   return added;
 };
 /** The API is sent "FirstName" and answers with "firstName". */
@@ -591,15 +630,74 @@ const camelCaseAll = (value: any): any => Array.isArray(value) ? value.map(camel
  */
 const mocks: Record<string, (body: any, id: number, call: string) => unknown> = {
   'POST api/Authenticate/login': body => {
-    const userName = JSON.parse(body).Username;
+    const { Username: userName, GymCode } = JSON.parse(body);
+    const gym = findGym(GymCode);
+    if (!gym) {
+      return null;
+    }
+    gymCode = gym.code;
+    if (isSwitchedOff(gymCode)) {
+      return { isSwitchedOff: true };
+    }
     return findAppUser(userName)?.isActive === false ? null
       : { user: { userName }, token: 'mock-token', refresh_Token: 'mock-refresh-token' };
+  },
+  // The sample name is "seller", with any password.
+  'POST api/Seller/Login': body => body.Username.toLowerCase() === 'seller' ? { token: 'mock-seller-token' } : null,
+  'GET api/Seller/Client': () => readClients().map(client => {
+    gymCode = client.code;
+    return { ...client, memberCount: readUsers().length };
+  }),
+  'POST api/Seller/Client': body => {
+    const { adminPassword, ...client } = camelCase(body) as any;
+    writeClients([...readClients(), { ...client, createdOn: daysFromToday(0), memberCount: 0 }]);
+    save('mock-gyms', JSON.stringify([...readGyms(), {
+      code: client.code, name: client.name, headline: '', about: '', logo: '', cover: '', photos: [], features: [], address: '', city: client.city, phone: client.phone,
+      email: client.email, instagram: '', facebook: '', hours: [], theme: 'blue', showPrices: true, isPublished: false
+    } satisfies IGymProfile]));
+    gymCode = client.code;
+    writeAppUsers([{ ...defaultAppUsers[0], userName: client.adminUserName, name: client.contactName || 'Admin' }]);
+    return null;
+  },
+  'PUT api/Seller/Client/': (body, _, call) => {
+    const { adminPassword, ...client } = camelCase(body) as any;
+    writeClients(readClients().map(c => c.code === call.split('/')[3] ? { ...c, ...client } : c));
+    return null;
+  },
+  'POST api/Public/Gym/': (body, _, call) => {
+    gymCode = cleanCode(decodeURIComponent(call.split('/')[3]));
+    const list = readEnquiries();
+    writeEnquiries([...list, {
+      ...camelCase(body), enquiryId: Math.max(0, ...list.map(e => e.enquiryId)) + 1, gender: '', source: 'Website',
+      date: daysFromToday(0), status: 'Open', nextType: 'Call', nextDate: daysFromToday(0), followUps: []
+    } as any]);
+    return null;
+  },
+  'GET api/Public/Gym/': (_body, _id, call): IPublicGym | null => {
+    const gym = findGym(decodeURIComponent(call.split('/')[3]));
+    if (!gym) {
+      return null;
+    }
+    gymCode = gym.code;
+    // A hidden page gives away only what the login shows.
+    return gym.isPublished && !isSwitchedOff(gymCode) ? { ...gym, packages: gym.showPrices ? readPackages().filter(p => p.isActive).map(({ id, package: name, months, fee }) => ({ id, package: name, months, fee })) : [] }
+      : { ...gym, isPublished: false, headline: '', about: '', cover: '', photos: [], features: [], address: '', city: '', phone: '', email: '', instagram: '', facebook: '', hours: [], packages: [] };
+  },
+  'GET api/Public/Gym': (_body, _id, call) => {
+    const words = (new URLSearchParams(call.split('?')[1]).get('search') ?? '').toLowerCase().split(/\s+/);
+    return readGyms().filter(g => g.isPublished && !isSwitchedOff(g.code) && words.every(word => `${g.name} ${placeOf(g)}`.toLowerCase().includes(word)));
+  },
+  'GET api/GymProfile': () => findGym(gymCode) ?? null,
+  'PUT api/GymProfile': body => {
+    // The code is never taken from the page.
+    save('mock-gyms', JSON.stringify(readGyms().map(g => g.code === gymCode ? { ...camelCaseAll(body), code: g.code } : g)));
+    return null;
   },
   'GET api/AppUser/Me': (): IMyAccess => {
     const userName = decodeURIComponent(document.cookie.match(/(?:^|; )user=([^;]*)/)?.[1] ?? '');
     const user = findAppUser(userName);
-    if (user && !user.isActive) {
-      return { userName, name: user.name, isAdmin: false, pages: [], hiddenPages: [] };
+    if ((user && !user.isActive) || isSwitchedOff(gymCode)) {
+      return { userName, name: user?.name ?? userName, isAdmin: false, pages: [], hiddenPages: [] };
     }
     // Any other name is the admin, so that nobody is locked out of the sample data.
     return { userName, name: user?.name ?? userName, isAdmin: user?.isAdmin ?? true, pages: user?.pages ?? [], hiddenPages: read<string>('mock-hidden-pages', []) };
@@ -639,7 +737,7 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
     return null;
   },
   'PUT api/MenuSettings': body => {
-    localStorage.setItem('mock-hidden-pages', JSON.stringify(body.HiddenPages));
+    save('mock-hidden-pages', JSON.stringify(body.HiddenPages));
     return null;
   },
   'GET api/ShowAllUsers': () => readUsers(),
@@ -648,7 +746,7 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
   'POST api/UserRegistration': body => {
     const list = readUsers();
     const added: any = { ...camelCase(body), userId: Math.max(0, ...list.map(u => u.userId)) + 1 };
-    localStorage.setItem('mock-users', JSON.stringify([...list, added]));
+    save('mock-users', JSON.stringify([...list, added]));
     const payment = addPayment(added, { amount: body.Fees - body.RemainingAmount, method: body.PaymentMethod, purpose: 'Registration' });
     addEventMessage('Welcome', added.userId, payment);
     return added;
@@ -657,7 +755,7 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
   'POST api/UserRenewal': body => {
     const renewal = JSON.parse(JSON.stringify(body)); // dates become text, as on a real server
     const dayAfter = (day: string) => new Date(Date.parse(day.slice(0, 10)) + 86_400_000).toISOString().slice(0, 10);
-    localStorage.setItem('mock-users', JSON.stringify(readUsers().map(u => u.userId !== renewal.UserId ? u : {
+    save('mock-users', JSON.stringify(readUsers().map(u => u.userId !== renewal.UserId ? u : {
       ...u,
       packageId: renewal.PackageId,
       // Renewed without a gap: the membership simply runs longer, so it stays active until then.
@@ -699,7 +797,7 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
   'GET api/Payment': () => readPayments(),
   'POST api/Payment': body => {
     const paid = JSON.parse(JSON.stringify(body));
-    localStorage.setItem('mock-users', JSON.stringify(readUsers().map(u => u.userId !== paid.UserId ? u : {
+    save('mock-users', JSON.stringify(readUsers().map(u => u.userId !== paid.UserId ? u : {
       ...u, remainingAmount: u.remainingAmount - paid.Amount, remaingAmtPayDate: paid.RemaingAmtPayDate
     })));
     const payment = addPayment(readUsers().find(u => u.userId === paid.UserId),
@@ -1080,7 +1178,7 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
   },
   'GET api/MessageSettings': () => readMessageSettings(),
   'PUT api/MessageSettings': body => {
-    localStorage.setItem('mock-message-settings', JSON.stringify([camelCaseAll(body)]));
+    save('mock-message-settings', JSON.stringify([camelCaseAll(body)]));
     return null;
   },
   'PUT api/MessageConsent/': (body, id) => {
@@ -1128,6 +1226,7 @@ export const MockApiInterceptor: HttpInterceptorFn = (request, next) => {
     console.warn(`[mock API] No sample data for "${call}", calling the real API.`);
     return next(request);
   }
+  gymCode = request.headers.get(gymHeader) ?? firstGym;
   const id = Number(call.split('/').pop());
   return of(new HttpResponse({ status: 200, url: request.url, body: mocks[key](request.body, id, call) })).pipe(delay(200));
 };

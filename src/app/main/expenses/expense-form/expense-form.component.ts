@@ -12,6 +12,7 @@ import { fromDay } from '../../../../services/members/membership-dates';
 import { expenseCategories, IExpense } from '../../../dataModels/models/IExpense';
 import { PaymentMethod, paymentMethods } from '../../../dataModels/models/IPayment';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
+import { problemText } from '../../../../services/server-problem';
 
 /** Writes down an expense, changes one, or repeats one with today's date. */
 @Component({
@@ -86,7 +87,7 @@ export class ExpenseFormComponent implements OnInit {
         this.toastr.success('Expense saved');
         this.saved.emit(sent.Date);
       },
-      error: () => this.toastr.error('The expense could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The expense could not be saved')),
     });
   }
 }

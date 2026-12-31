@@ -12,6 +12,7 @@ import { ProductService } from '../../../../services/products/product.service';
 import { PaymentMethod, paymentMethods } from '../../../dataModels/models/IPayment';
 import { IProduct, StockKind, stockKinds } from '../../../dataModels/models/IProduct';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
+import { problemText } from '../../../../services/server-problem';
 
 /** Writes down that pieces arrived, are gone, or were counted. */
 @Component({
@@ -84,7 +85,7 @@ export class StockFormComponent {
         this.form.reset({ kind: v.kind, date: this.today, method: v.method });
         this.saved.emit();
       },
-      error: () => this.toastr.error('The stock could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The stock could not be saved')),
     });
   }
 }

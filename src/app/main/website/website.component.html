@@ -1,0 +1,115 @@
+<div class="headerTitle">Gym Website</div>
+@if (value(); as v) {
+@let wrong = shownProblems();
+<form (submit)="$event.preventDefault(); save()" novalidate>
+    <section class="sheet">
+        <h2>Your page</h2>
+        <p class="msg">Gym code: <b>{{ v.code }}</b></p>
+        <p class="link"><a [href]="link()" target="_blank" rel="noopener">{{ link() }}</a>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="copyLink()">Copy link</button></p>
+        <label class="check"><input #shown type="checkbox" class="form-check-input" [checked]="v.isPublished" (change)="set({ isPublished: shown.checked })" /> Show the page to visitors and in the gym search</label>
+        <label class="check"><input #prices type="checkbox" class="form-check-input" [checked]="v.showPrices" (change)="set({ showPrices: prices.checked })" /> <span>Show prices of the active <a routerLink="/main/masters/package">packages</a></span></label>
+    </section>
+
+    <section class="sheet">
+        <h2>Name and text</h2>
+        <div class="fields two">
+            <div>
+                <label for="name" class="matHeading">Name of the gym <strong>*</strong></label>
+                <input #name id="name" class="form-control" maxlength="60" [value]="v.name" (input)="set({ name: name.value })" />
+                @if (wrong.name) { <div class="field-error">{{ wrong.name }}</div> }
+            </div>
+            <div>
+                <label for="headline" class="matHeading">Headline</label>
+                <input #headline id="headline" class="form-control" maxlength="80" placeholder="e.g. Get stronger, one day at a time" [value]="v.headline" (input)="set({ headline: headline.value })" />
+            </div>
+            <div class="wide">
+                <label for="about" class="matHeading">About the gym</label>
+                <textarea #about id="about" class="form-control" rows="4" maxlength="1500" [value]="v.about" (input)="set({ about: about.value })"></textarea>
+            </div>
+        </div>
+    </section>
+
+    <section class="sheet">
+        <h2>Contact</h2>
+        <div class="fields">
+            @for (f of contacts; track f.key) {
+            <div>
+                <label [for]="f.key" class="matHeading">{{ f.label }}</label>
+                <input #box [id]="f.key" [type]="f.type" class="form-control" maxlength="200" [value]="v[f.key]" (input)="setContact(f.key, box.value)" />
+                @if (wrong[f.key]) { <div class="field-error">{{ wrong[f.key] }}</div> }
+            </div>
+            }
+        </div>
+        <div class="matHeading hours">Opening hours</div>
+        @for (row of v.hours; track $index) {
+        <div class="line">
+            <input #days class="form-control" aria-label="Days" placeholder="e.g. Monday to Friday" maxlength="40" [value]="row.days" (input)="setHours($index, { days: days.value })" />
+            <input #time class="form-control" aria-label="Hours" placeholder="e.g. 6 AM to 10 PM" maxlength="60" [value]="row.time" (input)="setHours($index, { time: time.value })" />
+            <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Remove ' + (row.days || 'this line')" (click)="removeHours($index)">Remove</button>
+        </div>
+        }
+        <button type="button" class="btn btn-secondary btn-sm" (click)="addHours()">Add a line</button>
+    </section>
+
+    <section class="sheet">
+        <h2>Features</h2>
+        <div class="ticks">
+            @for (feature of features(); track feature) {
+            <label class="check"><input #on type="checkbox" class="form-check-input" [checked]="v.features.includes(feature)" (change)="tick(feature, on.checked)" /> {{ feature }}</label>
+            }
+        </div>
+        <div class="line">
+            <input #own class="form-control" aria-label="Another feature" placeholder="Another feature" maxlength="40" (keydown.enter)="$event.preventDefault(); addFeature(own)" />
+            <button type="button" class="btn btn-secondary btn-sm" (click)="addFeature(own)">Add</button>
+        </div>
+    </section>
+
+    <section class="sheet">
+        <h2>Pictures</h2>
+        <div class="fields two">
+            <div>
+                <div class="matHeading">Logo</div>
+                @if (v.logo) { <img class="logo" [src]="v.logo" alt="Logo" /> }
+                <div class="tools"><app-picture-field [label]="v.logo ? 'Change logo' : 'Add logo'" [maxSide]="400" [isLogo]="true" (picked)="set({ logo: $event[0] })" />
+                    @if (v.logo) { <button type="button" class="btn btn-secondary" (click)="set({ logo: '' })">Remove logo</button> }</div>
+            </div>
+            <div>
+                <div class="matHeading">Large picture at the top</div>
+                @if (v.cover) { <img class="cover" [src]="v.cover" alt="Picture at the top" /> }
+                <div class="tools"><app-picture-field [label]="v.cover ? 'Change picture' : 'Add picture'" (picked)="set({ cover: $event[0] })" />
+                    @if (v.cover) { <button type="button" class="btn btn-secondary" (click)="set({ cover: '' })">Remove picture</button> }</div>
+            </div>
+        </div>
+        <div class="matHeading">Photos of the gym, {{ v.photos.length }} of {{ maxPhotos }}</div>
+        <ul>
+            @for (photo of v.photos; track $index) {
+            <li><img [src]="photo.url" [alt]="photo.caption || 'Photo ' + ($index + 1)" />
+                <input #caption class="form-control" maxlength="60" [attr.aria-label]="'Text for photo ' + ($index + 1)" placeholder="Text, e.g. Cardio area" [value]="photo.caption" (input)="setPhoto($index, { caption: caption.value })" />
+                <div class="tools"><button type="button" class="btn btn-secondary btn-sm" [disabled]="$first" [attr.aria-label]="'Move photo ' + ($index + 1) + ' forward'" (click)="moveUp($index)">Move forward</button>
+                    <button type="button" class="btn btn-danger btn-sm" [attr.aria-label]="'Remove photo ' + ($index + 1)" (click)="removePhoto($index)">Remove</button></div>
+            </li>
+            }
+        </ul>
+        @if (v.photos.length < maxPhotos) { <app-picture-field label="Add photos" [many]="true" (picked)="addPhotos($event)" /> }
+    </section>
+
+    <section class="sheet">
+        <h2>Colors of the page</h2>
+        <fieldset class="choices">
+            <legend class="visually-hidden">Colors</legend>
+            @for (t of themes; track t.id) {
+            <label [attr.data-theme]="t.id"><input type="radio" name="siteTheme" [checked]="v.theme === t.id" (change)="set({ theme: t.id })"><span><i></i>{{ t.name }}</span></label>
+            }
+        </fieldset>
+    </section>
+
+    <div class="sheet save">
+        <button type="submit" class="btn btn-primary" [disabled]="busy() || !changed()">Save page</button>
+        @if (changed()) { <button type="button" class="btn btn-secondary" (click)="undo()">Undo changes</button><span class="msg">Not saved yet</span> }
+        @else { <span class="msg">All changes are saved.</span> }
+    </div>
+</form>
+} @else {
+<section class="sheet"><p class="msg">@if (failed()) { The details of your gym could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button> } @else { Loading… }</p></section>
+}

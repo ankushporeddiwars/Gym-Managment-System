@@ -11,6 +11,7 @@ import { MessageService } from '../../../services/messages/message.service';
 import { Audience, CampaignKind, ICampaign, IMessageSettings } from '../../dataModels/models/IMessage';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { CampaignFormComponent } from './campaign-form/campaign-form.component';
+import { problemText } from '../../../services/server-problem';
 
 type Part = CampaignKind | 'Birthday';
 
@@ -95,8 +96,8 @@ export class CampaignsComponent implements OnInit {
     this.busy.set(true);
     this.service.saveCampaign(toSaveCampaign({ ...campaign, isOn })).pipe(finalize(() => this.busy.set(false))).subscribe({
       next: () => this.campaigns.update(list => list.map(c => c.campaignId === campaign.campaignId ? { ...c, isOn } : c)),
-      error: () => {
-        this.toastr.error('It could not be saved');
+      error: problem => {
+        this.toastr.error(problemText(problem, 'It could not be saved'));
         this.load();
       },
     });
@@ -115,7 +116,7 @@ export class CampaignsComponent implements OnInit {
           this.toastr.success(`${campaign.title} deleted`);
           this.saved();
         },
-        error: () => this.toastr.error('It could not be deleted'),
+        error: problem => this.toastr.error(problemText(problem, 'It could not be deleted')),
       });
     });
   }

@@ -7,6 +7,7 @@ import { AppUserService } from '../../../../services/access/app-user.service';
 import { IAccessTemplate, IAppUser } from '../../../dataModels/models/IAppUser';
 import { IStaff } from '../../../dataModels/models/IStaff';
 import { PagePickerComponent } from '../page-picker/page-picker.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Adds or changes somebody who can sign in. A template fills in the pages. */
 @Component({
@@ -107,7 +108,7 @@ export class UserFormComponent {
         this.toastr.success(`${v.name.trim()} saved`);
         this.saved.emit();
       },
-      error: () => this.toastr.error('The user could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The user could not be saved')),
     });
   }
 }

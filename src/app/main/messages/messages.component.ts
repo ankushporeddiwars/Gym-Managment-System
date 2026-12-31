@@ -7,9 +7,9 @@ import { finalize, forkJoin } from 'rxjs';
 import { toDay } from '../../../services/members/member-status';
 import { isOpen, messageLink } from '../../../services/messages/message-rules';
 import { MessageService } from '../../../services/messages/message.service';
-import { isMockApiOn } from '../../interceptor/mock-api.interceptor';
 import { IMessage, IMessageSettings, MessageStatus } from '../../dataModels/models/IMessage';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../services/server-problem';
 
 /** The messages that wait to be sent, and what was sent before. */
 @Component({
@@ -25,7 +25,6 @@ export class MessagesComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   readonly today = toDay(new Date());
-  readonly isSample = isMockApiOn();
   readonly badge: Record<MessageStatus, string> = {
     'To send': 'text-bg-warning', 'Waiting': 'text-bg-info', 'Sent': 'text-bg-success', 'Skipped': 'text-bg-secondary', 'Failed': 'text-bg-danger'
   };
@@ -81,7 +80,7 @@ export class MessagesComponent implements OnInit {
     this.busy.set(true);
     this.service.setStatus(ids, status).pipe(finalize(() => this.busy.set(false))).subscribe({
       next: () => this.load(),
-      error: () => this.toastr.error('The change could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The change could not be saved')),
     });
   }
 

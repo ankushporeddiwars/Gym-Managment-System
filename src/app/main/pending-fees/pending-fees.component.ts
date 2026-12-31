@@ -18,6 +18,7 @@ import { PaymentService } from '../../../services/payment/payment.service';
 import { PaymentMethod, paymentMethods } from '../../dataModels/models/IPayment';
 import { IUsers } from '../../dataModels/models/IUser';
 import { dayMonthDates } from '../shared/day-month-date-adapter';
+import { problemText } from '../../../services/server-problem';
 
 @Component({
   selector: 'app-pending-fees',
@@ -108,7 +109,7 @@ export class PendingFeesComponent implements OnInit {
         this.router.navigate(['/main/printReceipt', payment.id]);
         this.messageOffer.show('Payment', m => m.userId === member.userId);
       },
-      error: () => this.toastr.error('The payment could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The payment could not be saved')),
     });
   }
 

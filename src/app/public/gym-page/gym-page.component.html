@@ -1,0 +1,76 @@
+@if (gym(); as g) {
+<header>
+    <a class="name" routerLink="/" aria-label="Find another gym">@if (g.logo) { <img [src]="g.logo" [alt]="g.name" /> } @else { {{ g.name }} }</a>
+    <a class="gym-button" [routerLink]="['/gym', g.code, 'login']">Login</a>
+</header>
+@if (g.isPublished) {
+<main>
+    <section class="hero" [class.plain]="!g.cover" [style.--cover]="g.cover ? 'url(&quot;' + g.cover + '&quot;)' : null">
+        <div class="wide">
+            <h1>{{ g.headline || g.name }}</h1>
+            <p>{{ g.name }}@if (g.city) {, {{ g.city }}}</p>
+            <div class="buttons">
+                <button type="button" class="gym-button accent" (click)="goTo(form)">Send an enquiry</button>
+                @if (g.phone) { <a class="gym-button light" [href]="'tel:' + g.phone">Call {{ g.phone }}</a> }
+                @if (whatsApp(); as link) { <a class="gym-button light" [href]="link" target="_blank" rel="noopener">WhatsApp</a> }
+            </div>
+        </div>
+    </section>
+
+    @if (g.about || g.hours.length) {
+    <section class="wide split">
+        @if (g.about) { <div><h2>About us</h2><p class="about">{{ g.about }}</p></div> }
+        @if (g.hours.length) {
+        <div><h2>Opening hours</h2>
+            <dl>@for (row of g.hours; track $index) { <div><dt>{{ row.days }}</dt><dd>{{ row.time }}</dd></div> }</dl>
+        </div>
+        }
+    </section>
+    }
+    @if (g.features.length) {
+    <section class="wide">
+        <h2>What you get</h2>
+        <ul class="features">@for (feature of g.features; track feature) { <li><app-icon name="check" />{{ feature }}</li> }</ul>
+    </section>
+    }
+    @if (g.photos.length) {
+    <section class="wide"><h2>Photos</h2><app-gym-photos [photos]="g.photos" /></section>
+    }
+    @if (g.packages.length) {
+    <section class="wide">
+        <h2>Prices</h2>
+        <ul class="prices">
+            @for (p of g.packages; track p.id) {
+            <li><b>{{ p.package }}</b><span>{{ p.months }}</span><strong>₹{{ p.fee.toLocaleString('en-IN') }}</strong>
+                <button type="button" class="gym-button" [attr.aria-label]="'Ask about ' + p.package + ', ' + p.months" (click)="choose(p.id, form)">Ask about it</button></li>
+            }
+        </ul>
+    </section>
+    }
+    <section #form class="wide split">
+        <app-gym-enquiry [gym]="g" [packageId]="packageId()" />
+        <div>
+            <h2>Visit us</h2>
+            <address>
+                @if (place()) { <p>{{ place() }}<br /><a [href]="map()" target="_blank" rel="noopener">Show on the map</a></p> }
+                @if (g.phone) { <p><a [href]="'tel:' + g.phone">{{ g.phone }}</a></p> }
+                @if (g.email) { <p><a [href]="'mailto:' + g.email">{{ g.email }}</a></p> }
+                @if (g.instagram) { <p><a [href]="g.instagram" target="_blank" rel="noopener">Instagram</a></p> }
+                @if (g.facebook) { <p><a [href]="g.facebook" target="_blank" rel="noopener">Facebook</a></p> }
+            </address>
+        </div>
+    </section>
+</main>
+} @else {
+<main class="wide empty"><h1>{{ g.name }}</h1><p>This gym has not opened its page yet.</p></main>
+}
+} @else {
+<main class="wide empty">
+    @switch (state()) {
+    @case ('unknown') { <h1>No gym here</h1><p>There is no gym at this address. Check the link, or search for the gym.</p> }
+    @case ('failed') { <h1>Please try again</h1><p>The page could not be loaded. Check your connection and reload.</p> }
+    @default { <p>Loading…</p> }
+    }
+    @if (state() !== 'loading') { <a class="gym-button dark" routerLink="/">Find a gym</a> }
+</main>
+}

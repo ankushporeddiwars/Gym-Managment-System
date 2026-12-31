@@ -2,10 +2,10 @@
   <section class="show">
     <canvas #barCanvas class="bar" aria-hidden="true"></canvas>
     <div class="top">
-      @if (gym.logoUrl) {
-        <img class="logo" [src]="gym.logoUrl" [alt]="gym.name" />
+      @if (gym(); as g) {
+        <a class="name" [routerLink]="['/gym', g.code]">@if (g.logo) { <img class="logo" [src]="g.logo" [alt]="g.name" /> } @else { {{ g.name }} }</a>
       } @else {
-        <div class="name">{{ gym.name }}</div>
+        <a class="name" routerLink="/">Find a gym</a>
       }
       @if (has3d()) {
         <button type="button" class="replay" (click)="toggleAnimation()"
@@ -28,14 +28,28 @@
       }
     </div>
     <div class="words">
-      <h1 class="headline">{{ gym.headline }}</h1>
-      <p class="tagline">{{ gym.tagline }}</p>
+      <h1 class="headline">{{ texts.headline }}</h1>
+      <p class="tagline">{{ texts.tagline }}</p>
     </div>
   </section>
 
   <section class="side">
     <form class="form" [formGroup]="loginForm" (ngSubmit)="userLogin()" novalidate>
-      <h2 class="welcome">{{ gym.welcomeText }}</h2>
+      <h2 class="welcome">{{ texts.welcomeText }}</h2>
+
+      @if (unknownGym()) {
+        <div class="error" role="alert">There is no gym at this address. Check the code of your gym.</div>
+      }
+      @if (!code || unknownGym()) {
+        <div class="field">
+          <label for="gymCode">Gym code</label>
+          <input id="gymCode" type="text" formControlName="GymCode" autocomplete="organization" autocapitalize="none"
+            spellcheck="false" [attr.aria-invalid]="isMissing('GymCode')" aria-describedby="code-error" />
+          @if (isMissing('GymCode')) {
+            <div id="code-error" class="error" role="alert">Enter the code of your gym.</div>
+          }
+        </div>
+      }
 
       <div class="field">
         <label for="username">Username</label>

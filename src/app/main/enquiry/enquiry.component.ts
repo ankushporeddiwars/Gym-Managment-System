@@ -12,6 +12,7 @@ import { dayOf, initialsOf } from '../../../services/members/member-status';
 import { toDateOnly } from '../../../services/members/membership-dates';
 import { goals, IEnquiry, ISaveEnquiry, sources } from '../../dataModels/models/IEnquiry';
 import { NextStepComponent, nextStepForm } from '../shared/next-step/next-step.component';
+import { problemText } from '../../../services/server-problem';
 
 const text = (...validators: any[]) => new FormControl('', { nonNullable: true, validators });
 
@@ -124,7 +125,7 @@ export class EnquiryComponent implements OnInit {
           this.clear();
           this.list.load();
         },
-        error: () => this.toastr.error('The enquiry could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The enquiry could not be saved')),
       });
   }
 }

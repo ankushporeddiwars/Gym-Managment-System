@@ -14,6 +14,7 @@ import { ISalary } from '../../dataModels/models/ISalary';
 import { IStaff } from '../../dataModels/models/IStaff';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { SalaryFormComponent } from './salary-form/salary-form.component';
+import { problemText } from '../../../services/server-problem';
 
 export interface PayrollRow {
   staffId: number;
@@ -149,7 +150,7 @@ export class PayrollComponent implements OnInit, OnDestroy {
           this.toastr.success('Payment undone');
           this.load();
         },
-        error: () => this.toastr.error('The payment could not be undone'),
+        error: problem => this.toastr.error(problemText(problem, 'The payment could not be undone')),
       });
     });
   }

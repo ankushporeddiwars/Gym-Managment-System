@@ -27,6 +27,7 @@ import { MessageOffer } from '../../../services/messages/message-offer';
 import { IEnquiry } from '../../dataModels/models/IEnquiry';
 import { MembershipCardComponent } from '../shared/membership-card/membership-card.component';
 import { dayMonthDates } from '../shared/day-month-date-adapter';
+import { problemText } from '../../../services/server-problem';
 
 /** Rules that compare two fields. */
 function membershipRules(form: AbstractControl): ValidationErrors | null {
@@ -279,7 +280,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
           packageId: this.findPackage(enquiry.packageId)?.id ?? null,
         });
       },
-      error: () => this.toasterService.error('The enquiry could not be loaded'),
+      error: problem => this.toasterService.error(problemText(problem, 'The enquiry could not be loaded')),
     });
   }
 
@@ -287,7 +288,7 @@ export class UserRegistrationComponent implements OnInit,IDeActivatedComponent {
     const enquiry = this.enquiry();
     if (enquiry) {
       this.enquiryService.markJoined(enquiry.enquiryId).subscribe({
-        error: () => this.toasterService.error('The member is saved, but the enquiry is still open'),
+        error: problem => this.toasterService.error(problemText(problem, 'The member is saved, but the enquiry is still open')),
       });
     }
   }

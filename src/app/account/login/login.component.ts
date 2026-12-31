@@ -1,21 +1,28 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { afterNextRender, Component, ElementRef, inject, NgZone, OnDestroy, signal, viewChild } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SeoService } from '../../../services/seo/seo.service';
 import { finalize, Subscription } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LoginServicebase } from '../../../services/proxy-api/login-service.base';
 import { AccessService } from '../../../services/access/access.service';
+import { cleanCode } from '../../../services/gym/gym-page';
+import { gymCookie, GymService } from '../../../services/gym/gym.service';
 import { LoginService } from '../../../services/login/login.service';
 import { LoginCredentials } from '../../dataModels/loginCredentials';
 import { gymSettings } from '../../../config/gym-settings';
+import { IPublicGym } from '../../dataModels/models/IGym';
 import type { BarbellScene, PlayState } from './barbell-scene';
+
+/** The gym that signed in last on this device. */
+const lastGym = 'gym-code';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   providers: [{
     provide: LoginServicebase, useClass: LoginService
   }],
@@ -24,7 +31,11 @@ import type { BarbellScene, PlayState } from './barbell-scene';
 })
 export class LoginComponent implements OnDestroy {
 
-  readonly gym = gymSettings;
+  readonly texts = gymSettings;
+  /** From the address /gym/<code>/login. Empty on /login, where the code is typed. */
+  readonly code = cleanCode(inject(ActivatedRoute).snapshot.paramMap.get('code') ?? '');
+  readonly gym = signal<IPublicGym | null>(null);
+  readonly unknownGym = signal(false);
   readonly loginError = signal('');
   readonly submitted = signal(false);
   readonly busy = signal(false);
@@ -38,6 +49,9 @@ export class LoginComponent implements OnDestroy {
   subscription?: Subscription;
 
   loginForm = new FormGroup({
+    GymCode: new FormControl(this.code || (typeof localStorage === 'undefined' ? '' : localStorage.getItem(lastGym) ?? ''), {
+      nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)]
+    }),
     Username: new FormControl('', { nonNullable: true, validators: Validators.required }),
     Password: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
@@ -46,6 +60,7 @@ export class LoginComponent implements OnDestroy {
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('barStage');
   private readonly zone = inject(NgZone);
   private readonly access = inject(AccessService);
+  private readonly gyms = inject(GymService);
   private scene?: BarbellScene;
   private destroyed = false;
 
@@ -53,8 +68,19 @@ export class LoginComponent implements OnDestroy {
     private cookieService: CookieService,
     private router: Router,
     private toastrService: ToastrService,
-    title: Title) {
-    title.setTitle(this.gym.name);
+    seo: SeoService) {
+    seo.set({ title: 'Gym login' });
+    if (this.code) {
+      this.gyms.getPublicGym(this.code).pipe(takeUntilDestroyed()).subscribe({
+        next: gym => {
+          this.gym.set(gym);
+          this.unknownGym.set(!gym);
+          seo.set({ title: gym ? `${gym.name}, login` : 'Gym login' });
+        },
+        // Only the name is missing then. Signing in still works.
+        error: () => undefined,
+      });
+    }
     // Browser only: this never runs while the page is rendered on the server.
     afterNextRender(() => this.zone.runOutsideAngular(() => this.startScene()));
   }
@@ -67,6 +93,7 @@ export class LoginComponent implements OnDestroy {
     }
 
     const loginModel: LoginCredentials = this.loginForm.getRawValue();
+    loginModel.GymCode = cleanCode(loginModel.GymCode);
     this.busy.set(true);
 
     this.subscription = this.loginService
@@ -74,26 +101,29 @@ export class LoginComponent implements OnDestroy {
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: (res: any) => {
-          if (res) {
+          if (res?.isSwitchedOff) {
+            this.loginError.set('This gym is switched off. Please contact the company you bought the application from.');
+          } else if (res) {
             this.submitted.set(false);
             this.loginForm.reset();
-            this.setAuthToken(res);
+            this.setAuthToken(res, loginModel.GymCode);
             this.access.clear();
+            this.gyms.clear();
             this.router.navigate(['/main/dashboard']);
           } else {
-            this.loginError.set('That username and password do not match. Check both and try again.');
+            this.loginError.set(this.code ? 'That username and password do not match. Check both and try again. After 10 wrong tries you have to wait 15 minutes.'
+              : 'That gym code, username and password do not match. Check them and try again. After 10 wrong tries you have to wait 15 minutes.');
             this.toastrService.error('Invalid username and password combination');
           }
         },
         error: () => {
           this.loginError.set('We could not sign you in. Check your details and try again.');
           this.toastrService.error('An error occurred during login');
-          this.cookieService.deleteAll();
         },
       });
   }
 
-  isMissing(field: 'Username' | 'Password'): boolean {
+  isMissing(field: 'GymCode' | 'Username' | 'Password'): boolean {
     return this.submitted() && this.loginForm.controls[field].invalid;
   }
 
@@ -107,11 +137,13 @@ export class LoginComponent implements OnDestroy {
     this.scene?.dispose();
   }
 
-  setAuthToken(res: any) {
-    this.cookieService.set('user', res.user.userName, { expires: 10, sameSite: `Strict`, secure: true })
-    this.cookieService.set('legalEntityId', '1', { expires: 10, sameSite: `Strict`, secure: true })
-    this.cookieService.set('token', res.token, { expires: 10, sameSite: `Strict`, secure: true });
-    this.cookieService.set('refreshToken', res.refresh_Token, { expires: 10, sameSite: `Strict`, secure: true });
+  setAuthToken(res: any, gymCode: string) {
+    this.cookieService.set(gymCookie, gymCode, { expires: 10, path: '/', sameSite: `Strict`, secure: true });
+    localStorage.setItem(lastGym, gymCode);
+    this.cookieService.set('user', res.user.userName, { expires: 10, path: '/', sameSite: `Strict`, secure: true })
+    this.cookieService.set('legalEntityId', '1', { expires: 10, path: '/', sameSite: `Strict`, secure: true })
+    this.cookieService.set('token', res.token, { expires: 10, path: '/', sameSite: `Strict`, secure: true });
+    this.cookieService.set('refreshToken', res.refresh_Token, { expires: 10, path: '/', sameSite: `Strict`, secure: true });
   }
 
   private async startScene(): Promise<void> {
@@ -127,7 +159,7 @@ export class LoginComponent implements OnDestroy {
         return;
       }
       this.scene = new BarbellScene(this.canvas().nativeElement, this.stage().nativeElement, {
-        loop: this.gym.loopAnimation,
+        loop: this.texts.loopAnimation,
         onState: state => this.zone.run(() => this.playState.set(state)),
       });
     } catch {

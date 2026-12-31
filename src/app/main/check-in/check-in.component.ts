@@ -11,6 +11,7 @@ import { IUsers } from '../../dataModels/models/IUser';
 import { IVisit } from '../../dataModels/models/IVisit';
 import { MemberPickerComponent } from '../shared/member-picker/member-picker.component';
 import { MemberSummaryComponent } from '../shared/member-summary/member-summary.component';
+import { problemText } from '../../../services/server-problem';
 
 /**
  * The front desk: find a member, see if they may train, check them in and out.
@@ -100,7 +101,7 @@ export class CheckInComponent implements OnInit {
           this.clear();
           this.loadVisits();
         },
-        error: () => this.toastr.error('The check-in could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The check-in could not be saved')),
       });
   }
 
@@ -118,7 +119,7 @@ export class CheckInComponent implements OnInit {
           this.clear();
         }
       },
-      error: () => this.toastr.error('The check-out could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The check-out could not be saved')),
     });
   }
 
@@ -133,7 +134,7 @@ export class CheckInComponent implements OnInit {
         this.visits.update(list => list.filter(v => v.visitId !== visit.visitId));
         this.toastr.success(`The check-in of ${visit.memberName} is removed`);
       },
-      error: () => this.toastr.error('The check-in could not be removed'),
+      error: problem => this.toastr.error(problemText(problem, 'The check-in could not be removed')),
     });
   }
 }

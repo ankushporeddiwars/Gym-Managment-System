@@ -5,6 +5,7 @@ import { SendMessageComponent } from '../../app/main/messages/send-message/send-
 import { EventMessageKind, IMessage } from '../../app/dataModels/models/IMessage';
 import { toDay } from '../members/member-status';
 import { MessageService } from './message.service';
+import { problemText } from '../server-problem';
 
 /** After a registration, renewal or payment: offers the message with the receipt, or says that it was sent. */
 @Injectable({ providedIn: 'root' })
@@ -27,7 +28,7 @@ export class MessageOffer {
           this.toastr.error(`The receipt could not be delivered to ${message.memberName}`);
         }
       },
-      error: () => this.toastr.error('Saved, but the message could not be prepared'),
+      error: problem => this.toastr.error(problemText(problem, 'Saved, but the message could not be prepared')),
     });
   }
 }

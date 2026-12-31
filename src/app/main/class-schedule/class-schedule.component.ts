@@ -8,6 +8,7 @@ import { changeEffects, classesOf, endOf, endsTomorrow, findClash, weekDayOf, we
 import { ClassService } from '../../../services/classes/class.service';
 import { IGymClass } from '../../dataModels/models/IGymClass';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../services/server-problem';
 
 const empty = { name: '', trainer: '', room: '', days: [] as number[], start: '', minutes: 60, capacity: null as number | null };
 
@@ -129,7 +130,7 @@ export class ClassScheduleComponent implements OnInit {
         this.close();
         this.list.load();
       },
-      error: () => this.toastr.error('The class could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The class could not be saved')),
     });
   }
 

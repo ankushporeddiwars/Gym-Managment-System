@@ -14,6 +14,7 @@ import { addDays, fromDay } from '../../../services/members/membership-dates';
 import { IClassBooking } from '../../dataModels/models/IGymClass';
 import { IUsers } from '../../dataModels/models/IUser';
 import { MemberPickerComponent } from '../shared/member-picker/member-picker.component';
+import { problemText } from '../../../services/server-problem';
 
 /** Books members into a class on one day, and shows who has a place and who waits. */
 @Component({
@@ -103,7 +104,7 @@ export class ClassBookingsComponent implements OnInit {
           this.picker()?.reset();
           this.list.load();
         },
-        error: () => this.toastr.error('The booking could not be saved'),
+        error: problem => this.toastr.error(problemText(problem, 'The booking could not be saved')),
       });
   }
 
@@ -119,7 +120,7 @@ export class ClassBookingsComponent implements OnInit {
         this.list.bookings.update(all => all.filter(b => b.bookingId !== booking.bookingId));
         this.toastr.success(`The booking of ${booking.memberName} is cancelled${next ? `. ${next.memberName} now has the place` : ''}`);
       },
-      error: () => this.toastr.error('The booking could not be cancelled'),
+      error: problem => this.toastr.error(problemText(problem, 'The booking could not be cancelled')),
     });
   }
 

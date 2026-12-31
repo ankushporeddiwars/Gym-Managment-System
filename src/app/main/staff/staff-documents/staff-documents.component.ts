@@ -7,6 +7,7 @@ import { toDay } from '../../../../services/members/member-status';
 import { StaffService } from '../../../../services/staff/staff.service';
 import { documentKinds, IStaffDocument } from '../../../dataModels/models/IStaff';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { problemText } from '../../../../services/server-problem';
 
 const largest = 2 * 1024 * 1024;
 const types: Record<string, string> = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
@@ -111,7 +112,7 @@ export class StaffDocumentsComponent implements OnInit {
         this.toastr.success('Document added');
         this.load();
       },
-      error: () => this.toastr.error('The document could not be added'),
+      error: problem => this.toastr.error(problemText(problem, 'The document could not be added')),
     });
   }
 
@@ -126,7 +127,7 @@ export class StaffDocumentsComponent implements OnInit {
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       },
-      error: () => this.toastr.error('The document could not be downloaded'),
+      error: problem => this.toastr.error(problemText(problem, 'The document could not be downloaded')),
     });
   }
 
@@ -143,7 +144,7 @@ export class StaffDocumentsComponent implements OnInit {
           this.toastr.success('Document deleted');
           this.load();
         },
-        error: () => this.toastr.error('The document could not be deleted'),
+        error: problem => this.toastr.error(problemText(problem, 'The document could not be deleted')),
       });
     });
   }

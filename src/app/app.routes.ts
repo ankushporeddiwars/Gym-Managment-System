@@ -38,6 +38,8 @@ import { MessagesComponent } from './main/messages/messages.component';
 import { CampaignsComponent } from './main/campaigns/campaigns.component';
 import { RemindersComponent } from './main/reminders/reminders.component';
 import { UserRolesComponent } from './main/user-roles/user-roles.component';
+import { WebsiteComponent } from './main/website/website.component';
+import { sellerGuard } from '../services/seller/seller.service';
 import { CheckInComponent } from './main/check-in/check-in.component';
 import { AttendanceHistoryComponent } from './main/attendance-history/attendance-history.component';
 import { AllusersComponent } from './main/allusers/allusers.component';
@@ -55,7 +57,23 @@ import { plannedModules } from '../config/planned-modules';
 
 export const routes: Routes = [
     {
-        path: '', pathMatch: 'full', redirectTo: 'login'
+        path: '', pathMatch: 'full', loadComponent: () => import('./public/find-gym/find-gym.component').then(m => m.FindGymComponent)
+    },
+    {
+        path: 'gyms/:city', loadComponent: () => import('./public/find-gym/find-gym.component').then(m => m.FindGymComponent)
+    },
+    {
+        path: 'gym/:code', loadComponent: () => import('./public/gym-page/gym-page.component').then(m => m.GymPageComponent)
+    },
+    {
+        path: 'gym/:code/login', component: LoginComponent
+    },
+    // Only for the seller of the application
+    {
+        path: 'clients/login', loadComponent: () => import('./seller/seller-login/seller-login.component').then(m => m.SellerLoginComponent)
+    },
+    {
+        path: 'clients', canActivate: [sellerGuard], loadComponent: () => import('./seller/clients/clients.component').then(m => m.ClientsComponent)
     },
     {
         path: 'login', component: LoginComponent
@@ -211,6 +229,9 @@ export const routes: Routes = [
                 path: 'userRoles', component: UserRolesComponent
             },
             {
+                path: 'website', component: WebsiteComponent
+            },
+            {
                 path: 'allUsers', component: AllusersComponent
             },
             {
@@ -240,6 +261,9 @@ export const routes: Routes = [
                 path: '**', component: NotFoundComponent
             }
         ]
+    },
+    {
+        path: '**', component: NotFoundComponent
     }
 
 ];

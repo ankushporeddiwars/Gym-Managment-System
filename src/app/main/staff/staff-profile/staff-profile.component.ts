@@ -13,6 +13,7 @@ import { hasLeft, isOnShift, shiftsOn, shiftText, staffInitials, weekHours } fro
 import { StaffService } from '../../../../services/staff/staff.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { StaffDocumentsComponent } from '../staff-documents/staff-documents.component';
+import { problemText } from '../../../../services/server-problem';
 
 /** Everything about one person who works in the gym. */
 @Component({
@@ -66,7 +67,7 @@ export class StaffProfileComponent implements OnInit {
           this.toastr.success(`${person.name} was deleted`);
           this.router.navigate(['/main/staff']);
         },
-        error: () => this.toastr.error(`${person.name} could not be deleted`),
+        error: problem => this.toastr.error(problemText(problem, `${person.name} could not be deleted`)),
       });
     });
   }

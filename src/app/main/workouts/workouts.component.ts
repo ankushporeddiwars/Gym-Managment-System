@@ -10,6 +10,7 @@ import { workoutMessage } from '../../../services/workouts/workout-plan';
 import { WorkoutService } from '../../../services/workouts/workout.service';
 import { IWorkoutAssignment } from '../../dataModels/models/IWorkout';
 import { ExerciseLibraryComponent } from './exercise-library/exercise-library.component';
+import { problemText } from '../../../services/server-problem';
 
 type Part = 'Plans' | 'Members' | 'Exercises';
 
@@ -70,7 +71,7 @@ export class WorkoutsComponent implements OnInit {
         this.list.assignments.update(all => all.filter(a => a.assignmentId !== assignment.assignmentId));
         this.toastr.success(`${assignment.memberName} no longer has a workout plan`);
       },
-      error: () => this.toastr.error('The plan could not be removed'),
+      error: problem => this.toastr.error(problemText(problem, 'The plan could not be removed')),
     });
   }
 }

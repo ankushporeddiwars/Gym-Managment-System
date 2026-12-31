@@ -1,0 +1,54 @@
+<header>
+    <h1>Clients</h1>
+    <div>
+        <button type="button" class="gym-button" (click)="signOut()">Sign out</button>
+        @if (!editing()) { <button type="button" class="gym-button dark" (click)="add()">New client</button> }
+    </div>
+</header>
+<main class="content">
+    <div #formBox>
+        @if (editing(); as c) { <app-client-form [client]="c" [taken]="codes()" (saved)="saved($event)" (closed)="editing.set(null)" /> }
+        @if (welcome(); as text) {
+        <section class="sheet" role="status">
+            <h2>Send this to the client</h2>
+            <p class="msg">The password is shown only now.</p>
+            <pre>{{ text }}</pre>
+            <div class="form-actions"><button type="button" class="btn btn-primary" (click)="copy(text)">Copy</button>
+                <button type="button" class="btn btn-secondary" (click)="welcome.set(null)">Done</button></div>
+        </section>
+        }
+    </div>
+    <section class="sheet">
+        @if (failed()) {
+        <p class="msg">The clients could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="load()">Try again</button> If it keeps failing, sign out and sign in again.</p>
+        } @else if (!loaded()) {
+        <p class="msg">Loading…</p>
+        } @else {
+        <label for="search" class="visually-hidden">Search clients</label>
+        <input #box id="search" type="search" class="form-control" autocomplete="off" placeholder="Search by name, code, city or contact" [value]="search()" (input)="search.set(box.value)" />
+        <fieldset class="choices pills">
+            <legend class="visually-hidden">Show</legend>
+            @for (f of filters(); track f.name) {
+            <label><input type="radio" name="filter" [checked]="filter() === f.name" (change)="filter.set(f.name)"><span>{{ f.name }} {{ f.count }}</span></label>
+            }
+        </fieldset>
+        <ul>
+            @for (c of shown(); track c.code) {
+            <li>
+                <div><b>{{ c.name }}</b>
+                    @if (!c.isActive) { <span class="badge text-bg-secondary">Switched off</span> } @else if (isOverdue(c)) { <span class="badge text-bg-danger">Overdue</span> }
+                    <small>{{ c.code }}@if (c.city) {, {{ c.city }}}</small>
+                    @if (c.note) { <small>{{ c.note }}</small> }</div>
+                <div>{{ c.contactName }}@if (c.phone) { <small><a [href]="'tel:' + c.phone">{{ c.phone }}</a></small> } @if (c.email) { <small>{{ c.email }}</small> }</div>
+                <div>{{ c.memberCount }} {{ c.memberCount === 1 ? 'member' : 'members' }}<small>{{ c.paidUntil ? 'Paid until ' + shownDay(c.paidUntil) : 'No end date' }}</small></div>
+                <div class="buttons">
+                    @if (c.isActive) { <a class="btn btn-secondary btn-sm" [href]="'/gym/' + c.code" target="_blank" rel="noopener" [attr.aria-label]="'Open the page of ' + c.name">Page</a> }
+                    <button type="button" class="btn btn-secondary btn-sm" [attr.aria-label]="'Edit ' + c.name" (click)="edit(c)">Edit</button>
+                    <button type="button" class="btn btn-sm" [class]="c.isActive ? 'btn-danger' : 'btn-primary'" [disabled]="busy()" [attr.aria-label]="(c.isActive ? 'Switch off ' : 'Switch on ') + c.name" (click)="turn(c)">{{ c.isActive ? 'Switch off' : 'Switch on' }}</button>
+                </div>
+            </li>
+            } @empty { <li class="msg">{{ clients().length ? 'No client matches.' : 'No clients yet.' }}</li> }
+        </ul>
+        }
+    </section>
+</main>

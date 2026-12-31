@@ -13,6 +13,7 @@ import { bySessionTime, sessionClash } from '../../../../services/personal-train
 import { PtService } from '../../../../services/personal-training/pt.service';
 import { IPtPlan } from '../../../dataModels/models/IPtPlan';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
+import { problemText } from '../../../../services/server-problem';
 
 /** Gives a member a trainer and a number of sessions, or changes that. The page around it provides `PtList`. */
 @Component({
@@ -95,7 +96,7 @@ export class PlanFormComponent implements OnInit {
         this.toastr.success(this.plan() ? 'Changes saved' : `${plan.Trainer} is assigned`);
         this.saved.emit(answer?.planId);
       },
-      error: () => this.toastr.error('The training could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The training could not be saved')),
     });
   }
 

@@ -11,6 +11,7 @@ import { IExpense } from '../../dataModels/models/IExpense';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { ExpenseFormComponent } from './expense-form/expense-form.component';
 import { YearChartComponent } from './year-chart/year-chart.component';
+import { problemText } from '../../../services/server-problem';
 
 /** What the gym spent in a year or a month, and on what. */
 @Component({
@@ -132,7 +133,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
           this.editing.set(null);
           this.load();
         },
-        error: () => this.toastr.error('The expense could not be deleted'),
+        error: problem => this.toastr.error(problemText(problem, 'The expense could not be deleted')),
       });
     });
   }

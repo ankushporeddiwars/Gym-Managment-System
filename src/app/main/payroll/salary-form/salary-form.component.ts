@@ -13,6 +13,7 @@ import { SalaryService } from '../../../../services/staff/salary.service';
 import { PaymentMethod, paymentMethods } from '../../../dataModels/models/IPayment';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
 import type { PayrollRow } from '../payroll.component';
+import { problemText } from '../../../../services/server-problem';
 
 const money = () => new FormControl<number | null>(null, [Validators.min(0), Validators.max(10_000_000), Validators.pattern(/^\d+(\.\d{1,2})?$/)]);
 
@@ -85,7 +86,7 @@ export class SalaryFormComponent {
         this.toastr.success(`Salary of ${row.name} saved`);
         this.saved.emit();
       },
-      error: () => this.toastr.error('The salary could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The salary could not be saved')),
     });
   }
 }

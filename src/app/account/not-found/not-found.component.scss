@@ -1,0 +1,6 @@
+:host {
+    display: block;
+    padding: clamp(1.5rem, 8vw, 5rem) clamp(1rem, 4vw, 2rem);
+    color: var(--gym-ink);
+    font-family: var(--gym-font);
+}

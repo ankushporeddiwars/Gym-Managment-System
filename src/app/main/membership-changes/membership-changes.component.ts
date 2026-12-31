@@ -19,6 +19,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.
 import { dayMonthDates } from '../shared/day-month-date-adapter';
 import { MemberSummaryComponent } from '../shared/member-summary/member-summary.component';
 import { MemberTableComponent } from '../shared/member-table/member-table.component';
+import { problemText } from '../../../services/server-problem';
 
 /**
  * main/membershipChanges lists frozen members, main/membershipChanges/5 freezes, resumes or cancels member 5.
@@ -153,7 +154,7 @@ export class MembershipChangesComponent implements OnInit {
         this.cancelForm.reset();
         this.list.load();
       },
-      error: () => this.toastr.error('The change could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The change could not be saved')),
     });
   }
 }

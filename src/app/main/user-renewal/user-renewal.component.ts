@@ -21,6 +21,7 @@ import { dayMonthDates } from '../shared/day-month-date-adapter';
 import { MembershipCardComponent } from '../shared/membership-card/membership-card.component';
 import { MemberSummaryComponent } from '../shared/member-summary/member-summary.component';
 import { MemberTableComponent } from '../shared/member-table/member-table.component';
+import { problemText } from '../../../services/server-problem';
 
 /**
  * main/renewal lists the members to renew, main/renewal/5 renews member 5.
@@ -141,7 +142,7 @@ export class UserRenewalComponent implements OnInit {
         this.router.navigate(['/main/renewal']);
         this.messageOffer.show('Renewed', m => m.userId === member.userId);
       },
-      error: () => this.toastr.error('The membership could not be renewed'),
+      error: problem => this.toastr.error(problemText(problem, 'The membership could not be renewed')),
     });
   }
 

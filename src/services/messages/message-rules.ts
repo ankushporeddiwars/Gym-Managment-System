@@ -70,7 +70,7 @@ export const campaignTexts: Record<CampaignKind, string> = {
 
 /** For the preview beside a text. */
 export const sampleValues: Values = {
-  name: 'Asha', gym: gymSettings.name, package: 'Gym (1 Month)', start: '01/01/2027', end: '31/01/2027', pending: '₹500', due: '10/01/2027', title: 'New Year',
+  name: 'Asha', get gym() { return gymSettings.name; }, package: 'Gym (1 Month)', start: '01/01/2027', end: '31/01/2027', pending: '₹500', due: '10/01/2027', title: 'New Year',
   receipt: 'Receipt R-0001\nGym (1 Month)\nPaid: ₹500 by UPI\nStill to pay: ₹500'
 };
 

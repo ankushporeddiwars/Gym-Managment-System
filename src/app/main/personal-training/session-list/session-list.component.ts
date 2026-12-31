@@ -9,6 +9,7 @@ import { sessionMessage, SessionRow } from '../../../../services/personal-traini
 import { PtService } from '../../../../services/personal-training/pt.service';
 import { IPtSession, SessionStatus } from '../../../dataModels/models/IPtPlan';
 import { IUsers } from '../../../dataModels/models/IUser';
+import { problemText } from '../../../../services/server-problem';
 
 /** Training sessions with buttons to mark them as done or missed, or to cancel them. */
 @Component({
@@ -101,7 +102,7 @@ export class SessionListComponent {
         this.toastr.success(done);
         this.changed.emit();
       },
-      error: () => this.toastr.error('The session could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The session could not be saved')),
     });
   }
 }

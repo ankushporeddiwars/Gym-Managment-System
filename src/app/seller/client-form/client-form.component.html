@@ -1,0 +1,64 @@
+@if (value(); as v) {
+@let wrong = shown();
+<form class="sheet" (submit)="$event.preventDefault(); save()" novalidate>
+    <h2>{{ isNew() ? 'New client' : 'Edit ' + client().name }}</h2>
+    <div class="fields two">
+        <div>
+            <label for="name" class="matHeading">Name of the gym <strong>*</strong></label>
+            <input #name id="name" class="form-control" maxlength="60" autocomplete="off" [value]="v.name" (input)="setName(name.value)" />
+            @if (wrong.name) { <div class="field-error">{{ wrong.name }}</div> }
+            @if (!isNew()) { <small>Only in this list. The gym changes the name on its page itself.</small> }
+        </div>
+        <div>
+            <label for="code" class="matHeading">Gym code @if (isNew()) { <strong>*</strong> }</label>
+            <input #code id="code" class="form-control" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" [readOnly]="!isNew()" [value]="v.code" (input)="setCode(code.value)" />
+            @if (wrong.code) { <div class="field-error">{{ wrong.code }}</div> }
+            <small>{{ site() }}/gym/{{ v.code || '…' }}@if (isNew()) {<br />The code cannot be changed later.}</small>
+        </div>
+        <div>
+            <label for="city" class="matHeading">City</label>
+            <input #city id="city" class="form-control" maxlength="60" autocomplete="off" [value]="v.city" (input)="set({ city: city.value })" />
+        </div>
+        <div>
+            <label for="contactName" class="matHeading">Contact person</label>
+            <input #contact id="contactName" class="form-control" maxlength="60" autocomplete="off" [value]="v.contactName" (input)="set({ contactName: contact.value })" />
+        </div>
+        <div>
+            <label for="phone" class="matHeading">Phone</label>
+            <input #phone id="phone" type="tel" class="form-control" maxlength="20" autocomplete="off" [value]="v.phone" (input)="set({ phone: phone.value })" />
+            @if (wrong.phone) { <div class="field-error">{{ wrong.phone }}</div> }
+        </div>
+        <div>
+            <label for="email" class="matHeading">Email</label>
+            <input #email id="email" type="email" class="form-control" maxlength="100" autocomplete="off" [value]="v.email" (input)="set({ email: email.value })" />
+            @if (wrong.email) { <div class="field-error">{{ wrong.email }}</div> }
+        </div>
+        <div>
+            <label for="paidUntil" class="matHeading">Paid until</label>
+            <input #paid id="paidUntil" type="date" class="form-control" [value]="v.paidUntil ?? ''" (input)="set({ paidUntil: paid.value || null })" />
+            <small>Empty: no end. Nothing is switched off by itself.</small>
+        </div>
+        <div>
+            <label for="admin" class="matHeading">Username of the first admin @if (isNew()) { <strong>*</strong> }</label>
+            <input #admin id="admin" class="form-control" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" [readOnly]="!isNew()" [value]="v.adminUserName" (input)="set({ adminUserName: admin.value })" />
+            @if (wrong.adminUserName) { <div class="field-error">{{ wrong.adminUserName }}</div> }
+        </div>
+        <div>
+            <label for="password" class="matHeading">{{ isNew() ? 'First password' : 'New password for this admin' }} @if (isNew()) { <strong>*</strong> }</label>
+            <div class="password">
+                <input #pass id="password" class="form-control" autocomplete="off" autocapitalize="none" spellcheck="false" [placeholder]="isNew() ? '' : 'Empty keeps the old one'" [value]="password()" (input)="password.set(pass.value)" />
+                <button type="button" class="btn btn-secondary" (click)="suggestPassword()">Suggest</button>
+            </div>
+            @if (wrong.password) { <div class="field-error">{{ wrong.password }}</div> }
+        </div>
+        <div class="wide">
+            <label for="note" class="matHeading">Note, only for you</label>
+            <textarea #note id="note" class="form-control" rows="2" maxlength="500" [value]="v.note" (input)="set({ note: note.value })"></textarea>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ isNew() ? 'Create client' : 'Save' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>
+}

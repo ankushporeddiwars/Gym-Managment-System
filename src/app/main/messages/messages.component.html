@@ -2,7 +2,6 @@
 @if (settings(); as s) {
 <p class="msg">
     @if (s.mode === 'By hand') { Messages are prepared for you. "Send" opens WhatsApp or your text messages with the text ready, and you press send there. }
-    @else if (isSample) { <b>Sample data: nothing is really sent.</b> Your server must be connected to WhatsApp Business or an SMS service first. }
     @else { Messages go out by themselves, the daily ones at {{ s.sendAt }}. }
     <a routerLink="/main/reminders">Change what is sent</a>
 </p>

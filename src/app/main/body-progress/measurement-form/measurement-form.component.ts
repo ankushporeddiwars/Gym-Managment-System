@@ -12,6 +12,7 @@ import { toDay } from '../../../../services/members/member-status';
 import { fromDay } from '../../../../services/members/membership-dates';
 import { IMeasurement, MeasureKey, measures } from '../../../dataModels/models/IMeasurement';
 import { dayMonthDates } from '../../shared/day-month-date-adapter';
+import { problemText } from '../../../../services/server-problem';
 
 /** Writes down what was measured, or changes it. The page around it provides `MeasurementList`. */
 @Component({
@@ -74,7 +75,7 @@ export class MeasurementFormComponent implements OnInit {
         this.toastr.success('Measurement saved');
         this.saved.emit();
       },
-      error: () => this.toastr.error('The measurement could not be saved'),
+      error: problem => this.toastr.error(problemText(problem, 'The measurement could not be saved')),
     });
   }
 

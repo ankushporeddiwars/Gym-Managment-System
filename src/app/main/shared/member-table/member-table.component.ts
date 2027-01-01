@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, computed, effect, inject, input, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, inject, input, viewChild, untracked } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -12,7 +12,7 @@ import { dayOf, initialsOf, memberStatus, statusBadge } from '../../../../servic
 @Component({
   selector: 'app-member-table',
   standalone: true,
-  imports: [MatTableModule, MatPaginatorModule, MatSortModule, CurrencyPipe, DatePipe],
+  imports: [MatTableModule, MatPaginatorModule, MatSortModule, RouterLink, CurrencyPipe, DatePipe],
   templateUrl: './member-table.component.html',
   styleUrl: './member-table.component.scss'
 })
@@ -21,6 +21,8 @@ export class MemberTableComponent implements AfterViewInit {
   readonly packages = input<IPackage[]>([]);
   /** Also show height, weight, gender, address, email and date of birth. */
   readonly allDetails = input(false);
+  /** Also show a button that opens the details of the member. */
+  readonly editable = input(false);
   readonly emptyText = input('No members found.');
 
   /** Text of the button in each row, and the page it opens for that member. */
@@ -45,7 +47,11 @@ export class MemberTableComponent implements AfterViewInit {
   private readonly router = inject(Router);
 
   constructor() {
-    effect(() => this.dataSource.data = this.members());
+    effect(() => {
+      const members = this.members();
+      // The rows are drawn at once. Links in them cannot be made while an effect is watching.
+      untracked(() => this.dataSource.data = members);
+    });
     this.dataSource.sortingDataAccessor = (member, column) => {
       const value = column === 'name' ? `${member.firstName} ${member.lastName}`
         : column === 'package' ? this.packageName(member)

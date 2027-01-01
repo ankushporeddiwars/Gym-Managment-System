@@ -44,6 +44,7 @@ import { CheckInComponent } from './main/check-in/check-in.component';
 import { AttendanceHistoryComponent } from './main/attendance-history/attendance-history.component';
 import { AllusersComponent } from './main/allusers/allusers.component';
 import { ExportDataComponent } from './main/export-data/export-data.component';
+import { MemberDetailsComponent } from './main/member-details/member-details.component';
 import { SettingsComponent } from './main/settings/settings.component';
 import { PrintReceiptComponent } from './main/print-receipt/print-receipt.component';
 import { CanActivated } from './account/guards/auth.guard';
@@ -233,6 +234,9 @@ export const routes: Routes = [
             },
             {
                 path: 'allUsers', component: AllusersComponent
+            },
+            {
+                path: 'allUsers/:userId', component: MemberDetailsComponent
             },
             {
                 path: 'exportData', component: ExportDataComponent

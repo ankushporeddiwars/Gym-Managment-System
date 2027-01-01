@@ -1,4 +1,19 @@
 /** A member, named the way the API answers. Dates are text such as "2026-12-31T00:00:00". */
+/** What can be corrected about a member. The membership has pages of its own. */
+export interface ISaveMemberDetails {
+    FirstName: string;
+    LastName: string;
+    ContactNumber: number;
+    Gender: string;
+    Address: string;
+    City: string;
+    Email: string;
+    Height: number;
+    Weight: number;
+    DateOfBirth: string;
+    MessagesOk: boolean;
+}
+
 export interface IUsers {
     userId: number;
     firstName: string;

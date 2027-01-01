@@ -9,12 +9,12 @@
             <div class="fields">
                 <div>
                     <label for="userName" class="matHeading">First name <strong>*</strong></label>
-                    <input id="userName" type="text" class="form-control" autocomplete="off" formControlName="userName" />
+                    <input id="userName" type="text" class="form-control" autocomplete="off" maxlength="50" formControlName="userName" />
                     @if (isWrong('userName')) { <div class="field-error">Enter the first name.</div> }
                 </div>
                 <div>
                     <label for="userLastName" class="matHeading">Last name <strong>*</strong></label>
-                    <input id="userLastName" type="text" class="form-control" autocomplete="off" formControlName="userLastName" />
+                    <input id="userLastName" type="text" class="form-control" autocomplete="off" maxlength="50" formControlName="userLastName" />
                     @if (isWrong('userLastName')) { <div class="field-error">Enter the last name.</div> }
                 </div>
                 <div>
@@ -49,21 +49,21 @@
             <div class="fields two">
                 <div>
                     <label for="contactNumber" class="matHeading">Phone number <strong>*</strong></label>
-                    <input id="contactNumber" type="tel" class="form-control" autocomplete="off" formControlName="contactNumber" />
+                    <input id="contactNumber" type="tel" class="form-control" autocomplete="off" maxlength="15" formControlName="contactNumber" />
                     @if (isWrong('contactNumber')) { <div class="field-error">Enter 7 to 15 digits.</div> }
                 </div>
                 <div>
                     <label for="userEmail" class="matHeading">Email <strong>*</strong></label>
-                    <input id="userEmail" type="email" class="form-control" autocomplete="off" formControlName="userEmail" />
+                    <input id="userEmail" type="email" class="form-control" autocomplete="off" maxlength="200" formControlName="userEmail" />
                     @if (isWrong('userEmail')) { <div class="field-error">Enter a valid email address.</div> }
                 </div>
                 <div>
                     <label for="address" class="matHeading">Address</label>
-                    <input id="address" type="text" class="form-control" autocomplete="off" formControlName="address" />
+                    <input id="address" type="text" class="form-control" autocomplete="off" maxlength="200" formControlName="address" />
                 </div>
                 <div>
                     <label for="city" class="matHeading">City</label>
-                    <input id="city" type="text" class="form-control" autocomplete="off" formControlName="city" />
+                    <input id="city" type="text" class="form-control" autocomplete="off" maxlength="200" formControlName="city" />
                 </div>
                 <fieldset class="choices wide">
                     <legend class="matHeading">Does the member agree to get messages by WhatsApp or text? <strong>*</strong></legend>

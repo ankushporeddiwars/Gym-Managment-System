@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { FindMembersComponent } from './find-members.component';
 import { AllUserService } from '../../../services/allUsers/all-user.service';
@@ -19,6 +20,7 @@ describe('FindMembersComponent', () => {
       imports: [FindMembersComponent],
       providers: [
         provideNoopAnimations(),
+        provideRouter([]),
         { provide: AllUserService, useValue: { getAllUserDetails: () => of(members) } },
         { provide: PackageService, useValue: { getPackages: () => of([]) } },
       ]

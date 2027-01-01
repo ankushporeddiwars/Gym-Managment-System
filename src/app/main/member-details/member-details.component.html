@@ -1,0 +1,83 @@
+<div class="headerTitle">Member details</div>
+@if (member(); as m) {
+<app-member-summary [member]="m" [packages]="list.packages()" />
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="sheet">
+        <h2>Personal details</h2>
+        <div class="fields">
+            <div>
+                <label for="firstName" class="matHeading">First name <strong>*</strong></label>
+                <input id="firstName" type="text" class="form-control" autocomplete="off" maxlength="50" formControlName="firstName" />
+                @if (isWrong('firstName')) { <div class="field-error">Enter the first name.</div> }
+            </div>
+            <div>
+                <label for="lastName" class="matHeading">Last name <strong>*</strong></label>
+                <input id="lastName" type="text" class="form-control" autocomplete="off" maxlength="50" formControlName="lastName" />
+                @if (isWrong('lastName')) { <div class="field-error">Enter the last name.</div> }
+            </div>
+            <div>
+                <label for="dateOfBirth" class="matHeading">Date of birth <strong>*</strong></label>
+                <mat-form-field class="d-flex" appearance="outline">
+                    <input id="dateOfBirth" matInput formControlName="dateOfBirth" [matDatepicker]="dateOfBirth" [max]="today" placeholder="dd/mm/yyyy">
+                    <mat-datepicker-toggle matSuffix [for]="dateOfBirth"></mat-datepicker-toggle>
+                    <mat-datepicker #dateOfBirth startView="multi-year"></mat-datepicker>
+                </mat-form-field>
+                @if (isWrong('dateOfBirth')) { <div class="field-error">Choose a date of birth that is not in the future.</div> }
+            </div>
+            <fieldset class="choices">
+                <legend class="matHeading">Gender</legend>
+                <label><input type="radio" value="M" formControlName="gender"><span>Male</span></label>
+                <label><input type="radio" value="F" formControlName="gender"><span>Female</span></label>
+            </fieldset>
+            <div>
+                <label for="height" class="matHeading">Height (cm) <strong>*</strong></label>
+                <input id="height" type="number" min="1" class="form-control" formControlName="height" />
+                @if (isWrong('height')) { <div class="field-error">Enter the height as a number.</div> }
+            </div>
+            <div>
+                <label for="weight" class="matHeading">Weight (kg)</label>
+                <input id="weight" type="number" min="1" class="form-control" formControlName="weight" />
+                @if (isWrong('weight')) { <div class="field-error">Enter the weight as a number.</div> }
+            </div>
+        </div>
+    </section>
+
+    <section class="sheet">
+        <h2>Contact details</h2>
+        <div class="fields two">
+            <div>
+                <label for="contactNumber" class="matHeading">Phone number <strong>*</strong></label>
+                <input id="contactNumber" type="tel" class="form-control" autocomplete="off" maxlength="15" formControlName="contactNumber" />
+                @if (isWrong('contactNumber')) { <div class="field-error">Enter 7 to 15 digits.</div> }
+            </div>
+            <div>
+                <label for="email" class="matHeading">Email <strong>*</strong></label>
+                <input id="email" type="email" class="form-control" autocomplete="off" maxlength="200" formControlName="email" />
+                @if (isWrong('email')) { <div class="field-error">Enter a valid email address.</div> }
+            </div>
+            <div>
+                <label for="address" class="matHeading">Address</label>
+                <input id="address" type="text" class="form-control" autocomplete="off" maxlength="200" formControlName="address" />
+            </div>
+            <div>
+                <label for="city" class="matHeading">City</label>
+                <input id="city" type="text" class="form-control" autocomplete="off" maxlength="200" formControlName="city" />
+            </div>
+            <fieldset class="choices wide">
+                <legend class="matHeading">Does the member agree to get messages by WhatsApp or text?</legend>
+                <label><input type="radio" [value]="true" formControlName="messagesOk"><span>Yes</span></label>
+                <label><input type="radio" [value]="false" formControlName="messagesOk"><span>No</span></label>
+            </fieldset>
+        </div>
+    </section>
+    <p class="msg">To change the package or the dates, use <a [routerLink]="['/main/renewal', m.userId]">User Renewal</a> or <a [routerLink]="['/main/membershipChanges', m.userId]">Freeze or Cancel</a>.</p>
+    <div class="form-actions mb-4">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Save changes</button>
+        <a class="btn btn-secondary" routerLink="/main/allUsers">Cancel</a>
+    </div>
+</form>
+} @else if (list.failed()) {
+<p class="msg sheet">The member could not be loaded. <button type="button" class="btn btn-primary btn-sm" (click)="list.load()">Try again</button></p>
+} @else {
+<p class="msg sheet">@if (list.loading()) { Loading… } @else { There is no member with ID {{ id() }}. <a routerLink="/main/allUsers">All members</a> }</p>
+}

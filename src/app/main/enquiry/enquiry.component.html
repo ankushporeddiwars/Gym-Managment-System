@@ -6,16 +6,16 @@
             <div class="fields">
                 <div>
                     <label for="firstName" class="matHeading">First name <strong>*</strong></label>
-                    <input id="firstName" type="text" class="form-control" autocomplete="off" formControlName="firstName" />
+                    <input id="firstName" type="text" class="form-control" autocomplete="off" maxlength="50" formControlName="firstName" />
                     @if (isWrong('firstName')) { <div class="field-error">Enter the first name.</div> }
                 </div>
                 <div>
                     <label for="lastName" class="matHeading">Last name</label>
-                    <input id="lastName" type="text" class="form-control" autocomplete="off" formControlName="lastName" />
+                    <input id="lastName" type="text" class="form-control" autocomplete="off" maxlength="50" formControlName="lastName" />
                 </div>
                 <div>
                     <label for="contactNumber" class="matHeading">Phone number <strong>*</strong></label>
-                    <input id="contactNumber" type="tel" class="form-control" autocomplete="off" formControlName="contactNumber" aria-describedby="known" />
+                    <input id="contactNumber" type="tel" class="form-control" autocomplete="off" maxlength="15" formControlName="contactNumber" aria-describedby="known" />
                     @if (isWrong('contactNumber')) { <div class="field-error">Enter 7 to 15 digits.</div> }
                     <div id="known" aria-live="polite">
                         @if (known(); as e) {
@@ -26,7 +26,7 @@
                 </div>
                 <div>
                     <label for="email" class="matHeading">Email</label>
-                    <input id="email" type="email" class="form-control" autocomplete="off" formControlName="email" />
+                    <input id="email" type="email" class="form-control" autocomplete="off" maxlength="200" formControlName="email" />
                     @if (isWrong('email')) { <div class="field-error">Enter a valid email address.</div> }
                 </div>
                 <fieldset class="choices">

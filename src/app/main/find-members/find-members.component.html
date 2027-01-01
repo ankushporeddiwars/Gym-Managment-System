@@ -52,7 +52,7 @@
             <span class="msg">{{ found().length }} found</span>
             }
         </div>
-        <app-member-table [members]="found()" [packages]="list.packages()"
+        <app-member-table [members]="found()" [editable]="true" [packages]="list.packages()"
             [emptyText]="list.loading() ? 'Loading…' : searching() ? 'No member matches these filters.' : 'Use one or more filters to find members.'" />
         }
     </mat-card-content>

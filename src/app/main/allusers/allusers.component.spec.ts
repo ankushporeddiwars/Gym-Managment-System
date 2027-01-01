@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AllusersComponent } from './allusers.component';
 import { AllUserService } from '../../../services/allUsers/all-user.service';
@@ -31,7 +32,7 @@ describe('AllusersComponent', () => {
     packages.getPackages.and.returnValue(of([{ id: 5, package: 'Gym', duration: 12, months: '12 Months', fee: 1, isActive: 0 }]));
     TestBed.configureTestingModule({
       imports: [AllusersComponent],
-      providers: [provideNoopAnimations(), { provide: AllUserService, useValue: users }, { provide: PackageService, useValue: packages }]
+      providers: [provideNoopAnimations(), provideRouter([]), { provide: AllUserService, useValue: users }, { provide: PackageService, useValue: packages }]
     });
   });
 
@@ -42,6 +43,7 @@ describe('AllusersComponent', () => {
     expect(rows()[0]).toContain('31/12/2020');
     expect(rows()[0]).toContain('Expired');
     expect(rows()[1]).toContain('Active');
+    expect(Array.from(page.querySelectorAll('td a')).map(a => a.getAttribute('href'))).toEqual(['/main/allUsers/1', '/main/allUsers/2']);
   });
 
   it('searches', () => {

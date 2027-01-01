@@ -22,7 +22,7 @@
             }
             }
         </fieldset>
-        <app-member-table [members]="shown()" [packages]="list.packages()" [allDetails]="true"
+        <app-member-table [members]="shown()" [packages]="list.packages()" [allDetails]="true" [editable]="true"
             [emptyText]="list.loading() ? 'Loading…' : search().trim() || status() ? 'No member matches your search.' : 'No members yet.'" />
         }
     </mat-card-content>

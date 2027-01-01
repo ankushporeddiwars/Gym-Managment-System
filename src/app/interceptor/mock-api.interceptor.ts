@@ -771,6 +771,10 @@ const mocks: Record<string, (body: any, id: number, call: string) => unknown> = 
     addEventMessage('Renewed', renewal.UserId, payment);
     return renewal;
   },
+  'PUT api/Member/': (body, id) => {
+    updateUser(id, () => camelCase(body));
+    return readUsers().find(u => u.userId === id) ?? null;
+  },
   'POST api/Membership/Freeze': body => {
     const change = JSON.parse(JSON.stringify(body));
     updateUser(change.UserId, () => ({
